@@ -126,7 +126,10 @@ button{font:inherit}
 .work-filters{display:flex;flex-wrap:wrap;align-items:center;gap:7px}
 .work-filter{border:1px solid #c4bfb4;background:transparent;color:var(--ink);border-radius:999px;padding:6px 12px;min-height:35px;font-size:12px;line-height:1.45;font-weight:650;cursor:pointer;white-space:nowrap;transition:background .16s,color .16s}
 .work-filter[aria-pressed="true"]{background:var(--ink);border-color:var(--ink);color:var(--paper)}
-.work-filter-status{font-size:11px;color:var(--muted);margin:11px 0 0;line-height:1.5;font-weight:500}
+.work-filter-tools{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:11px}
+.work-filter-status{font-size:11px;color:var(--muted);margin:0;line-height:1.5;font-weight:500}
+.work-sort{font-family:inherit;line-height:1.5;font-size:12px;font-weight:650;color:var(--ink);background:transparent;border:1px solid #c4bfb4;border-radius:6px;padding:7px 10px;min-height:36px;max-width:100%;cursor:pointer}
+.work-sort:focus-visible{outline:2px solid #255db9;outline-offset:2px}
 .works-gallery{columns:2;column-gap:16px;min-width:0}
 .works-gallery .work-entry{display:inline-block;vertical-align:top;width:100%;break-inside:avoid;margin:0 0 29px;padding:0;border:0;border-radius:0}
 .works-gallery .work-main{display:block}
@@ -321,7 +324,13 @@ button{font:inherit}
     <p class="intro">つくったものを、なんでもごちゃごちゃと。</p>
     <div class="work-filter-block">
       <div id="work-filters" class="work-filters" role="group" aria-label="作品をタグで絞り込む"></div>
-      <p class="work-filter-status" id="work-filter-status" aria-live="polite"></p>
+      <div class="work-filter-tools">
+        <p class="work-filter-status" id="work-filter-status" aria-live="polite"></p>
+        <select id="work-sort" class="work-sort" aria-label="作品の並び順">
+          <option value="newest" selected>新しい順</option>
+          <option value="oldest">古い順</option>
+        </select>
+      </div>
     </div>
     <div id="works" class="works-gallery" aria-label="作品ギャラリー"></div>
   </section>
@@ -393,9 +402,12 @@ button{font:inherit}
     if(typeof value!=="string"||!/^\d{4}(?:-\d{2}(?:-\d{2})?)?$/.test(value))return "";
     const [y,m,d]=value.split("-").map(Number);return y+"年"+(m?m+"月":"")+(d?d+"日":"");
   }
-  function compareWorks(a,b){
+  function compareWorks(a,b,direction="newest"){
     const x=typeof a.date==="string"?a.date:"",y=typeof b.date==="string"?b.date:"";
-    return x<y?1:x>y?-1:0;
+    // Undated works remain last in either order; equal dates keep their stored order.
+    if(!x||!y)return x===y?0:x?-1:1;
+    const order=x<y?1:x>y?-1:0;
+    return direction==="oldest"?-order:order;
   }
   function openWork(work){
     const modal=document.getElementById("work-dialog"),body=document.getElementById("work-detail");body.replaceChildren();
@@ -415,6 +427,8 @@ button{font:inherit}
     const container=document.getElementById("works");
     const filters=document.getElementById("work-filters");
     const status=document.getElementById("work-filter-status");
+    const sort=document.getElementById("work-sort");
+    sort.addEventListener("change",update);
     const works=Array.isArray(data.works)?data.works:[];
     const allTags=[...new Set(works.flatMap(getWorkTags))];
     const selected=new Set();
@@ -439,7 +453,7 @@ button{font:inherit}
     function update(){
       allButton.setAttribute("aria-pressed",String(selected.size===0));
       for(const [tag,button] of buttons)button.setAttribute("aria-pressed",String(selected.has(tag)));
-      const results=works.filter(work=>matchesWork(work,selected)).sort(compareWorks);
+      const results=works.filter(work=>matchesWork(work,selected)).sort((a,b)=>compareWorks(a,b,sort.value));
       status.textContent=loadFailed?"作品データを読み込めませんでした。":results.length+"件"+(selected.size?" / 全"+works.length+"件":"");
       // Use a single DOM ordering; the CSS columns form a natural masonry gallery.
       container.replaceChildren();

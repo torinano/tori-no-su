@@ -3,42 +3,47 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="theme-color" content="#faf8f3">
+<meta name="theme-color" content="#faf8f2">
 <meta name="description" content="取口七晴の巣。ことばと音と、教育と。つくったものと、忘れたくない日々の気づきを集めています。">
 <link rel="canonical" href="https://nanoha.me/">
-<title>とりぐちなのはのす | 取口七晴</title>
+<title>tori-no-su｜とりぐちなのはのす</title>
 <style>
 :root{
-  --paper:#faf8f3;--ink:#22211f;--muted:#595750;--accent:#e8b94e;--blue:#255db9;
-  --line:#d8d3c8;--content:568px;
+  --paper:#faf8f2;--ink:#22211f;--muted:#595750;--accent:#e8b94e;--blue:#255db9;
+  --line:#d8d3c8;--content:560px;--section-gap:clamp(100px,19vw,138px);
 }
 *{box-sizing:border-box}
 html{scroll-behavior:smooth}
-body{margin:0;color:var(--ink);background-color:var(--paper);background-image:radial-gradient(circle at 13% 23%,rgba(85,67,30,.025) 0 0.6px,transparent 1px),radial-gradient(circle at 53% 71%,rgba(85,67,30,.025) 0 0.6px,transparent 1px);background-size:8px 11px,11px 9px;font-family:-apple-system,BlinkMacSystemFont,"Hiragino Kaku Gothic ProN","Yu Gothic",Meiryo,"Noto Sans CJK JP",sans-serif;line-height:1.85;letter-spacing:.035em;-webkit-font-smoothing:antialiased}
+body{margin:0;color:var(--ink);background-color:var(--paper);background-image:radial-gradient(circle at 13% 23%,rgba(85,67,30,.022) 0 0.6px,transparent 1px),radial-gradient(circle at 53% 71%,rgba(85,67,30,.022) 0 0.6px,transparent 1px);background-size:8px 11px,11px 9px;font-family:-apple-system,BlinkMacSystemFont,"Hiragino Kaku Gothic ProN","Hiragino Sans","Noto Sans JP","Yu Gothic",Meiryo,sans-serif;font-weight:600;line-height:1.85;letter-spacing:.025em;-webkit-font-smoothing:antialiased}
 a{color:inherit;text-decoration:none}
 a:focus-visible,button:focus-visible{outline:3px solid var(--blue);outline-offset:5px}
 button{font:inherit}
 [hidden]{display:none!important}
-.site{width:min(100%,var(--content));margin:auto;padding:0 clamp(24px,7.2vw,44px)}
-.hero{display:grid;grid-template-rows:auto 1fr auto;min-height:clamp(570px,100vh,900px);min-height:clamp(570px,100svh,900px);padding:clamp(38px,7vh,66px) 0 clamp(66px,12vh,108px);text-align:left}
-.brand{display:block;text-align:left;align-self:start}
-.brand h1{font-size:clamp(21px,5.7vw,28px);font-weight:550;line-height:1.5;letter-spacing:.095em;margin:0;overflow-wrap:anywhere}
+.site{width:min(100%,var(--content));margin:auto;padding:0 clamp(24px,7vw,40px)}
+.hero{display:grid;grid-template-rows:auto 1fr auto;min-height:clamp(550px,88vh,780px);min-height:clamp(550px,88svh,780px);padding:clamp(47px,7.5vh,72px) 0 clamp(58px,10vh,90px);text-align:center}
+.brand{display:block;text-align:center;align-self:start}
+.brand h1{font-family:Arial,"Helvetica Neue",-apple-system,BlinkMacSystemFont,sans-serif;font-size:clamp(39px,10.5vw,55px);font-weight:900;line-height:1.12;letter-spacing:-.045em;margin:0;white-space:nowrap}
+.brand-jp{font-size:12px;font-weight:500;letter-spacing:.21em;margin:10px 0 0;line-height:1.65}
 .art{display:block;background-image:var(--art-sheet);background-repeat:no-repeat;background-color:transparent;pointer-events:none}
-.nest{width:min(88%,332px);aspect-ratio:760/445;background-size:165% 281.79775%;background-position:46.55870% 21.01360%;margin:0 0 0 auto;align-self:center}
-.motto{font-size:clamp(14px,3.95vw,17px);font-weight:400;line-height:2.2;margin:0;letter-spacing:.05em;text-align:left;align-self:end;max-width:100%}
+.nest-logo{display:block;width:min(78%,290px);height:auto;margin:auto;align-self:center;mix-blend-mode:darken}
+.motto{font-size:clamp(15px,4.1vw,18px);font-weight:750;line-height:2.2;margin:0;letter-spacing:.045em;text-align:center;align-self:end}
 .motto span{display:block}
-.work-area{width:100%;margin:0 auto;padding-top:clamp(36px,6vh,66px);text-align:left}
-.work-link{display:flex;align-items:center;justify-content:space-between;gap:14px;width:100%;min-height:70px;padding:9px 2px 12px;border:0;border-bottom:1px solid #aaa497;border-radius:0;background:none;transition:color .2s ease}
-.work-title{font-size:clamp(33px,8vw,40px);line-height:1.1;letter-spacing:-.035em;font-weight:550}
-.work-link .link-arrow{margin-left:auto;font-size:25px}
-.work-description,.work-last{margin:0;font-size:14px;line-height:2.05;letter-spacing:.035em;font-weight:400;overflow-wrap:anywhere}
-.work-description{margin-top:23px;text-align:left}
+.work-area{width:100%;margin:0 auto;padding:clamp(30px,6vw,52px) 0 0;text-align:center}
+.work-link{display:block;position:relative;width:100%;aspect-ratio:1420/900;min-height:190px;border:0;background:none;transition:transform .18s ease;border-radius:20px;isolation:isolate}
+ .work-illustration{position:absolute;inset:0;background-image:var(--works-frame);background-size:113.38028% 108.55556%;background-position:50% 32.46753%;background-repeat:no-repeat;pointer-events:none;z-index:-1}
+.work-content{position:absolute;inset:0;display:flex;flex-direction:column;justify-content:center;align-items:stretch;padding:19.3% 9.5% 6.5%;text-align:left}
+.work-heading{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.work-title{position:relative;display:inline-block;font-family:Arial,"Helvetica Neue",sans-serif;font-size:clamp(31px,8.6vw,49px);line-height:1.02;letter-spacing:-.045em;font-weight:900}
+.work-title::after{content:"";position:absolute;left:1px;bottom:-7px;width:42%;height:3px;background:#255db9;border-radius:65% 35% 50% 50%;transform:rotate(-1.2deg)}
+.work-link .link-arrow{margin-left:auto;color:var(--ink);font-size:clamp(25px,7vw,35px);font-weight:750}
+.work-description,.work-last{margin:0;font-size:clamp(12px,3.55vw,15px);line-height:1.85;letter-spacing:.005em;font-weight:700;overflow-wrap:anywhere}
+.work-description{margin-top:20px;text-align:left}
 .work-description span{display:inline-block}
-.work-last{margin-top:16px;text-align:left}
+.work-last{margin-top:clamp(28px,8vw,44px);text-align:center;font-size:clamp(15px,4.1vw,18px);font-weight:750;line-height:2.05;letter-spacing:.035em}
 .link-arrow{font-size:18px;font-weight:400;line-height:1;color:var(--muted)}
 .showcase{width:100%;margin:0;text-align:left}
-.media-section{margin-top:clamp(92px,15vh,140px)}
-.external{display:flex;align-items:center;justify-content:flex-start;gap:10px;width:100%;min-height:48px;padding:4px 2px;border:0;border-radius:0;background:none;font-size:clamp(22px,5.6vw,25px);font-weight:550;letter-spacing:-.015em;transition:color .2s ease}
+.media-section{margin-top:var(--section-gap)}
+.external{display:flex;align-items:center;justify-content:flex-start;gap:10px;width:100%;min-height:48px;padding:4px 0;border:0;border-radius:0;background:none;font-size:clamp(22px,5.9vw,27px);font-weight:800;letter-spacing:-.025em;transition:color .2s ease}
 .external .link-arrow{margin-left:auto}
 .carousel{margin-top:10px;min-width:0;position:relative}
 .carousel-track{display:flex;gap:12px;overflow-x:auto;scroll-snap-type:x mandatory;overscroll-behavior-inline:contain;scrollbar-width:none;padding:3px 0 3px;min-width:0;-webkit-overflow-scrolling:touch}
@@ -55,11 +60,11 @@ button{font:inherit}
 .app-thumb img{object-fit:contain}
 .play-mark{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);width:43px;height:43px;border-radius:50%;background:rgba(26,25,23,.70);display:grid;place-items:center;pointer-events:none}
 .play-mark::after{content:"";width:0;height:0;border-top:7px solid transparent;border-bottom:7px solid transparent;border-left:11px solid #fff;margin-left:3px}
-.carousel-caption{font-size:13px;line-height:1.6;margin-top:8px;font-weight:500;display:block;overflow-wrap:anywhere}
+.carousel-caption{font-size:13px;line-height:1.6;margin-top:8px;font-weight:650;display:block;overflow-wrap:anywhere}
 
 .video-caption{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:start;column-gap:10px;row-gap:2px;margin-top:10px}
-.video-title{grid-column:1;grid-row:1;font-size:14px;line-height:1.55;font-weight:550;overflow-wrap:anywhere}
-.video-artist{grid-column:1;grid-row:2;font-size:11.5px;line-height:1.55;font-weight:400;color:var(--muted)}
+.video-title{grid-column:1;grid-row:1;font-size:14px;line-height:1.55;font-weight:700;overflow-wrap:anywhere}
+.video-artist{grid-column:1;grid-row:2;font-size:11.5px;line-height:1.55;font-weight:500;color:var(--muted)}
 .video-arrow{grid-column:2;grid-row:1/3;font-weight:400;color:var(--muted);font-size:13px}
 .carousel-controls{display:flex;align-items:center;justify-content:space-between;margin-top:10px;gap:10px;color:var(--muted)}
 .carousel-index{font-size:11px;font-variant-numeric:tabular-nums;letter-spacing:.06em}
@@ -73,24 +78,24 @@ button{font:inherit}
 .app-logo i{position:absolute;display:block;background:white;border-radius:1px;height:2px;width:13px;left:4px;top:11px}
 .app-logo i:nth-child(2){width:14px;transform:rotate(-58deg);top:10px;left:2px}
 .app-logo i:nth-child(3){width:14px;transform:rotate(58deg);top:10px;left:6px}
-@media(hover:hover){.work-link:hover,.external:hover{color:#6d695e}.door-link:hover .art{transform:translateY(-4px) rotate(-2deg)}}
-.about{padding-top:clamp(120px,21vh,205px);padding-bottom:0;text-align:left}
-.about h2{font-size:clamp(23px,6.2vw,29px);font-weight:550;line-height:1.45;margin:0 0 7px;letter-spacing:.07em}
+@media(hover:hover){.work-link:hover{transform:translateY(-3px)}.external:hover{color:#6d695e}.door-link:hover .art{transform:translateY(-4px) rotate(-2deg)}}
+.about{padding-top:var(--section-gap);padding-bottom:0;text-align:left}
+.about h2{font-size:clamp(24px,6.2vw,29px);font-weight:800;line-height:1.45;margin:0 0 7px;letter-spacing:.055em}
 .contact{font-size:13px;letter-spacing:.035em;margin:0;color:var(--muted);overflow-wrap:anywhere}.contact a{border-bottom:1px solid #c4bfb4;padding-bottom:2px}.contact a:hover{color:var(--ink)}
-.profile-copy{margin-top:29px;font-size:14px;line-height:2.1;letter-spacing:.025em}
+.profile-copy{margin-top:28px;font-size:14px;font-weight:600;line-height:2.05;letter-spacing:.025em}
 .profile-copy p{margin:0 0 12px}
-.profile-copy .core{font-size:16px;font-weight:600;margin-bottom:12px}
+.profile-copy .core{font-size:17px;font-weight:800;margin-bottom:13px}
 .profile-copy .last{margin-top:19px;margin-bottom:0}
-.fusen{padding-top:clamp(120px,21vh,190px);padding-bottom:clamp(100px,16vh,155px);text-align:left}
-.fusen h2{font-size:25px;letter-spacing:.07em;font-weight:550;line-height:1.4;margin:0 0 26px}
-.fusen .lead{font-weight:550;font-size:15px;line-height:1.9;margin:0 0 13px}
-.fusen .intro{font-size:14px;line-height:2.1;letter-spacing:.018em;margin:0}
-.doors{display:grid;grid-template-columns:1fr 1fr;gap:20px;max-width:286px;margin:38px 0 0 auto}
+.fusen{padding-top:var(--section-gap);padding-bottom:var(--section-gap);text-align:center}
+.fusen h2{font-size:clamp(25px,6.6vw,31px);letter-spacing:.06em;font-weight:800;line-height:1.4;margin:0 0 26px}
+.fusen .lead{font-weight:750;font-size:15px;line-height:1.9;margin:0 0 15px}
+.fusen .intro{font-size:14px;font-weight:600;line-height:2.05;letter-spacing:.018em;margin:0}
+.doors{display:grid;grid-template-columns:1fr 1fr;gap:26px;max-width:286px;margin:38px auto 0}
 .door-link{display:flex;flex-direction:column;gap:11px;align-items:center;justify-content:flex-end;text-align:center;font-size:14px;font-weight:600;letter-spacing:.04em}
-.door-link .art{width:clamp(84px,24vw,105px);aspect-ratio:285/360;transition:transform .2s ease}
-.door-2025{background-size:440% 348.33333%;background-position:18.57585% 89.48546%}
-.door-2026{background-size:440% 348.33333%;background-position:81.52735% 89.48546%}
-.footer{width:min(100%,var(--content));text-align:left;color:#4c4941;font-size:11px;line-height:1.85;letter-spacing:.035em;padding:0 clamp(24px,7.2vw,44px) 40px;margin:auto}
+.door-link .art{width:clamp(88px,26vw,108px);aspect-ratio:330/400;transition:transform .2s ease}
+.door-2025{background-size:382.12121% 311.75%;background-position:15.46724% 83.70720%}
+.door-2026{background-size:382.12121% 311.75%;background-position:82.38453% 83.70720%}
+.footer{width:min(100%,var(--content));text-align:center;color:#4c4941;font-size:11px;font-weight:500;line-height:1.85;letter-spacing:.035em;padding:0 clamp(24px,7vw,40px) 40px;margin:auto}
 .footer p{margin:0}
 .subpage{min-height:calc(100vh - 110px);padding:40px 0 75px}
 .back{display:inline-block;font-size:13px;margin-bottom:44px;color:var(--muted);border-bottom:1px solid var(--line)}
@@ -108,8 +113,8 @@ button{font:inherit}
 .sticky{min-height:120px;background:#f4e9ad;padding:16px 12px;box-shadow:1px 3px 6px #4b3d1a10;border-radius:1px;}
 .sticky:nth-child(3n+2){background:#dfe9d6}.sticky:nth-child(3n){background:#f5dede}
 .sticky .entry-title{font-size:15px}.sticky .entry-text{font-size:13px}
-@media(max-width:355px){.site,.footer{padding-left:20px;padding-right:20px}.motto{font-size:14px;letter-spacing:.025em}.work-description,.work-last{font-size:13px}.doors{gap:12px}}
-@media(min-width:640px){.hero{padding-top:60px}.work-description,.work-last{font-size:14px}}
+@media(max-width:355px){.site,.footer{padding-left:20px;padding-right:20px}.brand h1{font-size:37px}.motto{font-size:14px;letter-spacing:.025em}.work-link{min-height:190px}.work-title{font-size:30px}.work-description{font-size:12px;margin-top:17px}.work-last{font-size:15px}.doors{gap:12px}}
+@media(min-width:640px){.hero{padding-top:64px}.work-description{font-size:15px}.work-last{font-size:18px}}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*,*::before,*::after{transition:none!important}}
 </style>
 </head>
@@ -118,23 +123,26 @@ button{font:inherit}
   <div id="home" data-view>
     <section class="hero" aria-label="ホーム">
       <header class="brand">
-        <h1>とりぐちなのはのす</h1>
+        <h1>tori-no-su</h1>
+        <p class="brand-jp">とりぐちなのはのす</p>
       </header>
-      <div class="art nest" role="img" aria-label="小枝をくわえた鳥と、鉛筆や紙、卵が入った巣"></div>
+      <img class="nest-logo" src="/assets/abstract-nest.webp" width="1128" height="686" alt="太い黒の手描き線が重なった抽象的な鳥の巣">
       <p class="motto">
         <span>あちこち飛んでは、拾い集めて。</span>
         <span>集めたことをここに。</span>
       </p>
     </section>
-    <section class="work-area" aria-label="Work">
-        <a class="work-link" href="#work" aria-label="Work – つくったものを見る">
-          <span class="work-title">Work</span>
-          <span class="link-arrow" aria-hidden="true">→</span>
-        </a>
-        <p class="work-description"><span>ものづくり、お絵描き、作曲、</span><br>
-          <span>iOS開発、ウェブ制作、</span><br>
-          <span>パワポオタクの産物</span></p>
-        <p class="work-last">つくったものを、なんでもごちゃごちゃと。</p>
+    <section class="work-area" aria-label="WORKS">
+      <a class="work-link" href="#work" aria-label="WORKS – つくったものを見る">
+        <span class="work-illustration" aria-hidden="true"></span>
+        <div class="work-content">
+          <div class="work-heading"><span class="work-title">WORKS</span><span class="link-arrow" aria-hidden="true">→</span></div>
+          <p class="work-description"><span>ものづくり、お絵描き、作曲、</span><br>
+            <span>アプリ開発、ウェブ制作、</span><br>
+            <span>パワポオタクの産物など</span></p>
+        </div>
+      </a>
+      <p class="work-last">つくったものを、<br>なんでもごちゃごちゃと。</p>
     </section>
     <section class="about" aria-labelledby="about-title">
       <h2 id="about-title">取口七晴</h2>
@@ -280,7 +288,7 @@ button{font:inherit}
   </div>
   <section id="work" class="subpage" data-view hidden>
     <a class="back" href="#home">← 巣にもどる</a>
-    <h1 tabindex="-1">Work</h1>
+    <h1 tabindex="-1">WORKS</h1>
     <p class="intro">つくったものを、なんでもごちゃごちゃと。</p>
     <div id="works" class="entries"></div>
   </section>
@@ -377,7 +385,7 @@ button{font:inherit}
     if(!allowed.has(id)) id="home";
     document.querySelectorAll("[data-view]").forEach(view=>{view.hidden=view.id!==id});
     const title=id==="home"?"":document.querySelector("#"+id+" h1").textContent+" | ";
-    document.title=title+"とりぐちなのはのす | 取口七晴";
+    document.title=title+"tori-no-su｜とりぐちなのはのす";
     if(focus){window.scrollTo(0,0);document.querySelector("#"+id+" h1")?.focus({preventScroll:true});}
   }
   renderWorks();renderWall("2025");renderWall("2026");showView();
@@ -418,7 +426,7 @@ button{font:inherit}
 
 })();
 </script>
-<!-- Original illustration sheet lives in public/assets. -->
-<style id="illustration-data">:root{--art-sheet:url("/assets/nest-and-doors.png")}</style>
+<!-- Illustration assets are kept in public/assets. -->
+<style id="illustration-data">:root{--art-sheet:url("/assets/illustrations.png");--works-frame:url("/assets/works-frame.png")}</style>
 </body>
 </html>

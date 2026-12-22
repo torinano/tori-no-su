@@ -148,6 +148,43 @@ button{font:inherit}
 .works-gallery .empty{width:100%;margin-top:12px}
 @media(max-width:355px){.works-gallery{column-gap:12px}.work-filter{padding:6px 10px;font-size:11px}.works-gallery .entry-title{font-size:13px}}
 @media(max-width:290px){.works-gallery{columns:1}}
+
+/* Work details: a quiet, image-led exhibition inside the existing dialog. */
+.work-main{background:none;border:0;text-align:left;padding:0;display:block;width:100%;color:inherit;font:inherit;cursor:pointer}
+.work-main .entry-title{display:block}
+body:has(#work-dialog[open]){overflow:hidden}
+#work-dialog{--detail-gutter:clamp(20px,5vw,40px);box-sizing:border-box;width:min(680px,calc(100% - 24px));max-width:none;max-height:calc(100vh - 40px);max-height:calc(100dvh - 40px);margin:auto;padding:0;border:1px solid #cfc9bd;border-radius:12px;background:var(--paper);color:var(--ink);overflow:auto;overscroll-behavior:contain;box-shadow:0 18px 60px #26231f26}
+#work-dialog::backdrop{background:rgba(33,31,27,.54)}
+.detail-bar{position:sticky;top:0;z-index:2;display:flex;justify-content:flex-end;padding:12px 14px 0;background:var(--paper)}
+#close-work{display:grid;place-items:center;width:44px;height:44px;flex:none;border:1px solid var(--line);border-radius:50%;background:var(--paper);color:var(--ink);font:400 26px/1 Arial,sans-serif;cursor:pointer;transition:background .15s}
+#close-work:hover{background:#ece8df}
+#close-work:focus-visible{outline-offset:2px}
+#work-detail{padding:0 var(--detail-gutter) clamp(30px,7vw,48px)}
+.detail-header{margin:0 0 clamp(22px,5vw,32px)}
+.detail-title{font-size:clamp(25px,6.8vw,40px);font-weight:850;line-height:1.33;letter-spacing:-.02em;overflow-wrap:anywhere;margin:0}
+.detail-meta{display:flex;align-items:baseline;flex-wrap:wrap;column-gap:14px;row-gap:7px;margin-top:12px;font-size:12px;font-weight:500;line-height:1.6;color:var(--muted)}
+.detail-date{margin:0;white-space:nowrap;font-variant-numeric:tabular-nums}
+.detail-tags{display:flex;gap:5px 10px;flex-wrap:wrap;min-width:0}
+.detail-tag{overflow-wrap:anywhere}
+.detail-body{display:grid;gap:clamp(22px,5vw,32px);min-width:0}
+.detail-description{font-size:14px;font-weight:500;line-height:2;letter-spacing:.025em;margin:0;white-space:pre-wrap;overflow-wrap:anywhere}
+.detail-photo{display:block;width:100%;height:auto;border-radius:5px}
+.detail-video-link{display:block;min-width:0;transition:opacity .18s}
+.detail-video-link:hover{opacity:.85}
+.detail-video-thumb{position:relative;display:block;aspect-ratio:16/9;overflow:hidden;border-radius:5px;background:#e9e5dc}
+.detail-video-thumb img{display:block;width:100%;height:100%;object-fit:cover}
+.detail-video-thumb .play-mark{width:54px;height:54px;background:rgba(26,25,23,.78)}
+.detail-video-caption{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:9px;font-size:13px;font-weight:700;line-height:1.6}
+.detail-video-caption .detail-video-label{min-width:0;overflow-wrap:anywhere}
+.detail-attachment{display:flex;gap:12px;align-items:center;min-height:49px;padding:12px 0;border-top:1px solid var(--line);border-bottom:1px solid var(--line);font-size:14px;font-weight:700;line-height:1.55}
+.detail-attachment:hover{color:var(--blue)}
+.detail-filetype{font:700 10px/1.4 Arial,sans-serif;letter-spacing:.06em;border:1px solid var(--line);padding:5px 6px;border-radius:3px;flex:none;color:var(--muted)}
+.detail-attachment-name{min-width:0;flex:1;overflow-wrap:anywhere}
+.detail-link-arrow{flex:none;margin-left:auto;font:400 18px/1 Arial,sans-serif;color:var(--muted)}
+.detail-player{display:grid;gap:7px;min-width:0}
+.detail-player video,.detail-player audio{display:block;width:100%;max-width:100%;border-radius:5px}
+.detail-player-name{margin:0;font-size:12px;font-weight:600;color:var(--muted);overflow-wrap:anywhere}
+@media(max-width:355px){#work-dialog{--detail-gutter:17px;width:calc(100% - 16px)}.detail-bar{padding:9px 10px 0}}
 </style>
 </head>
 <body>
@@ -347,8 +384,10 @@ button{font:inherit}
     <div id="notes-2026" class="wall-entries"></div>
   </section>
 </main>
-<dialog id="work-dialog" style="max-width:min(620px,calc(100% - 32px));width:100%;max-height:86vh;overflow:auto;border:1px solid #aaa;background:#faf8f2;color:#24231f;padding:22px"><button id="close-work" type="button">閉じる ×</button><div id="work-detail"></div></dialog>
-<style>.work-main .entry-title{display:block}.work-main{background:none;border:0;text-align:left;padding:0;display:block;width:100%;color:inherit;font:inherit;cursor:pointer}#work-detail{display:grid;gap:18px;padding:18px 0}#work-detail img,#work-detail video,#work-detail audio{max-width:100%;height:auto}#work-detail .media-link{display:grid;gap:6px;text-decoration:underline}#work-dialog::backdrop{background:#0006}#close-work{font:inherit;cursor:pointer}.entry-text{white-space:pre-wrap}</style>
+<dialog id="work-dialog" aria-labelledby="work-detail-title">
+  <div class="detail-bar"><button id="close-work" type="button" aria-label="作品の詳細を閉じる" autofocus>×</button></div>
+  <article id="work-detail"></article>
+</dialog>
 <footer class="footer">
   <p>© 2025 Nanoha Toriguchi</p>
   <p>Created by Jikoman</p>
@@ -409,20 +448,70 @@ button{font:inherit}
     const order=x<y?1:x>y?-1:0;
     return direction==="oldest"?-order:order;
   }
-  function openWork(work){
-    const modal=document.getElementById("work-dialog"),body=document.getElementById("work-detail");body.replaceChildren();
-    add(body,"h2","entry-title",work.title);add(body,"p","entry-meta",formatWorkDate(work.date));add(body,"p","entry-text",work.text);
-    add(body,"p","entry-meta",getWorkTags(work).map(t=>"#"+t).join("  "));
-    for(const m of work.media||[]){
-      const url=safeURL(m.src);if(!url)continue;
-      if(m.kind==="image"){const img=document.createElement("img");img.src=url;img.alt=m.name||work.title;img.loading="lazy";body.append(img);}
-      else if(m.kind==="audio"||m.kind==="video"){const el=document.createElement(m.kind);el.controls=true;el.preload="none";el.src=url;body.append(el);}
-      else{const a=add(body,"a","media-link",m.name|| (m.kind==="youtube"?"YouTubeで見る": "ファイルを開く"));a.href=url;a.target="_blank";a.rel="noopener noreferrer";if(m.kind==="youtube"){const thumb=youtubeThumbnail(m.src);if(thumb){const img=document.createElement("img");img.src=thumb;img.alt="動画サムネイル";img.loading="lazy";a.prepend(img);}}}
-    }
-    modal.showModal();
+  function detailExternalLink(url,className){
+    const a=document.createElement("a");a.className=className;a.href=url;a.target="_blank";a.rel="noopener noreferrer";return a;
   }
-  document.getElementById("close-work").onclick=()=>document.getElementById("work-dialog").close();
-  document.getElementById("work-dialog").addEventListener("close",()=>document.getElementById("work-detail").replaceChildren());
+  function detailArrow(parent){
+    const arrow=add(parent,"span","detail-link-arrow","↗");arrow.setAttribute("aria-hidden","true");
+  }
+  function renderDetailMedia(m,work){
+    const url=m.kind==="image"?safeImage(m.src):safeURL(m.src);
+    if(!url)return null;
+    if(m.kind==="image"){
+      const img=document.createElement("img");img.className="detail-photo";img.src=url;img.alt=m.name||work.title||"作品画像";img.loading="lazy";img.decoding="async";return img;
+    }
+    if(m.kind==="youtube"){
+      const thumb=youtubeThumbnail(m.src);
+      if(thumb){
+        const a=detailExternalLink(url,"detail-video-link");
+        const frame=document.createElement("span");frame.className="detail-video-thumb";
+        const img=document.createElement("img");img.src=thumb;img.alt="";img.loading="lazy";img.decoding="async";frame.append(img);
+        const play=document.createElement("span");play.className="play-mark";play.setAttribute("aria-hidden","true");frame.append(play);a.append(frame);
+        const caption=document.createElement("span");caption.className="detail-video-caption";
+        const name=m.name&&m.name!==work.title&&m.name!=="YouTube動画"?m.name+" · ":"";
+        add(caption,"span","detail-video-label",name+"YouTubeで見る");detailArrow(caption);a.append(caption);return a;
+      }
+    }
+    if(m.kind==="audio"||m.kind==="video"){
+      const group=document.createElement("div");group.className="detail-player";
+      if(m.name&&m.name!==work.title)add(group,"p","detail-player-name",m.name);
+      const el=document.createElement(m.kind);el.controls=true;el.preload="none";el.src=url;if(m.kind==="video")el.playsInline=true;group.append(el);return group;
+    }
+    const a=detailExternalLink(url,"detail-attachment");
+    if(m.kind==="pdf"||m.kind==="ppt")add(a,"span","detail-filetype",m.kind==="pdf"?"PDF":"PPT");
+    add(a,"span","detail-attachment-name",m.name||(m.kind==="youtube"?"YouTubeで見る":"ファイルを開く"));detailArrow(a);return a;
+  }
+  function openWork(work){
+    const modal=document.getElementById("work-dialog"),detail=document.getElementById("work-detail");
+    detail.replaceChildren();
+    const header=document.createElement("header");header.className="detail-header";
+    const title=add(header,"h2","detail-title",work.title||"作品");title.id="work-detail-title";
+    const date=formatWorkDate(work.date),tags=getWorkTags(work);
+    if(date||tags.length){
+      const meta=document.createElement("div");meta.className="detail-meta";
+      if(date)add(meta,"p","detail-date",date);
+      if(tags.length){const group=document.createElement("div");group.className="detail-tags";tags.forEach(tag=>add(group,"span","detail-tag","#"+tag));meta.append(group);}
+      header.append(meta);
+    }
+    detail.append(header);
+    const body=document.createElement("div");body.className="detail-body";
+    const media=(Array.isArray(work.media)?work.media:[]).map(m=>({kind:m.kind,element:renderDetailMedia(m,work)})).filter(m=>m.element);
+    // Place the first visual directly below the title. Preserve the order of all attachments.
+    if(media.length&&["image","youtube","video"].includes(media[0].kind))body.append(media.shift().element);
+    add(body,"p","detail-description",work.text);
+    media.forEach(m=>body.append(m.element));
+    if(body.childElementCount)detail.append(body);
+    modal.showModal();
+    modal.scrollTop=0;
+  }
+  const workDialog=document.getElementById("work-dialog");
+  document.getElementById("close-work").onclick=()=>workDialog.close();
+  workDialog.addEventListener("close",()=>document.getElementById("work-detail").replaceChildren());
+  workDialog.addEventListener("click",event=>{
+    if(event.target!==workDialog)return;
+    const rect=workDialog.getBoundingClientRect();
+    if(event.clientX<rect.left||event.clientX>rect.right||event.clientY<rect.top||event.clientY>rect.bottom)workDialog.close();
+  });
   function renderWorks(){
     const container=document.getElementById("works");
     const filters=document.getElementById("work-filters");

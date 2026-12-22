@@ -136,7 +136,7 @@ button{font:inherit}
 .works-gallery .entry-title{display:flex;gap:4px;align-items:baseline;margin:10px 0 0;font-size:14px;font-weight:800;line-height:1.5;overflow-wrap:anywhere}
 .works-gallery .entry-title span:first-child{min-width:0}
 .work-external-arrow{font-size:11px;color:var(--muted);margin-left:auto;flex-shrink:0}
-.works-gallery .entry-text{font-size:12px;font-weight:500;line-height:1.65;margin:6px 0 0}
+.works-gallery .work-date{font-size:11px;color:var(--muted);margin:4px 0 0;line-height:1.5}.works-gallery .entry-text{font-size:12px;font-weight:500;line-height:1.65;margin:6px 0 0}
 .work-tags{display:flex;flex-wrap:wrap;gap:4px 6px;margin-top:8px}
 .work-tag{background:none;border:0;padding:2px 0;color:#615e55;cursor:pointer;font-size:10.5px;font-weight:600;line-height:1.5;text-align:left}
 .work-tag:hover,.work-tag[aria-pressed="true"]{color:var(--ink);text-decoration:underline;text-underline-offset:2px}
@@ -389,9 +389,17 @@ button{font:inherit}
   function youtubeThumbnail(value){
     try {const u=new URL(value);const id=u.hostname==="youtu.be"?u.pathname.slice(1):u.searchParams.get("v");return /^[A-Za-z0-9_-]{11}$/.test(id||"")?"https://i.ytimg.com/vi/"+id+"/hqdefault.jpg":null;}catch{return null;}
   }
+  function formatWorkDate(value){
+    if(typeof value!=="string"||!/^\d{4}(?:-\d{2}(?:-\d{2})?)?$/.test(value))return "";
+    const [y,m,d]=value.split("-").map(Number);return y+"年"+(m?m+"月":"")+(d?d+"日":"");
+  }
+  function compareWorks(a,b){
+    const x=typeof a.date==="string"?a.date:"",y=typeof b.date==="string"?b.date:"";
+    return x<y?1:x>y?-1:0;
+  }
   function openWork(work){
     const modal=document.getElementById("work-dialog"),body=document.getElementById("work-detail");body.replaceChildren();
-    add(body,"h2","entry-title",work.title);add(body,"p","entry-text",work.text);
+    add(body,"h2","entry-title",work.title);add(body,"p","entry-meta",formatWorkDate(work.date));add(body,"p","entry-text",work.text);
     add(body,"p","entry-meta",getWorkTags(work).map(t=>"#"+t).join("  "));
     for(const m of work.media||[]){
       const url=safeURL(m.src);if(!url)continue;
@@ -431,7 +439,7 @@ button{font:inherit}
     function update(){
       allButton.setAttribute("aria-pressed",String(selected.size===0));
       for(const [tag,button] of buttons)button.setAttribute("aria-pressed",String(selected.has(tag)));
-      const results=works.filter(work=>matchesWork(work,selected));
+      const results=works.filter(work=>matchesWork(work,selected)).sort(compareWorks);
       status.textContent=loadFailed?"作品データを読み込めませんでした。":results.length+"件"+(selected.size?" / 全"+works.length+"件":"");
       // Use a single DOM ordering; the CSS columns form a natural masonry gallery.
       container.replaceChildren();
@@ -455,6 +463,7 @@ button{font:inherit}
         add(title,"span","",work.title||"作品");
         const arrow=add(title,"span","work-external-arrow","→");arrow.setAttribute("aria-hidden","true");
         main.append(title);card.append(main);
+        add(card,"p","work-date",formatWorkDate(work.date));
         add(card,"p","entry-text",work.text);
         const tags=getWorkTags(work);
         if(tags.length){

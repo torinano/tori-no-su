@@ -15,6 +15,11 @@ test("metadata validation rejects unsafe links, retains Japanese and tags",()=>{
  assert.throws(()=>validateItem("notes",{id:"n",title:"",text:"a",tags:[],year:2026,date:"2025-01-01"}));
  assert.equal(validateItem("notes",{id:"n",title:"",text:"a",tags:[],year:2026,date:"2026-01-01"}).year,2026);
 });
+test("work dates accept optional and partial dates without inventing month or day",()=>{
+ for(const date of ["2026","2026-01","2026-12-22","2024-02-29"])assert.equal(validateItem("works",{...item,date}).date,date);
+ for(const date of [undefined,""])assert.equal("date" in validateItem("works",{...item,date}),false);
+ for(const date of ["2026-00","2026-13","2026-01-00","2026-02-29","2026-04-31","2026-1","2026-01-1","1899","2201",null,2026])assert.throws(()=>validateItem("works",{...item,date}),e=>e.status===400);
+});
 test("admin fails closed without authorization or configuration",async()=>{
  assert.equal((await worker.fetch(new Request("https://admin.nanoha.me/"),{})).status,503);
  assert.equal((await worker.fetch(new Request("https://admin.nanoha.me/api/content"),env)).status,403);
@@ -49,7 +54,7 @@ test("publish writes a single non-force commit; stale revision rejected",async()
  throw Error("unmocked: "+p);
  };
  try{
-   const r=await publish(req(item),env),d=await r.json();assert.equal(d.revision,newRev);assert.equal(d.data.works[0].title,"作品");assert.deepEqual(calls.at(-1)[2],{sha:newRev,force:false});
+   const r=await publish(req({...item,date:"2026-12"}),env),d=await r.json();assert.equal(d.revision,newRev);assert.equal(d.data.works[0].date,"2026-12");assert.equal(d.data.works[0].title,"作品");assert.deepEqual(calls.at(-1)[2],{sha:newRev,force:false});
    calls=[];await assert.rejects(publish(req(item,"upsert","works",newRev),env),e=>e.status===409);assert.equal(calls.length,2);
  }finally{globalThis.fetch=origFetch;}
 });

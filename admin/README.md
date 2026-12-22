@@ -31,6 +31,7 @@ WorkerはAccessの署名済みJWTに対してRS256署名、発行元、audience�
     {
       "id": "work-example",
       "title": "タイトル",
+      "date": "2026-12",
       "text": "説明（任意）",
       "tags": ["教育", "ものづくり"],
       "media": [
@@ -44,6 +45,8 @@ WorkerはAccessの署名済みJWTに対してRS256署名、発行元、audience�
   ]
 }
 ```
+作品の date は任意。YYYY、YYYY-MM、YYYY-MM-DD のいずれかで指定し、不明な月日を補わない。日付の降順（同じ年・月内では詳細な日付が先）、日付なしは末尾に元の順序で表示。ふせんの日付は従来通り。
+
 media.kind: image, youtube, pdf, ppt, audio, video, external。公開サイトの一覧では先頭の画像または動画サムネイルを表紙にする。作品を押すと詳細で複数メディアを閲覧できる。年はふせんから自動で増える。
 
 ## ローカルテスト

@@ -1,0 +1,5 @@
+/media/*
+  X-Content-Type-Options: nosniff
+  Content-Security-Policy: sandbox; default-src 'none'
+/content.json
+  Cache-Control: no-cache

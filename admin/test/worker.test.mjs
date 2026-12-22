@@ -1,0 +1,73 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import worker,{validateItem,authenticate,mediaURL,publish} from "../worker.mjs";
+const env={ACCESS_TEAM_DOMAIN:"https://test.cloudflareaccess.com",ACCESS_AUD:"aud-test",ADMIN_EMAIL:"owner@example.com",GITHUB_TOKEN:"dummy"};
+const origFetch=globalThis.fetch;
+const rev="a".repeat(40), newRev="b".repeat(40);
+function req(item,action="upsert",type="works",revision=rev){
+ const fd=new FormData();fd.append("payload",JSON.stringify({revision,type,action,id:item.id,item}));
+ return new Request("https://admin.nanoha.me/api/content",{method:"POST",body:fd,headers:{Origin:"https://admin.nanoha.me","X-Tori-Admin":"1"}});
+}
+const item={id:"work-1",title:"作品",text:"日本語",tags:["音楽","音楽"],media:[{kind:"youtube",name:"動画",src:"https://www.youtube.com/watch?v=h0jn6M6ZEJk"}]};
+test("metadata validation rejects unsafe links, retains Japanese and tags",()=>{
+ assert.deepEqual(validateItem("works",item).tags,["音楽"]);
+ assert.throws(()=>mediaURL("javascript:alert(1)"));assert.throws(()=>mediaURL("/assets/../secret"));
+ assert.throws(()=>validateItem("notes",{id:"n",title:"",text:"a",tags:[],year:2026,date:"2025-01-01"}));
+ assert.equal(validateItem("notes",{id:"n",title:"",text:"a",tags:[],year:2026,date:"2026-01-01"}).year,2026);
+});
+test("admin fails closed without authorization or configuration",async()=>{
+ assert.equal((await worker.fetch(new Request("https://admin.nanoha.me/"),{})).status,503);
+ assert.equal((await worker.fetch(new Request("https://admin.nanoha.me/api/content"),env)).status,403);
+ assert.equal((await worker.fetch(new Request("https://other.example/"),env)).status,403);
+});
+test("valid JWT signature, issuer, audience and owner; forged and expired tokens denied",async()=>{
+ const keys=await crypto.subtle.generateKey({name:"RSASSA-PKCS1-v1_5",modulusLength:2048,publicExponent:new Uint8Array([1,0,1]),hash:"SHA-256"},true,["sign","verify"]);
+ const jwk=await crypto.subtle.exportKey("jwk",keys.publicKey);jwk.kid="test-key";
+ globalThis.fetch=async()=>Response.json({keys:[jwk]});
+ const encode=o=>Buffer.from(JSON.stringify(o)).toString("base64url");
+ const sign=async(payload)=>{const msg=encode({alg:"RS256",kid:jwk.kid})+"."+encode(payload);return msg+"."+Buffer.from(await crypto.subtle.sign("RSASSA-PKCS1-v1_5",keys.privateKey,new TextEncoder().encode(msg))).toString("base64url")};
+ const payload={iss:env.ACCESS_TEAM_DOMAIN,aud:[env.ACCESS_AUD],email:env.ADMIN_EMAIL,exp:Date.now()/1000+60};
+ const valid=await sign(payload);
+ const header=t=>new Request("https://admin.nanoha.me/",{headers:{"Cf-Access-Jwt-Assertion":t}});
+ try{
+   await authenticate(header(valid),env);
+   for(const change of [{email:"other@example.com"},{aud:["wrong"]},{exp:0},{iss:"https://other.cloudflareaccess.com"}])await assert.rejects(authenticate(header(await sign({...payload,...change})),env),e=>e.status===403);
+   await assert.rejects(authenticate(header(valid.slice(0,-8)+"AAAAAAAA"),env),e=>e.status===403);
+   const cross=new Request("https://admin.nanoha.me/api/content",{method:"POST",headers:{"Cf-Access-Jwt-Assertion":valid,Origin:"https://other.example","X-Tori-Admin":"1"}});
+   assert.equal((await worker.fetch(cross,env)).status,403);
+ }finally{globalThis.fetch=origFetch;}
+});
+test("publish writes a single non-force commit; stale revision rejected",async()=>{
+ let calls=[];
+ globalThis.fetch=async(url,init)=>{const p=url.split("/tori-no-su")[1];calls.push([p,init.method,init.body&&JSON.parse(init.body)]);
+ if(p==="/git/ref/heads/main")return Response.json({object:{sha:rev}});
+ if(p.startsWith("/contents/"))return Response.json({encoding:"base64",content:Buffer.from(JSON.stringify({works:[],notes:[]})).toString("base64")});
+ if(p.startsWith("/git/commits/"))return Response.json({tree:{sha:"c".repeat(40)}});
+ if(p==="/git/trees")return Response.json({sha:"d".repeat(40)});
+ if(p==="/git/commits")return Response.json({sha:newRev});
+ if(p==="/git/refs/heads/main")return Response.json({object:{sha:newRev}});
+ throw Error("unmocked: "+p);
+ };
+ try{
+   const r=await publish(req(item),env),d=await r.json();assert.equal(d.revision,newRev);assert.equal(d.data.works[0].title,"作品");assert.deepEqual(calls.at(-1)[2],{sha:newRev,force:false});
+   calls=[];await assert.rejects(publish(req(item,"upsert","works",newRev),env),e=>e.status===409);assert.equal(calls.length,2);
+ }finally{globalThis.fetch=origFetch;}
+});
+test("multiple attachments are committed with metadata atomically",async()=>{
+ let calls=[];
+ globalThis.fetch=async(url,init)=>{const p=url.split("/tori-no-su")[1];calls.push([p,init.method,init.body&&JSON.parse(init.body)]);
+ if(p==="/git/ref/heads/main")return Response.json({object:{sha:rev}});
+ if(p.startsWith("/contents/"))return Response.json({encoding:"base64",content:Buffer.from(JSON.stringify({works:[],notes:[]})).toString("base64")});
+ if(p==="/git/blobs")return Response.json({sha:"f".repeat(40)});
+ if(p.startsWith("/git/commits/"))return Response.json({tree:{sha:"c".repeat(40)}});
+ if(p==="/git/trees")return Response.json({sha:"d".repeat(40)});
+ if(p==="/git/commits")return Response.json({sha:newRev});
+ if(p==="/git/refs/heads/main")return Response.json({object:{sha:newRev}});
+ throw Error("unmocked: "+p);
+ };
+ const fd=new FormData();fd.append("file0",new File(["test-pdf"],"a.pdf",{type:"application/pdf"}));fd.append("file1",new File(["test-ppt"],"b.pptx"));fd.append("payload",JSON.stringify({revision:rev,type:"works",action:"upsert",id:item.id,item:{...item,media:[{kind:"pdf",name:"資料",upload:"file0"},{kind:"ppt",name:"スライド",upload:"file1"}]}}));
+ try{
+  const r=await publish(new Request("https://admin.nanoha.me/api/content",{method:"POST",body:fd}),env);
+  const d=await r.json();assert.equal(d.data.works[0].media.length,2);assert.match(d.data.works[0].media[0].src,/^\/media\/.+\.pdf$/);assert.equal(calls.filter(c=>c[0]==="/git/blobs").length,2);const tree=calls.find(c=>c[0]==="/git/trees")[2].tree;assert.equal(tree.length,3);assert.equal(tree[2].path,"public/content.json");
+ }finally{globalThis.fetch=origFetch;}
+});

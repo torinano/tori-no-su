@@ -116,6 +116,35 @@ button{font:inherit}
 @media(max-width:355px){.site,.footer{padding-left:20px;padding-right:20px}.brand h1{font-size:37px}.motto{font-size:14px;letter-spacing:.025em}.work-link{min-height:190px}.work-title{font-size:30px}.work-description{font-size:12px;margin-top:17px}.work-last{font-size:15px}.doors{gap:12px}}
 @media(min-width:640px){.hero{padding-top:64px}.work-description{font-size:15px}.work-last{font-size:18px}}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*,*::before,*::after{transition:none!important}}
+
+/* Works: image-led, two-column gallery, tags are not limited to one category. */
+#work{padding-top:38px}
+#work .back{margin-bottom:42px}
+#work h1{font-family:Arial,"Helvetica Neue",sans-serif;font-size:clamp(40px,11vw,58px);font-weight:900;letter-spacing:-.045em;line-height:1.1;margin-bottom:12px}
+#work .intro{margin-bottom:30px;font-weight:650;line-height:1.95}
+.work-filter-block{margin:0 0 29px}
+.work-filters{display:flex;flex-wrap:wrap;align-items:center;gap:7px}
+.work-filter{border:1px solid #c4bfb4;background:transparent;color:var(--ink);border-radius:999px;padding:6px 12px;min-height:35px;font-size:12px;line-height:1.45;font-weight:650;cursor:pointer;white-space:nowrap;transition:background .16s,color .16s}
+.work-filter[aria-pressed="true"]{background:var(--ink);border-color:var(--ink);color:var(--paper)}
+.work-filter-status{font-size:11px;color:var(--muted);margin:11px 0 0;line-height:1.5;font-weight:500}
+.works-gallery{columns:2;column-gap:16px;min-width:0}
+.works-gallery .work-entry{display:inline-block;vertical-align:top;width:100%;break-inside:avoid;margin:0 0 29px;padding:0;border:0;border-radius:0}
+.works-gallery .work-main{display:block}
+.works-gallery .work-main:hover .work-image{opacity:.85}
+.works-gallery .work-image{display:block;width:100%;background:#eae5da;border-radius:5px;overflow:hidden;transition:opacity .18s}
+.works-gallery .work-image img{width:100%;height:100%;display:block;object-fit:cover;border-radius:0}
+.works-gallery .entry-title{display:flex;gap:4px;align-items:baseline;margin:10px 0 0;font-size:14px;font-weight:800;line-height:1.5;overflow-wrap:anywhere}
+.works-gallery .entry-title span:first-child{min-width:0}
+.work-external-arrow{font-size:11px;color:var(--muted);margin-left:auto;flex-shrink:0}
+.works-gallery .entry-text{font-size:12px;font-weight:500;line-height:1.65;margin:6px 0 0}
+.work-tags{display:flex;flex-wrap:wrap;gap:4px 6px;margin-top:8px}
+.work-tag{background:none;border:0;padding:2px 0;color:#615e55;cursor:pointer;font-size:10.5px;font-weight:600;line-height:1.5;text-align:left}
+.work-tag:hover,.work-tag[aria-pressed="true"]{color:var(--ink);text-decoration:underline;text-underline-offset:2px}
+.work-preview-note{font-size:11px;color:var(--muted);margin:0 0 19px}
+.works-gallery:has(.empty){columns:1}
+.works-gallery .empty{width:100%;margin-top:12px}
+@media(max-width:355px){.works-gallery{column-gap:12px}.work-filter{padding:6px 10px;font-size:11px}.works-gallery .entry-title{font-size:13px}}
+@media(max-width:290px){.works-gallery{columns:1}}
 </style>
 </head>
 <body>
@@ -290,7 +319,11 @@ button{font:inherit}
     <a class="back" href="#home">← 巣にもどる</a>
     <h1 tabindex="-1">WORKS</h1>
     <p class="intro">つくったものを、なんでもごちゃごちゃと。</p>
-    <div id="works" class="entries"></div>
+    <div class="work-filter-block">
+      <div id="work-filters" class="work-filters" role="group" aria-label="作品をタグで絞り込む"></div>
+      <p class="work-filter-status" id="work-filter-status" aria-live="polite"></p>
+    </div>
+    <div id="works" class="works-gallery" aria-label="作品ギャラリー"></div>
   </section>
   <section id="wall-2025" class="subpage" data-view hidden>
     <a class="back" href="#home">← 巣にもどる</a>
@@ -305,29 +338,19 @@ button{font:inherit}
     <div id="notes-2026" class="wall-entries"></div>
   </section>
 </main>
+<dialog id="work-dialog" style="max-width:min(620px,calc(100% - 32px));width:100%;max-height:86vh;overflow:auto;border:1px solid #aaa;background:#faf8f2;color:#24231f;padding:22px"><button id="close-work" type="button">閉じる ×</button><div id="work-detail"></div></dialog>
+<style>.work-main .entry-title{display:block}.work-main{background:none;border:0;text-align:left;padding:0;display:block;width:100%;color:inherit;font:inherit;cursor:pointer}#work-detail{display:grid;gap:18px;padding:18px 0}#work-detail img,#work-detail video,#work-detail audio{max-width:100%;height:auto}#work-detail .media-link{display:grid;gap:6px;text-decoration:underline}#work-dialog::backdrop{background:#0006}#close-work{font:inherit;cursor:pointer}.entry-text{white-space:pre-wrap}</style>
 <footer class="footer">
   <p>© 2025 Nanoha Toriguchi</p>
   <p>Created by Jikoman</p>
   <p>Supported by Coffee</p>
 </footer>
 
-<!-- 作品・ふせんを追加するときは、このJSONの配列に項目を追加。
-     作品: {"title":"作品名","text":"紹介文","category":"Music","url":"https://...","image":"画像URL"}
-     ふせん: {"date":"2025-06-01","title":"見出し（省略可）","text":"本文"}
-     不要な項目は省略可能。最後の項目の後にカンマを入れない。 -->
-<script type="application/json" id="content-data">
-{
-  "works": [],
-  "walls": {
-    "2025": [],
-    "2026": []
-  }
-}
-</script>
+
 <script>
-(() => {
+(async () => {
   "use strict";
-  const data = JSON.parse(document.getElementById("content-data").textContent);
+  let data; let loadFailed=false; try { const r=await fetch("/content.json",{cache:"no-cache"}); if(!r.ok) throw Error(); data=await r.json(); } catch { data={works:[],notes:[]}; loadFailed=true; }
   const allowed = new Set(["home","work","wall-2025","wall-2026"]);
   function add(parent,tag,className,value){
     if(value == null || value === "") return;
@@ -348,35 +371,116 @@ button{font:inherit}
     const p=add(container,"p","empty",text);
     if(p) p.style.gridColumn="1 / -1";
   }
+  // Every work may carry any number of tags. All selected tags must match.
+  function getWorkTags(work){
+    const values=Array.isArray(work.tags)?work.tags:(work.category?[work.category]:[]);
+    return [...new Set(values.filter(x=>typeof x==="string"&&x.trim()).map(x=>x.trim().replace(/^#+/,"")).filter(Boolean))];
+  }
+  function matchesWork(work,selected){
+    const tags=getWorkTags(work);
+    return [...selected].every(tag=>tags.includes(tag));
+  }
+  function safeImage(value){
+    if(typeof value!=="string")return null;
+    // Standalone preview includes its own local raster assets.
+    if(/^data:image\/(?:webp|png|jpeg|gif);base64,[A-Za-z0-9+/=]+$/.test(value))return value;
+    return safeURL(value);
+  }
+  function youtubeThumbnail(value){
+    try {const u=new URL(value);const id=u.hostname==="youtu.be"?u.pathname.slice(1):u.searchParams.get("v");return /^[A-Za-z0-9_-]{11}$/.test(id||"")?"https://i.ytimg.com/vi/"+id+"/hqdefault.jpg":null;}catch{return null;}
+  }
+  function openWork(work){
+    const modal=document.getElementById("work-dialog"),body=document.getElementById("work-detail");body.replaceChildren();
+    add(body,"h2","entry-title",work.title);add(body,"p","entry-text",work.text);
+    add(body,"p","entry-meta",getWorkTags(work).map(t=>"#"+t).join("  "));
+    for(const m of work.media||[]){
+      const url=safeURL(m.src);if(!url)continue;
+      if(m.kind==="image"){const img=document.createElement("img");img.src=url;img.alt=m.name||work.title;img.loading="lazy";body.append(img);}
+      else if(m.kind==="audio"||m.kind==="video"){const el=document.createElement(m.kind);el.controls=true;el.preload="none";el.src=url;body.append(el);}
+      else{const a=add(body,"a","media-link",m.name|| (m.kind==="youtube"?"YouTubeで見る": "ファイルを開く"));a.href=url;a.target="_blank";a.rel="noopener noreferrer";if(m.kind==="youtube"){const thumb=youtubeThumbnail(m.src);if(thumb){const img=document.createElement("img");img.src=thumb;img.alt="動画サムネイル";img.loading="lazy";a.prepend(img);}}}
+    }
+    modal.showModal();
+  }
+  document.getElementById("close-work").onclick=()=>document.getElementById("work-dialog").close();
+  document.getElementById("work-dialog").addEventListener("close",()=>document.getElementById("work-detail").replaceChildren());
   function renderWorks(){
     const container=document.getElementById("works");
+    const filters=document.getElementById("work-filters");
+    const status=document.getElementById("work-filter-status");
     const works=Array.isArray(data.works)?data.works:[];
-    if(!works.length){empty(container,"作品は、少しずつ置いていきます。");return;}
-    works.forEach(work=>{
-      const card=document.createElement("article");card.className="work-entry";
-      const image=safeURL(work.image);
-      if(image){
-        const img=document.createElement("img");img.src=image;img.alt=work.title||"作品画像";img.loading="lazy";card.append(img);
+    const allTags=[...new Set(works.flatMap(getWorkTags))];
+    const selected=new Set();
+    const buttons=new Map();
+    const allButton=add(filters,"button","work-filter","すべて");
+    allButton.type="button";
+    allButton.setAttribute("aria-pressed","true");
+    allButton.addEventListener("click",()=>{selected.clear();update();});
+    function toggle(tag,fromCard=false){
+      if(selected.has(tag))selected.delete(tag);
+      else selected.add(tag);
+      update();
+      if(fromCard)buttons.get(tag)?.focus({preventScroll:true});
+    }
+    for(const tag of allTags){
+      const button=add(filters,"button","work-filter","#"+tag);
+      button.type="button";
+      button.setAttribute("aria-pressed","false");
+      button.addEventListener("click",()=>toggle(tag));
+      buttons.set(tag,button);
+    }
+    function update(){
+      allButton.setAttribute("aria-pressed",String(selected.size===0));
+      for(const [tag,button] of buttons)button.setAttribute("aria-pressed",String(selected.has(tag)));
+      const results=works.filter(work=>matchesWork(work,selected));
+      status.textContent=loadFailed?"作品データを読み込めませんでした。":results.length+"件"+(selected.size?" / 全"+works.length+"件":"");
+      // Use a single DOM ordering; the CSS columns form a natural masonry gallery.
+      container.replaceChildren();
+      if(!results.length){
+        empty(container,works.length?"該当する作品はありません。タグを選び直してみてください。":"作品は、少しずつ置いていきます。");
+        return;
       }
-      add(card,"p","entry-meta",work.category);
-      add(card,"h2","entry-title",work.title);
-      add(card,"p","entry-text",work.text);
-      const url=safeURL(work.url);
-      if(url){
-        const a=add(card,"a","entry-link","作品を見る ↗");a.href=url;a.target="_blank";a.rel="noopener noreferrer";
+      for(const work of results){
+        const card=document.createElement("article");card.className="work-entry";
+        const media=Array.isArray(work.media)?work.media:[];
+        const main=document.createElement("button"); main.type="button"; main.addEventListener("click",()=>openWork(work));
+        main.className="work-main";
+        const cover=media.find(m=>m.kind==="image"||m.kind==="youtube");
+        const image=cover?.kind==="youtube"?youtubeThumbnail(cover.src):safeImage(cover?.src);
+        if(image){
+          const frame=document.createElement("div");frame.className="work-image";
+          if(cover?.kind==="youtube")frame.style.aspectRatio="16/9";
+          const img=document.createElement("img");img.src=image;img.alt=work.title||"作品画像";img.loading="lazy";img.decoding="async";frame.append(img);main.append(frame);
+        }
+        const title=document.createElement("span");title.className="entry-title";
+        add(title,"span","",work.title||"作品");
+        const arrow=add(title,"span","work-external-arrow","→");arrow.setAttribute("aria-hidden","true");
+        main.append(title);card.append(main);
+        add(card,"p","entry-text",work.text);
+        const tags=getWorkTags(work);
+        if(tags.length){
+          const tagList=document.createElement("div");tagList.className="work-tags";
+          for(const tag of tags){
+            const button=add(tagList,"button","work-tag","#"+tag);button.type="button";
+            button.setAttribute("aria-pressed",String(selected.has(tag)));
+            button.addEventListener("click",()=>toggle(tag,true)); 
+          }
+          card.append(tagList);
+        }
+        container.append(card);
       }
-      container.append(card);
-    });
+    }
+    update();
   }
   function renderWall(year){
     const container=document.getElementById("notes-"+year);
-    const notes=Array.isArray(data.walls?.[year])?data.walls[year]:[];
-    if(!notes.length){empty(container,"これから、ふせんを貼っていきます。");return;}
+    const notes=(Array.isArray(data.notes)?data.notes:[]).filter(n=>String(n.year)===String(year));
+    if(!notes.length){empty(container,loadFailed?"ふせんデータを読み込めませんでした。":"これから、ふせんを貼っていきます。");return;}
     notes.forEach(note=>{
       const card=document.createElement("article");card.className="sticky";
       add(card,"p","entry-meta",note.date);
       add(card,"h2","entry-title",note.title);
       add(card,"p","entry-text",note.text);
+      add(card,"p","entry-meta",(note.tags||[]).map(t=>"#"+t).join("  "));
       container.append(card);
     });
   }
@@ -388,7 +492,19 @@ button{font:inherit}
     document.title=title+"tori-no-su｜とりぐちなのはのす";
     if(focus){window.scrollTo(0,0);document.querySelector("#"+id+" h1")?.focus({preventScroll:true});}
   }
-  renderWorks();renderWall("2025");renderWall("2026");showView();
+  const years=[...new Set([2025,2026,...(data.notes||[]).map(n=>Number(n.year)).filter(n=>Number.isInteger(n)&&n>=1900&&n<=2200)])].sort();
+  for(const year of years){
+    if(!document.getElementById("wall-"+year)){
+      const link=add(document.querySelector(".doors"),"a","door-link",year+"のかべ");link.href="#wall-"+year;
+      const section=add(document.querySelector("main"),"section","subpage"," ");section.id="wall-"+year;section.dataset.view="";section.hidden=true;
+      const back=add(section,"a","back","← 巣にもどる");back.href="#home";
+      const title=add(section,"h1","",year+"のかべ");title.tabIndex=-1;add(section,"p","intro","忘れたくないことを、ぺたぺたと。");
+      const wall=document.createElement("div");wall.id="notes-"+year;wall.className="wall-entries";section.append(wall);
+      allowed.add("wall-"+year);
+    }
+    renderWall(String(year));
+  }
+  renderWorks();showView();
   window.addEventListener("hashchange",()=>showView(true));
 
   // The tracks support touch swipes, keyboard scrolling and explicit previous/next controls.

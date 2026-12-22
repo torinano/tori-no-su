@@ -6,11 +6,11 @@
 <meta name="theme-color" content="#faf8f3">
 <meta name="description" content="取口七晴の巣。ことばと音と、教育と。つくったものと、忘れたくない日々の気づきを集めています。">
 <link rel="canonical" href="https://nanoha.me/">
-<title>tori-no-su.com | とりぐちなのはのす</title>
+<title>とりぐちなのはのす | 取口七晴</title>
 <style>
 :root{
   --paper:#faf8f3;--ink:#22211f;--muted:#595750;--accent:#e8b94e;--blue:#255db9;
-  --line:#d8d3c8;--content:552px;
+  --line:#d8d3c8;--content:568px;
 }
 *{box-sizing:border-box}
 html{scroll-behavior:smooth}
@@ -19,37 +19,35 @@ a{color:inherit;text-decoration:none}
 a:focus-visible,button:focus-visible{outline:3px solid var(--blue);outline-offset:5px}
 button{font:inherit}
 [hidden]{display:none!important}
-.site{width:min(100%,var(--content));margin:auto;padding:0 28px}
-.hero{padding-top:clamp(46px,8vh,82px);padding-bottom:8px;text-align:center}
-.brand{display:inline-block;text-align:center}
-.brand h1{font-size:clamp(25px,6.5vw,34px);font-weight:600;line-height:1.3;letter-spacing:.025em;margin:0;white-space:nowrap}
-.brand small{display:block;font-size:11px;font-weight:400;letter-spacing:.21em;margin-top:9px}
+.site{width:min(100%,var(--content));margin:auto;padding:0 clamp(24px,7.2vw,44px)}
+.hero{display:grid;grid-template-rows:auto 1fr auto;min-height:clamp(570px,100vh,900px);min-height:clamp(570px,100svh,900px);padding:clamp(38px,7vh,66px) 0 clamp(66px,12vh,108px);text-align:left}
+.brand{display:block;text-align:left;align-self:start}
+.brand h1{font-size:clamp(21px,5.7vw,28px);font-weight:550;line-height:1.5;letter-spacing:.095em;margin:0;overflow-wrap:anywhere}
 .art{display:block;background-image:var(--art-sheet);background-repeat:no-repeat;background-color:transparent;pointer-events:none}
-.nest{width:clamp(158px,44vw,196px);aspect-ratio:502/365;background-size:251.19522% 341.64384%;background-position:8.69565% 15.30612%;margin:clamp(48px,7vh,76px) auto 34px}
-.motto{font-size:clamp(14px,3.7vw,15px);font-weight:400;line-height:2.05;margin:0;letter-spacing:.05em}
+.nest{width:min(88%,332px);aspect-ratio:760/445;background-size:165% 281.79775%;background-position:46.55870% 21.01360%;margin:0 0 0 auto;align-self:center}
+.motto{font-size:clamp(14px,3.95vw,17px);font-weight:400;line-height:2.2;margin:0;letter-spacing:.05em;text-align:left;align-self:end;max-width:100%}
 .motto span{display:block}
-.work-area{width:min(100%,385px);margin:clamp(60px,9vh,84px) auto 0;text-align:left}
-.work-link{display:flex;align-items:center;gap:17px;width:100%;min-height:86px;padding:12px 19px 12px 12px;border:1px solid #67635a;border-radius:10px;background:rgba(255,255,255,.22);transition:background .2s ease,transform .2s ease}
-.folder{width:76px;aspect-ratio:531/404;flex:0 0 76px;background-size:237.47646% 308.66337%;background-position:92.05479% 14.35350%}
-.work-title{font-size:31px;line-height:1.1;letter-spacing:-.035em;font-weight:600}
-.work-link .link-arrow{margin-left:auto;font-size:24px}
-.work-description,.work-last{margin:0;font-size:13px;line-height:1.95;letter-spacing:.025em;font-weight:400;overflow-wrap:anywhere}
-.work-description{margin-top:20px;text-align:center}
+.work-area{width:100%;margin:0 auto;padding-top:clamp(36px,6vh,66px);text-align:left}
+.work-link{display:flex;align-items:center;justify-content:space-between;gap:14px;width:100%;min-height:70px;padding:9px 2px 12px;border:0;border-bottom:1px solid #aaa497;border-radius:0;background:none;transition:color .2s ease}
+.work-title{font-size:clamp(33px,8vw,40px);line-height:1.1;letter-spacing:-.035em;font-weight:550}
+.work-link .link-arrow{margin-left:auto;font-size:25px}
+.work-description,.work-last{margin:0;font-size:14px;line-height:2.05;letter-spacing:.035em;font-weight:400;overflow-wrap:anywhere}
+.work-description{margin-top:23px;text-align:left}
 .work-description span{display:inline-block}
-.work-last{margin-top:11px;text-align:center}
+.work-last{margin-top:16px;text-align:left}
 .link-arrow{font-size:18px;font-weight:400;line-height:1;color:var(--muted)}
-.showcase{width:min(100%,450px);margin:0 auto;text-align:left}
-.media-section{margin-top:clamp(68px,11vh,100px)}
-.external{display:flex;align-items:center;justify-content:flex-start;gap:11px;width:100%;min-height:47px;border:1px solid #777268;border-radius:8px;background:rgba(255,255,255,.22);padding:10px 14px;font-size:15px;font-weight:550;letter-spacing:.01em;transition:background .2s ease,transform .2s ease}
+.showcase{width:100%;margin:0;text-align:left}
+.media-section{margin-top:clamp(92px,15vh,140px)}
+.external{display:flex;align-items:center;justify-content:flex-start;gap:10px;width:100%;min-height:48px;padding:4px 2px;border:0;border-radius:0;background:none;font-size:clamp(22px,5.6vw,25px);font-weight:550;letter-spacing:-.015em;transition:color .2s ease}
 .external .link-arrow{margin-left:auto}
-.carousel{margin-top:15px;min-width:0;position:relative}
+.carousel{margin-top:10px;min-width:0;position:relative}
 .carousel-track{display:flex;gap:12px;overflow-x:auto;scroll-snap-type:x mandatory;overscroll-behavior-inline:contain;scrollbar-width:none;padding:3px 0 3px;min-width:0;-webkit-overflow-scrolling:touch}
 .carousel-track::-webkit-scrollbar{display:none}
 .carousel-track::after{content:"";flex:0 0 calc(15% - 12px)}
 .carousel-card{display:block;flex:0 0 85%;min-width:0;scroll-snap-align:start;scroll-snap-stop:always;transition:opacity .2s ease}
 .carousel-card:hover{opacity:.86}
 .carousel-card:focus-visible{outline-offset:-3px;border-radius:8px}
-.thumb{display:block;position:relative;overflow:hidden;background:#e9e5dc;border:1px solid #e3ded3;border-radius:7px}
+.thumb{display:block;position:relative;overflow:hidden;background:#e9e5dc;border:0;border-radius:5px}
 .video-thumb{aspect-ratio:16/9}
 .app-thumb{aspect-ratio:4/3}
 .thumb img{width:100%;height:100%;display:block}
@@ -58,10 +56,15 @@ button{font:inherit}
 .play-mark{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);width:43px;height:43px;border-radius:50%;background:rgba(26,25,23,.70);display:grid;place-items:center;pointer-events:none}
 .play-mark::after{content:"";width:0;height:0;border-top:7px solid transparent;border-bottom:7px solid transparent;border-left:11px solid #fff;margin-left:3px}
 .carousel-caption{font-size:13px;line-height:1.6;margin-top:8px;font-weight:500;display:block;overflow-wrap:anywhere}
+
+.video-caption{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:start;column-gap:10px;row-gap:2px;margin-top:10px}
+.video-title{grid-column:1;grid-row:1;font-size:14px;line-height:1.55;font-weight:550;overflow-wrap:anywhere}
+.video-artist{grid-column:1;grid-row:2;font-size:11.5px;line-height:1.55;font-weight:400;color:var(--muted)}
+.video-arrow{grid-column:2;grid-row:1/3;font-weight:400;color:var(--muted);font-size:13px}
 .carousel-controls{display:flex;align-items:center;justify-content:space-between;margin-top:10px;gap:10px;color:var(--muted)}
 .carousel-index{font-size:11px;font-variant-numeric:tabular-nums;letter-spacing:.06em}
 .carousel-arrows{display:flex;gap:7px}
-.carousel-nav{display:grid;place-items:center;width:38px;height:38px;border:1px solid #c4bfb4;border-radius:50%;background:transparent;color:var(--ink);font-size:19px;line-height:1;cursor:pointer;padding:0;transition:background .2s ease}
+.carousel-nav{display:grid;place-items:center;width:44px;height:44px;border:0;border-radius:50%;background:transparent;color:var(--ink);font-size:20px;line-height:1;cursor:pointer;padding:0;transition:background .2s ease}
 .carousel-nav:disabled{opacity:.32;cursor:default}
 .carousel-nav:not(:disabled):hover{background:#ece8df}
 .yt-logo{display:inline-flex;width:25px;height:17px;background:#e73125;border-radius:5px;align-items:center;justify-content:center;flex:none}
@@ -70,24 +73,24 @@ button{font:inherit}
 .app-logo i{position:absolute;display:block;background:white;border-radius:1px;height:2px;width:13px;left:4px;top:11px}
 .app-logo i:nth-child(2){width:14px;transform:rotate(-58deg);top:10px;left:2px}
 .app-logo i:nth-child(3){width:14px;transform:rotate(58deg);top:10px;left:6px}
-@media(hover:hover){.work-link:hover{background:#f0ede5;transform:translateY(-2px)}.door-link:hover .art{transform:translateY(-5px) rotate(-2deg)}.external:hover{background:#f0ede5;transform:translateY(-2px)}}
-.about{padding-top:clamp(115px,21vh,200px);padding-bottom:clamp(98px,18vh,175px)}
-.about h2{font-size:22px;font-weight:550;line-height:1.45;margin:0 0 2px;letter-spacing:.04em}
-.roman{font-size:13px;letter-spacing:.075em;margin:0;color:var(--muted)}
-.profile-copy{margin-top:27px;font-size:14px;line-height:2.1;letter-spacing:.018em}
+@media(hover:hover){.work-link:hover,.external:hover{color:#6d695e}.door-link:hover .art{transform:translateY(-4px) rotate(-2deg)}}
+.about{padding-top:clamp(120px,21vh,205px);padding-bottom:0;text-align:left}
+.about h2{font-size:clamp(23px,6.2vw,29px);font-weight:550;line-height:1.45;margin:0 0 7px;letter-spacing:.07em}
+.contact{font-size:13px;letter-spacing:.035em;margin:0;color:var(--muted);overflow-wrap:anywhere}.contact a{border-bottom:1px solid #c4bfb4;padding-bottom:2px}.contact a:hover{color:var(--ink)}
+.profile-copy{margin-top:29px;font-size:14px;line-height:2.1;letter-spacing:.025em}
 .profile-copy p{margin:0 0 12px}
 .profile-copy .core{font-size:16px;font-weight:600;margin-bottom:12px}
 .profile-copy .last{margin-top:19px;margin-bottom:0}
-.fusen{padding-top:12px;padding-bottom:clamp(68px,13vh,115px)}
+.fusen{padding-top:clamp(120px,21vh,190px);padding-bottom:clamp(100px,16vh,155px);text-align:left}
 .fusen h2{font-size:25px;letter-spacing:.07em;font-weight:550;line-height:1.4;margin:0 0 26px}
 .fusen .lead{font-weight:550;font-size:15px;line-height:1.9;margin:0 0 13px}
 .fusen .intro{font-size:14px;line-height:2.1;letter-spacing:.018em;margin:0}
-.doors{display:grid;grid-template-columns:1fr 1fr;gap:28px;max-width:300px;margin:37px auto 0}
+.doors{display:grid;grid-template-columns:1fr 1fr;gap:20px;max-width:286px;margin:38px 0 0 auto}
 .door-link{display:flex;flex-direction:column;gap:11px;align-items:center;justify-content:flex-end;text-align:center;font-size:14px;font-weight:600;letter-spacing:.04em}
-.door-link .art{width:110px;aspect-ratio:330/400;transition:transform .2s ease}
-.door-2025{background-size:382.12121% 311.75%;background-position:15.46724% 83.70720%}
-.door-2026{background-size:382.12121% 311.75%;background-position:82.38453% 83.70720%}
-.footer{text-align:center;color:#4c4941;font-size:11px;line-height:1.8;letter-spacing:.035em;padding:0 0 35px;margin:auto}
+.door-link .art{width:clamp(84px,24vw,105px);aspect-ratio:285/360;transition:transform .2s ease}
+.door-2025{background-size:440% 348.33333%;background-position:18.57585% 89.48546%}
+.door-2026{background-size:440% 348.33333%;background-position:81.52735% 89.48546%}
+.footer{width:min(100%,var(--content));text-align:left;color:#4c4941;font-size:11px;line-height:1.85;letter-spacing:.035em;padding:0 clamp(24px,7.2vw,44px) 40px;margin:auto}
 .footer p{margin:0}
 .subpage{min-height:calc(100vh - 110px);padding:40px 0 75px}
 .back{display:inline-block;font-size:13px;margin-bottom:44px;color:var(--muted);border-bottom:1px solid var(--line)}
@@ -105,8 +108,8 @@ button{font:inherit}
 .sticky{min-height:120px;background:#f4e9ad;padding:16px 12px;box-shadow:1px 3px 6px #4b3d1a10;border-radius:1px;}
 .sticky:nth-child(3n+2){background:#dfe9d6}.sticky:nth-child(3n){background:#f5dede}
 .sticky .entry-title{font-size:15px}.sticky .entry-text{font-size:13px}
-@media(max-width:355px){.site{padding:0 20px}.work-link{gap:13px;padding:10px 14px 10px 10px}.folder{width:64px;flex-basis:64px}.work-title{font-size:28px}.work-description,.work-last{font-size:12.5px}.doors{gap:18px}}
-@media(min-width:640px){.site{padding:0 40px}.hero{padding-top:76px}.about,.fusen{padding-left:12px;padding-right:12px}.work-description,.work-last{font-size:14px}.about h2{font-size:23px}}
+@media(max-width:355px){.site,.footer{padding-left:20px;padding-right:20px}.motto{font-size:14px;letter-spacing:.025em}.work-description,.work-last{font-size:13px}.doors{gap:12px}}
+@media(min-width:640px){.hero{padding-top:60px}.work-description,.work-last{font-size:14px}}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*,*::before,*::after{transition:none!important}}
 </style>
 </head>
@@ -115,56 +118,35 @@ button{font:inherit}
   <div id="home" data-view>
     <section class="hero" aria-label="ホーム">
       <header class="brand">
-        <h1>tori-no-su.com</h1>
-        <small>とりぐちなのはのす</small>
+        <h1>とりぐちなのはのす</h1>
       </header>
-      <div class="art nest" role="img" aria-label="小枝をくわえた鳥と、卵が二つ入った巣"></div>
+      <div class="art nest" role="img" aria-label="小枝をくわえた鳥と、鉛筆や紙、卵が入った巣"></div>
       <p class="motto">
         <span>あちこち飛んでは、拾い集めて。</span>
         <span>集めたことをここに。</span>
       </p>
-      <div class="work-area">
+    </section>
+    <section class="work-area" aria-label="Work">
         <a class="work-link" href="#work" aria-label="Work – つくったものを見る">
-          <span class="art folder" aria-hidden="true"></span>
           <span class="work-title">Work</span>
           <span class="link-arrow" aria-hidden="true">→</span>
         </a>
         <p class="work-description"><span>ものづくり、お絵描き、作曲、</span><br>
           <span>iOS開発、ウェブ制作、</span><br>
           <span>パワポオタクの産物</span></p>
-        <p class="work-last">つくったものを、<br>なんでもごちゃごちゃと。</p>
+        <p class="work-last">つくったものを、なんでもごちゃごちゃと。</p>
+    </section>
+    <section class="about" aria-labelledby="about-title">
+      <h2 id="about-title">取口七晴</h2>
+      <p class="contact"><a href="mailto:nanoha@toriguchi.com">nanoha@toriguchi.com</a></p>
+      <div class="profile-copy">
+        <p class="core">ことばと音と、教育と。</p>
+        <p>離島教育と小さな学校の可能性を探しています。</p>
+        <p>同時に、音楽と短歌もつくっています。</p>
+        <p class="last">ジャンルが違えど、人の光を扱いたい。</p>
       </div>
     </section>
     <div class="showcase">
-      <section class="media-section" aria-label="YouTube">
-        <a class="external" href="https://www.youtube.com/@hikigataru_" target="_blank" rel="noopener noreferrer"><span class="yt-logo" aria-hidden="true"></span>YouTube<span class="link-arrow" aria-hidden="true">↗</span></a>
-        <div class="carousel" data-carousel>
-          <div class="carousel-track" id="youtube-gallery" tabindex="0" aria-label="YouTubeの動画（横にスクロール）">
-          <a class="carousel-card" href="https://www.youtube.com/watch?v=7PA1Fc4TcIs&amp;list=PLjl47ge061u3deFeU6xPTSxVrpPxrp43W&amp;index=3" target="_blank" rel="noopener noreferrer" aria-label="YouTubeで動画 1 を見る">
-            <span class="thumb video-thumb"><img src="https://i.ytimg.com/vi/7PA1Fc4TcIs/hqdefault.jpg" alt="動画 1 のサムネイル" width="480" height="360" loading="lazy" decoding="async" referrerpolicy="no-referrer"><span class="play-mark" aria-hidden="true"></span></span>
-          </a>
-          <a class="carousel-card" href="https://www.youtube.com/watch?v=7L6q5hgOJ1I&amp;list=RD7L6q5hgOJ1I&amp;start_radio=1" target="_blank" rel="noopener noreferrer" aria-label="YouTubeで動画 2 を見る">
-            <span class="thumb video-thumb"><img src="https://i.ytimg.com/vi/7L6q5hgOJ1I/hqdefault.jpg" alt="動画 2 のサムネイル" width="480" height="360" loading="lazy" decoding="async" referrerpolicy="no-referrer"><span class="play-mark" aria-hidden="true"></span></span>
-          </a>
-          <a class="carousel-card" href="https://www.youtube.com/watch?v=hRmFqAsHG8c&amp;list=PLjl47ge061u3deFeU6xPTSxVrpPxrp43W&amp;index=5" target="_blank" rel="noopener noreferrer" aria-label="YouTubeで動画 3 を見る">
-            <span class="thumb video-thumb"><img src="https://i.ytimg.com/vi/hRmFqAsHG8c/hqdefault.jpg" alt="動画 3 のサムネイル" width="480" height="360" loading="lazy" decoding="async" referrerpolicy="no-referrer"><span class="play-mark" aria-hidden="true"></span></span>
-          </a>
-          <a class="carousel-card" href="https://www.youtube.com/watch?v=qycROw-vhqE&amp;list=PLjl47ge061u3deFeU6xPTSxVrpPxrp43W&amp;index=2" target="_blank" rel="noopener noreferrer" aria-label="YouTubeで動画 4 を見る">
-            <span class="thumb video-thumb"><img src="https://i.ytimg.com/vi/qycROw-vhqE/hqdefault.jpg" alt="動画 4 のサムネイル" width="480" height="360" loading="lazy" decoding="async" referrerpolicy="no-referrer"><span class="play-mark" aria-hidden="true"></span></span>
-          </a>
-          <a class="carousel-card" href="https://www.youtube.com/watch?v=IjiSx9WQN5U" target="_blank" rel="noopener noreferrer" aria-label="YouTubeで動画 5 を見る">
-            <span class="thumb video-thumb"><img src="https://i.ytimg.com/vi/IjiSx9WQN5U/hqdefault.jpg" alt="動画 5 のサムネイル" width="480" height="360" loading="lazy" decoding="async" referrerpolicy="no-referrer"><span class="play-mark" aria-hidden="true"></span></span>
-          </a>
-          </div>
-          <div class="carousel-controls">
-            <span class="carousel-index" aria-live="polite">1 / 5</span>
-            <div class="carousel-arrows">
-              <button class="carousel-nav" type="button" data-step="-1" aria-label="前へ" aria-controls="youtube-gallery" disabled>←</button>
-              <button class="carousel-nav" type="button" data-step="1" aria-label="次へ" aria-controls="youtube-gallery">→</button>
-            </div>
-          </div>
-        </div>
-      </section>
       <section class="media-section" aria-label="App Store">
         <a class="external" href="https://apps.apple.com/jp/developer/nanoha-toriguchi/id1879213344" target="_blank" rel="noopener noreferrer"><span class="app-logo" aria-hidden="true"><i></i><i></i><i></i></span>App Store<span class="link-arrow" aria-hidden="true">↗</span></a>
         <div class="carousel" data-carousel>
@@ -191,17 +173,101 @@ button{font:inherit}
           </div>
         </div>
       </section>
+      <section class="media-section" aria-label="YouTube">
+        <a class="external" href="https://www.youtube.com/@hikigataru_" target="_blank" rel="noopener noreferrer"><span class="yt-logo" aria-hidden="true"></span>YouTube<span class="link-arrow" aria-hidden="true">↗</span></a>
+        <div class="carousel" data-carousel>
+          <div class="carousel-track" id="youtube-gallery" tabindex="0" aria-label="YouTubeの動画（横にスクロール）">
+          <a class="carousel-card" href="https://www.youtube.com/watch?v=Dcg6VE1_7tw" target="_blank" rel="noopener noreferrer" aria-label="夏の終わりのハーモニー / 井上陽水・安全地帯 をYouTubeで見る">
+            <span class="thumb video-thumb"><img src="https://i.ytimg.com/vi/Dcg6VE1_7tw/hqdefault.jpg" alt="夏の終わりのハーモニー / 井上陽水・安全地帯 のサムネイル" width="480" height="360" loading="lazy" decoding="async" referrerpolicy="no-referrer"><span class="play-mark" aria-hidden="true"></span></span>
+            <span class="carousel-caption video-caption">
+              <span class="video-title">夏の終わりのハーモニー</span>
+              <span class="video-artist">井上陽水・安全地帯</span>
+              <span class="video-arrow" aria-hidden="true">↗</span>
+            </span>
+          </a>
+          <a class="carousel-card" href="https://www.youtube.com/watch?v=7PA1Fc4TcIs" target="_blank" rel="noopener noreferrer" aria-label="オワリはじまり / かりゆし58 をYouTubeで見る">
+            <span class="thumb video-thumb"><img src="https://i.ytimg.com/vi/7PA1Fc4TcIs/hqdefault.jpg" alt="オワリはじまり / かりゆし58 のサムネイル" width="480" height="360" loading="lazy" decoding="async" referrerpolicy="no-referrer"><span class="play-mark" aria-hidden="true"></span></span>
+            <span class="carousel-caption video-caption">
+              <span class="video-title">オワリはじまり</span>
+              <span class="video-artist">かりゆし58</span>
+              <span class="video-arrow" aria-hidden="true">↗</span>
+            </span>
+          </a>
+          <a class="carousel-card" href="https://www.youtube.com/watch?v=MNDnSJKue60" target="_blank" rel="noopener noreferrer" aria-label="もうひとつの土曜日 / 浜田省吾 をYouTubeで見る">
+            <span class="thumb video-thumb"><img src="https://i.ytimg.com/vi/MNDnSJKue60/hqdefault.jpg" alt="もうひとつの土曜日 / 浜田省吾 のサムネイル" width="480" height="360" loading="lazy" decoding="async" referrerpolicy="no-referrer"><span class="play-mark" aria-hidden="true"></span></span>
+            <span class="carousel-caption video-caption">
+              <span class="video-title">もうひとつの土曜日</span>
+              <span class="video-artist">浜田省吾</span>
+              <span class="video-arrow" aria-hidden="true">↗</span>
+            </span>
+          </a>
+          <a class="carousel-card" href="https://www.youtube.com/watch?v=IjiSx9WQN5U" target="_blank" rel="noopener noreferrer" aria-label="Sign / Mr.Children をYouTubeで見る">
+            <span class="thumb video-thumb"><img src="https://i.ytimg.com/vi/IjiSx9WQN5U/hqdefault.jpg" alt="Sign / Mr.Children のサムネイル" width="480" height="360" loading="lazy" decoding="async" referrerpolicy="no-referrer"><span class="play-mark" aria-hidden="true"></span></span>
+            <span class="carousel-caption video-caption">
+              <span class="video-title">Sign</span>
+              <span class="video-artist">Mr.Children</span>
+              <span class="video-arrow" aria-hidden="true">↗</span>
+            </span>
+          </a>
+          <a class="carousel-card" href="https://www.youtube.com/watch?v=hRmFqAsHG8c" target="_blank" rel="noopener noreferrer" aria-label="決意の朝に / Aqua Timez をYouTubeで見る">
+            <span class="thumb video-thumb"><img src="https://i.ytimg.com/vi/hRmFqAsHG8c/hqdefault.jpg" alt="決意の朝に / Aqua Timez のサムネイル" width="480" height="360" loading="lazy" decoding="async" referrerpolicy="no-referrer"><span class="play-mark" aria-hidden="true"></span></span>
+            <span class="carousel-caption video-caption">
+              <span class="video-title">決意の朝に</span>
+              <span class="video-artist">Aqua Timez</span>
+              <span class="video-arrow" aria-hidden="true">↗</span>
+            </span>
+          </a>
+          <a class="carousel-card" href="https://www.youtube.com/watch?v=7L6q5hgOJ1I" target="_blank" rel="noopener noreferrer" aria-label="僕らの夏の夢 / 山下達郎 をYouTubeで見る">
+            <span class="thumb video-thumb"><img src="https://i.ytimg.com/vi/7L6q5hgOJ1I/hqdefault.jpg" alt="僕らの夏の夢 / 山下達郎 のサムネイル" width="480" height="360" loading="lazy" decoding="async" referrerpolicy="no-referrer"><span class="play-mark" aria-hidden="true"></span></span>
+            <span class="carousel-caption video-caption">
+              <span class="video-title">僕らの夏の夢</span>
+              <span class="video-artist">山下達郎</span>
+              <span class="video-arrow" aria-hidden="true">↗</span>
+            </span>
+          </a>
+          <a class="carousel-card" href="https://www.youtube.com/watch?v=qycROw-vhqE" target="_blank" rel="noopener noreferrer" aria-label="茜色の夕日 / フジファブリック をYouTubeで見る">
+            <span class="thumb video-thumb"><img src="https://i.ytimg.com/vi/qycROw-vhqE/hqdefault.jpg" alt="茜色の夕日 / フジファブリック のサムネイル" width="480" height="360" loading="lazy" decoding="async" referrerpolicy="no-referrer"><span class="play-mark" aria-hidden="true"></span></span>
+            <span class="carousel-caption video-caption">
+              <span class="video-title">茜色の夕日</span>
+              <span class="video-artist">フジファブリック</span>
+              <span class="video-arrow" aria-hidden="true">↗</span>
+            </span>
+          </a>
+          <a class="carousel-card" href="https://www.youtube.com/watch?v=ZN3n6IxREZs" target="_blank" rel="noopener noreferrer" aria-label="青春の影 / チューリップ をYouTubeで見る">
+            <span class="thumb video-thumb"><img src="https://i.ytimg.com/vi/ZN3n6IxREZs/hqdefault.jpg" alt="青春の影 / チューリップ のサムネイル" width="480" height="360" loading="lazy" decoding="async" referrerpolicy="no-referrer"><span class="play-mark" aria-hidden="true"></span></span>
+            <span class="carousel-caption video-caption">
+              <span class="video-title">青春の影</span>
+              <span class="video-artist">チューリップ</span>
+              <span class="video-arrow" aria-hidden="true">↗</span>
+            </span>
+          </a>
+          <a class="carousel-card" href="https://www.youtube.com/watch?v=h0jn6M6ZEJk" target="_blank" rel="noopener noreferrer" aria-label="【オリジナル】 あてずっぽう / 好きなうた弾き語る をYouTubeで見る">
+            <span class="thumb video-thumb"><img src="https://i.ytimg.com/vi/h0jn6M6ZEJk/hqdefault.jpg" alt="【オリジナル】 あてずっぽう / 好きなうた弾き語る のサムネイル" width="480" height="360" loading="lazy" decoding="async" referrerpolicy="no-referrer"><span class="play-mark" aria-hidden="true"></span></span>
+            <span class="carousel-caption video-caption">
+              <span class="video-title">【オリジナル】 あてずっぽう</span>
+              <span class="video-artist">好きなうた弾き語る</span>
+              <span class="video-arrow" aria-hidden="true">↗</span>
+            </span>
+          </a>
+          <a class="carousel-card" href="https://www.youtube.com/watch?v=F8umZD7EDeQ" target="_blank" rel="noopener noreferrer" aria-label="OH MY LITTLE GIRL / 尾崎豊 をYouTubeで見る">
+            <span class="thumb video-thumb"><img src="https://i.ytimg.com/vi/F8umZD7EDeQ/hqdefault.jpg" alt="OH MY LITTLE GIRL / 尾崎豊 のサムネイル" width="480" height="360" loading="lazy" decoding="async" referrerpolicy="no-referrer"><span class="play-mark" aria-hidden="true"></span></span>
+            <span class="carousel-caption video-caption">
+              <span class="video-title">OH MY LITTLE GIRL</span>
+              <span class="video-artist">尾崎豊</span>
+              <span class="video-arrow" aria-hidden="true">↗</span>
+            </span>
+          </a>
+          </div>
+          <div class="carousel-controls">
+            <span class="carousel-index" aria-live="polite">1 / 10</span>
+            <div class="carousel-arrows">
+              <button class="carousel-nav" type="button" data-step="-1" aria-label="前へ" aria-controls="youtube-gallery" disabled>←</button>
+              <button class="carousel-nav" type="button" data-step="1" aria-label="次へ" aria-controls="youtube-gallery">→</button>
+            </div>
+          </div>
+        </div>
+      </section>
     </div>
-    <section class="about" aria-labelledby="about-title">
-      <h2 id="about-title">取口七晴</h2>
-      <p class="roman">Nanoha Toriguchi</p>
-      <div class="profile-copy">
-        <p class="core">ことばと音と、教育と。</p>
-        <p>離島教育と小さな学校の可能性を探しています。</p>
-        <p>同時に、音楽と短歌もつくっています。</p>
-        <p class="last">ジャンルが違えど、人の光を扱いたい。</p>
-      </div>
-    </section>
     <section class="fusen" aria-labelledby="fusen-title">
       <h2 id="fusen-title">ふせんの日々</h2>
       <p class="lead">忘れたくないことを、ぺたぺたと。</p>
@@ -232,7 +298,7 @@ button{font:inherit}
   </section>
 </main>
 <footer class="footer">
-  <p>© 2026 Toriguchi Nanoha</p>
+  <p>© 2025 Nanoha Toriguchi</p>
   <p>Created by Jikoman</p>
   <p>Supported by Coffee</p>
 </footer>
@@ -311,7 +377,7 @@ button{font:inherit}
     if(!allowed.has(id)) id="home";
     document.querySelectorAll("[data-view]").forEach(view=>{view.hidden=view.id!==id});
     const title=id==="home"?"":document.querySelector("#"+id+" h1").textContent+" | ";
-    document.title=title+"tori-no-su.com | とりぐちなのはのす";
+    document.title=title+"とりぐちなのはのす | 取口七晴";
     if(focus){window.scrollTo(0,0);document.querySelector("#"+id+" h1")?.focus({preventScroll:true});}
   }
   renderWorks();renderWall("2025");renderWall("2026");showView();
@@ -352,7 +418,7 @@ button{font:inherit}
 
 })();
 </script>
-<!-- Shared hand-drawn artwork lives in public/assets. -->
-<style id="illustration-data">:root{--art-sheet:url("/assets/illustrations.png")}</style>
+<!-- Original illustration sheet lives in public/assets. -->
+<style id="illustration-data">:root{--art-sheet:url("/assets/nest-and-doors.png")}</style>
 </body>
 </html>

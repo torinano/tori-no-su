@@ -69,6 +69,13 @@ function validateItem(type,item){
     if(typeof item.date!=="string"||!/^\d{4}-\d{2}-\d{2}$/.test(item.date)||!Number.isFinite(Date.parse(item.date))||new Date(item.date).toISOString().slice(0,10)!==item.date||Number(item.date.slice(0,4))!==item.year)fail(400,"日付と壁の年を一致させてください。");
     return {...out,year:item.year,date:item.date};
   }
+  if(item.date!==undefined&&item.date!==""){
+    const date=item.date;
+    if(typeof date!=="string"||!/^\d{4}(?:-\d{2}(?:-\d{2})?)?$/.test(date))fail(400,"作品の日付を確認してください。");
+    const [year,month,day]=date.split("-").map(Number);
+    if(year<1900||year>2200||(month!==undefined&&(month<1||month>12))||(day!==undefined&&(day<1||day>new Date(Date.UTC(year,month,0)).getUTCDate())))fail(400,"作品の日付を確認してください。");
+    out.date=date;
+  }
   if(!Array.isArray(item.media)||item.media.length>100)fail(400,"添付数を確認してください。");
   out.media=item.media.map(m=>{
     if(!m||!KINDS.has(m.kind))fail(400,"添付形式が不正です。");

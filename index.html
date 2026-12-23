@@ -64,6 +64,16 @@ button{font:inherit}
 .media-section{margin-top:var(--section-gap)}
 .external{display:flex;align-items:center;justify-content:flex-start;gap:10px;width:100%;min-height:48px;padding:4px 0;border:0;border-radius:0;background:none;font-size:clamp(22px,5.9vw,27px);font-weight:800;letter-spacing:-.025em;transition:color .2s ease}
 .external .link-arrow{margin-left:auto}
+.external{min-height:0;align-items:baseline;gap:9px;line-height:1.25}
+.external .app-logo,.external .yt-logo,.external .link-arrow{align-self:center}
+.platform-name{font-size:27px;font-weight:800;letter-spacing:-.035em;white-space:nowrap}
+.platform-sub{font-size:12px;color:#777067;font-weight:500;letter-spacing:.02em;white-space:nowrap}
+.section-copy{margin:9px 0 16px}
+.section-copy .intro{font-size:14px;line-height:1.52;font-weight:500;letter-spacing:.01em;margin:0}
+.section-copy .aside{font-size:11.5px;line-height:1.48;font-weight:400;letter-spacing:.01em;color:#80796e;margin:3px 0 0}
+.section-copy+.carousel{margin-top:0}
+@media(max-width:550px){.external{gap:7px}.platform-name{font-size:24px}.platform-sub{font-size:11px}}
+@media(max-width:360px){.platform-name{font-size:22px}.platform-sub{font-size:10px}.section-copy .intro{font-size:13.5px}}
 .carousel{margin-top:10px;min-width:0;position:relative}
 .carousel-track{display:flex;gap:12px;overflow-x:auto;scroll-snap-type:x mandatory;overscroll-behavior-inline:contain;scrollbar-width:none;padding:3px 0 3px;min-width:0;-webkit-overflow-scrolling:touch}
 .carousel-track::-webkit-scrollbar{display:none}
@@ -234,7 +244,11 @@ body:has(#work-dialog[open]){overflow:hidden}
     </section>
     <div class="showcase">
       <section class="media-section" aria-label="App Store">
-        <a class="external" href="https://apps.apple.com/jp/developer/nanoha-toriguchi/id1879213344" target="_blank" rel="noopener noreferrer"><span class="app-logo" aria-hidden="true"><i></i><i></i><i></i></span>App Store<span class="link-arrow" aria-hidden="true">↗</span></a>
+        <a class="external" href="https://apps.apple.com/jp/developer/nanoha-toriguchi/id1879213344" target="_blank" rel="noopener noreferrer"><span class="app-logo" aria-hidden="true"><i></i><i></i><i></i></span><span class="platform-name">App Store</span><span class="platform-sub">iOSアプリ開発</span><span class="link-arrow" aria-hidden="true">↗</span></a>
+        <div class="section-copy">
+          <p class="intro">遊びがてら、自分がほしいアプリを作っています。</p>
+          <p class="aside">まだ作りたいアプリが７個くらいある。ぼちぼち。</p>
+        </div>
         <div class="carousel" data-carousel>
           <div class="carousel-track" id="app-gallery" tabindex="0" aria-label="App Storeのアプリ（横にスクロール）">
           <a class="carousel-card" href="https://apps.apple.com/jp/app/dear-mee-%E8%87%AA%E5%88%86%E3%81%AB%E3%81%8A%E6%89%8B%E7%B4%99%E3%82%A2%E3%83%97%E3%83%AA/id6759516066" target="_blank" rel="noopener noreferrer" aria-label="Dear Mee をApp Storeで見る">
@@ -260,7 +274,11 @@ body:has(#work-dialog[open]){overflow:hidden}
         </div>
       </section>
       <section class="media-section" aria-label="YouTube">
-        <a class="external" href="https://www.youtube.com/@hikigataru_" target="_blank" rel="noopener noreferrer"><span class="yt-logo" aria-hidden="true"></span>YouTube<span class="link-arrow" aria-hidden="true">↗</span></a>
+        <a class="external" href="https://www.youtube.com/@hikigataru_" target="_blank" rel="noopener noreferrer"><span class="yt-logo" aria-hidden="true"></span><span class="platform-name">YouTube</span><span class="platform-sub">「好きなうた弾き語る」</span><span class="link-arrow" aria-hidden="true">↗</span></a>
+        <div class="section-copy">
+          <p class="intro">音楽の本棚のような場所をつくりたくてはじめました。</p>
+          <p class="aside">好きな詩カバーしてます。２番のAメロが好き。</p>
+        </div>
         <div class="carousel" data-carousel>
           <div class="carousel-track" id="youtube-gallery" tabindex="0" aria-label="YouTubeの動画（横にスクロール）">
           <a class="carousel-card" href="https://www.youtube.com/watch?v=Dcg6VE1_7tw" target="_blank" rel="noopener noreferrer" aria-label="夏の終わりのハーモニー / 井上陽水・安全地帯 をYouTubeで見る">

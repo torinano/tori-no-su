@@ -44,10 +44,12 @@ button{font:inherit}
 .brand h1{font-family:Arial,"Helvetica Neue",-apple-system,BlinkMacSystemFont,sans-serif;font-size:clamp(39px,10.5vw,55px);font-weight:900;line-height:1.12;letter-spacing:-.045em;margin:0;white-space:nowrap}
 .brand-jp{font-size:12px;font-weight:800;letter-spacing:.21em;margin:10px 0 0;line-height:1.65}
 .art{display:block;background-image:var(--art-sheet);background-repeat:no-repeat;background-color:transparent;pointer-events:none}
-.hero-art-group{position:relative;width:100%;max-width:100%;margin-top:clamp(22px,5vh,44px);overflow:hidden}
-.hero-art-stage{position:relative;width:min(78%,290px);aspect-ratio:1.12;margin:0 auto}
+.hero-art-group{position:relative;width:100%;max-width:100%;margin-top:clamp(22px,5vh,44px)}
+/* The wide flight window clips the sprites without widening the document. */
+.hero-flight-window{position:relative;width:var(--flight-width,100%);margin-inline:calc((100% - var(--flight-width,100%))/2);overflow:hidden}
+.hero-art-stage{position:relative;width:var(--stage-width,min(78%,290px));aspect-ratio:1.12;margin:0 auto}
 .nest-logo{display:block;position:absolute;width:100%;height:auto;left:0;top:37%;mix-blend-mode:darken;z-index:2}
-.hero-sprite{position:absolute;width:38%;aspect-ratio:290/140;left:145%;top:22%;opacity:0;pointer-events:none;overflow:hidden;will-change:left,top;--drop-x:38%;--flight-y:12%;--land-y:51%}
+.hero-sprite{position:absolute;width:38%;aspect-ratio:290/140;left:calc(50% + var(--half-viewport,50vw));top:22%;opacity:0;pointer-events:none;overflow:hidden;will-change:left,top;--drop-x:38%;--flight-y:12%;--land-y:51%}
 .hero-sprite canvas{display:block;width:100%;height:100%}
 .hero-pile{position:absolute;inset:0;width:100%;height:100%;z-index:4;pointer-events:none}
 .hero-pile.washing{animation:hero-wash 1800ms linear both}
@@ -67,12 +69,12 @@ button{font:inherit}
 .hero-bird.running{animation:hero-bird 4s linear both}
 .hero-flower.running{animation:hero-flower 4s linear both}
 @keyframes hero-bird{
-  0%{left:145%;top:var(--flight-y);opacity:1}
+  0%{left:calc(50% + var(--half-viewport,50vw));top:var(--flight-y);opacity:1}
   40%,62%{left:var(--drop-x);top:var(--flight-y);opacity:1}
-  100%{left:-80%;top:var(--flight-y);opacity:1}
+  100%{left:calc(50% - var(--half-viewport,50vw) - 38%);top:var(--flight-y);opacity:1}
 }
 @keyframes hero-flower{
-  0%{left:145%;top:var(--flight-y);opacity:1}
+  0%{left:calc(50% + var(--half-viewport,50vw));top:var(--flight-y);opacity:1}
   40%,48%{left:var(--drop-x);top:var(--flight-y);opacity:1}
   62%,100%{left:var(--drop-x);top:var(--land-y);opacity:1}
 }
@@ -258,7 +260,8 @@ body:has(#work-dialog[open]){overflow:hidden}
         <h1>tori-no-su</h1>
         <p class="brand-jp">とりぐちなのはのす</p>
       </header>
-      <div class="hero-art-group">
+      <div class="hero-art-group" id="hero-art-group">
+        <div class="hero-flight-window">
         <div class="hero-art-stage" role="img" aria-label="菜の花を運ぶ小鳥と、抽象的な鳥の巣">
           <img class="nest-logo" src="/assets/abstract-nest.webp" width="1128" height="686" alt="">
           <img id="hero-sprite-source" src="/assets/bird-flower-source.png" hidden alt="">
@@ -267,6 +270,7 @@ body:has(#work-dialog[open]){overflow:hidden}
           <div class="hero-rainbow" id="hero-rainbow" aria-hidden="true"><i style="--size:100%;--color:#ae706b"></i><i style="--size:86%;--color:#c89972"></i><i style="--size:72%;--color:#cab66d"></i><i style="--size:58%;--color:#91a185"></i><i style="--size:44%;--color:#7e9eae"></i><i style="--size:30%;--color:#8c92ac"></i><i style="--size:16%;--color:#aa8eac"></i></div>
           <div class="hero-sprite hero-flower" id="hero-flower" aria-hidden="true"><canvas width="290" height="140"></canvas></div>
           <div class="hero-sprite hero-bird" id="hero-bird" aria-hidden="true"><canvas width="290" height="140"></canvas></div>
+        </div>
         </div>
         <p class="motto">
           <span>あちこち飛んでは、拾い集めて。</span>
@@ -742,12 +746,25 @@ body:has(#work-dialog[open]){overflow:hidden}
 (() => {
   "use strict";
   const bird=document.getElementById("hero-bird"),flower=document.getElementById("hero-flower"),source=document.getElementById("hero-sprite-source"),pile=document.getElementById("hero-pile");
-  const stage=bird.parentElement,home=document.getElementById("home"),rain=document.getElementById("hero-rain"),rainbow=document.getElementById("hero-rainbow");
+  const stage=bird.parentElement,group=document.getElementById("hero-art-group"),home=document.getElementById("home"),rain=document.getElementById("hero-rain"),rainbow=document.getElementById("hero-rainbow");
   const reduced=window.matchMedia("(prefers-reduced-motion: reduce)");
-  const flightDuration=4000,quietTime=3000,rainDuration=1800,rainbowDuration=1250;
+  const flightDuration=4000,quietTime=500,rainDuration=1800,rainbowDuration=1250;
   // Deposit the first sprig as before, then spread subsequent sprigs across the nest.
   const places=[[38,51],[25,54],[48,53]];
   let count=0;
+  function syncFlightWindow(){
+    // Use the actual layout viewport, not 100vw (which may include a scrollbar).
+    // Keep the original nest width: 78% of the normal content width, up to 290px.
+    if(!group.clientWidth)return;
+    const viewportWidth=document.documentElement.clientWidth;
+    const stageWidth=Math.min(group.clientWidth*.78,290);
+    group.style.setProperty("--flight-width",viewportWidth+"px");
+    group.style.setProperty("--half-viewport",viewportWidth/2+"px");
+    group.style.setProperty("--stage-width",stageWidth+"px");
+  }
+  syncFlightWindow();
+  window.addEventListener("resize",syncFlightWindow,{passive:true});
+  if(typeof ResizeObserver==="function")new ResizeObserver(syncFlightWindow).observe(group);
   function prepareSprites(){
     const canvas=flower.querySelector("canvas"),ctx=canvas.getContext("2d",{willReadFrequently:true});
     ctx.drawImage(source,880,200,290,140,0,0,290,140);
@@ -788,7 +805,7 @@ body:has(#work-dialog[open]){overflow:hidden}
       rainbow.classList.add("reveal");
       setTimeout(()=>{
         rainbow.classList.remove("reveal");
-        setTimeout(play,600);
+        setTimeout(play,quietTime);
       },rainbowDuration);
     },rainDuration);
   }
@@ -799,7 +816,8 @@ body:has(#work-dialog[open]){overflow:hidden}
       flower.style.visibility="hidden";
       return;
     }
-    if(document.hidden||home.hidden){setTimeout(play,quietTime);return}
+    if(document.hidden||home.hidden){setTimeout(play,3000);return}
+    syncFlightWindow();
     const [x,y]=nextPlace();
     setPlace(x,y);
     bird.classList.remove("running");flower.classList.remove("running");

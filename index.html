@@ -192,8 +192,15 @@ html,body{max-width:100%;overflow-x:hidden}
 .door-link .art{width:clamp(88px,26vw,108px);aspect-ratio:330/400;transition:transform .2s ease}
 .door-2025{background-size:382.12121% 311.75%;background-position:15.46724% 83.70720%}
 .door-2026{background-size:382.12121% 311.75%;background-position:82.38453% 83.70720%}
-.footer{width:min(100%,var(--content));text-align:center;color:#4c4941;font-size:11px;font-weight:500;line-height:1.85;letter-spacing:.035em;padding:0 clamp(24px,7vw,40px) 40px;margin:auto}
-.footer p{margin:0}
+/* Full-bleed nanohana hill. Keep Rusk and the flowers together on mobile. */
+.footer{--footer-ink:#22211e;width:100%;margin:0;padding:0;container-type:inline-size}
+.footer-hill{position:relative;height:max(175px,20.5vw);background-image:url("/assets/nanohana-footer-landscape.webp");background-repeat:no-repeat;background-size:max(100%,780px) auto;background-position:center bottom;overflow:hidden}
+.footer-hill::before{content:"";position:absolute;inset:0 0 auto;height:30px;background:linear-gradient(to bottom,var(--paper),rgba(250,248,242,0));pointer-events:none}
+.footer-hill::after{content:"";position:absolute;inset:auto 0 0;height:15px;background:linear-gradient(to bottom,transparent,var(--footer-ink));pointer-events:none}
+.footer-credits{position:relative;margin-top:-48px;background:var(--footer-ink);color:#faf8f2;text-align:center;padding:16px 24px 36px;font-size:11.5px;line-height:1.82;font-weight:400;letter-spacing:.046em}
+.footer-credits p{margin:0}
+.footer-credits p:first-child{font-weight:500}
+@media(max-width:600px){.footer-credits{margin-top:-29px;padding:13px 16px 28px;font-size:11px;line-height:1.8}.footer-hill::before{height:24px}}
 .subpage{min-height:calc(100vh - 110px);padding:40px 0 75px}
 .back{display:inline-block;font-size:13px;margin-bottom:44px;color:var(--muted);border-bottom:1px solid var(--line)}
 .subpage h1{font-size:34px;line-height:1.35;margin:0 0 16px;font-weight:700;letter-spacing:.01em}
@@ -210,7 +217,7 @@ html,body{max-width:100%;overflow-x:hidden}
 .sticky{min-height:120px;background:#f4e9ad;padding:16px 12px;box-shadow:1px 3px 6px #4b3d1a10;border-radius:1px;}
 .sticky:nth-child(3n+2){background:#dfe9d6}.sticky:nth-child(3n){background:#f5dede}
 .sticky .entry-title{font-size:15px}.sticky .entry-text{font-size:13px}
-@media(max-width:355px){.site,.footer{padding-left:20px;padding-right:20px}.brand h1{font-size:37px}.motto{font-size:14px;letter-spacing:.025em}.work-link{min-height:190px}.work-title{font-size:30px}.work-description{font-size:12px;margin-top:17px}.work-last{font-size:15px}.doors{gap:12px}}
+@media(max-width:355px){.site{padding-left:20px;padding-right:20px}.brand h1{font-size:37px}.motto{font-size:14px;letter-spacing:.025em}.work-link{min-height:190px}.work-title{font-size:30px}.work-description{font-size:12px;margin-top:17px}.work-last{font-size:15px}.doors{gap:12px}}
 @media(min-width:640px){.hero{padding-top:64px}.work-description{font-size:15px}.work-last{font-size:18px}}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*,*::before,*::after{transition:none!important}}
 
@@ -520,9 +527,12 @@ body:has(#work-dialog[open]){overflow:hidden}
   <article id="work-detail"></article>
 </dialog>
 <footer class="footer">
-  <p>© 2025 Nanoha Toriguchi</p>
-  <p>Created by Jikoman</p>
-  <p>Supported by Coffee</p>
+  <div class="footer-hill" role="img" aria-label="菜の花を嗅ぐ黒いダックスフンドのラスクが丘に立っている"></div>
+  <div class="footer-credits">
+    <p>© 2025 Nanoha Toriguchi</p>
+    <p>Created by Jikoman</p>
+    <p>Supported by Coffee</p>
+  </div>
 </footer>
 
 

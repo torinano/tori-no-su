@@ -1,6 +1,28 @@
 {
   "works": [
     {
+      "id": "4609a6ba-1dc7-4be1-b6c7-a2818fd683a4",
+      "title": "iPadケース",
+      "text": "iPad miniをいろんなところに持ち歩いてるから、それで自己紹介ができるようなデザイン作れたらいいなと思って私を散りばめて描いてみた！",
+      "tags": [
+        "お絵かき",
+        "グッズ"
+      ],
+      "date": "2025-02",
+      "media": [
+        {
+          "kind": "image",
+          "name": "名称未設定のアートワーク.jpeg",
+          "src": "/media/0267459e-bb94-46f7-a01d-849f1fd765a9.jpeg"
+        },
+        {
+          "kind": "image",
+          "name": "IMG_1863.png",
+          "src": "/media/444e8cba-c5d0-4ef4-9d4d-3e6c55767bb8.png"
+        }
+      ]
+    },
+    {
       "id": "8596a113-8c96-48f4-b39e-c494eb8edd17",
       "title": "長崎大学 離島教育学科 PR動画",
       "text": "2年生の時につくったやつ",

@@ -127,6 +127,10 @@ html,body{max-width:100%;overflow-x:hidden}
 .play-mark{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);width:43px;height:43px;border-radius:50%;background:rgba(26,25,23,.70);display:grid;place-items:center;pointer-events:none}
 .play-mark::after{content:"";width:0;height:0;border-top:7px solid transparent;border-bottom:7px solid transparent;border-left:11px solid #fff;margin-left:3px}
 .carousel-caption{font-size:13px;line-height:1.6;margin-top:8px;font-weight:650;display:block;overflow-wrap:anywhere}
+.app-caption .app-name{font-weight:650}
+.app-caption .app-description{font-size:11.5px;font-weight:500;color:var(--muted);line-height:1.6;white-space:normal;overflow-wrap:anywhere}
+.app-caption .app-description .app-divider{margin:0 3px;color:var(--muted)}
+.app-caption .app-caption-arrow{font-size:12px;font-weight:400;color:var(--muted)}
 
 .video-caption{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:start;column-gap:10px;row-gap:2px;margin-top:10px}
 .video-title{grid-column:1;grid-row:1;font-size:14px;line-height:1.55;font-weight:700;overflow-wrap:anywhere}
@@ -339,17 +343,17 @@ body:has(#work-dialog[open]){overflow:hidden}
         </div>
         <div class="carousel" data-carousel>
           <div class="carousel-track" id="app-gallery" tabindex="0" aria-label="App Storeのアプリ（横にスクロール）">
-          <a class="carousel-card" href="https://apps.apple.com/jp/app/dear-mee-%E8%87%AA%E5%88%86%E3%81%AB%E3%81%8A%E6%89%8B%E7%B4%99%E3%82%A2%E3%83%97%E3%83%AA/id6759516066" target="_blank" rel="noopener noreferrer" aria-label="Dear Mee をApp Storeで見る">
+          <a class="carousel-card" href="https://apps.apple.com/jp/app/dear-mee-%E8%87%AA%E5%88%86%E3%81%AB%E3%81%8A%E6%89%8B%E7%B4%99%E3%82%A2%E3%83%97%E3%83%AA/id6759516066" target="_blank" rel="noopener noreferrer" aria-label="Dear Mee、未来の自分にお手紙。App Storeで見る">
             <span class="thumb app-thumb"><img src="/assets/dear-mee_sh_ipad.webp" alt="Dear Mee の紹介画像" width="2048" height="1536" loading="lazy" decoding="async"></span>
-            <span class="carousel-caption">Dear Mee <span aria-hidden="true">↗</span></span>
+            <span class="carousel-caption app-caption"><span class="app-name">Dear Mee</span> <span class="app-description"><span class="app-divider" aria-hidden="true">|</span> 未来の自分にお手紙</span> <span class="app-caption-arrow" aria-hidden="true">↗</span></span>
           </a>
-          <a class="carousel-card" href="https://apps.apple.com/jp/app/%E9%9F%B3%E7%B6%B4%E3%82%8A-%E9%9F%B3%E6%A5%BD%E6%97%A5%E8%A8%98%E3%82%A2%E3%83%97%E3%83%AA/id6760426662" target="_blank" rel="noopener noreferrer" aria-label="音綴り をApp Storeで見る">
+          <a class="carousel-card" href="https://apps.apple.com/jp/app/%E9%9F%B3%E7%B6%B4%E3%82%8A-%E9%9F%B3%E6%A5%BD%E6%97%A5%E8%A8%98%E3%82%A2%E3%83%97%E3%83%AA/id6760426662" target="_blank" rel="noopener noreferrer" aria-label="音綴り、音楽×日記アプリ。App Storeで見る">
             <span class="thumb app-thumb"><img src="/assets/oto-tsuzuri_sc_ipad.webp" alt="音綴り の紹介画像" width="2048" height="1536" loading="lazy" decoding="async"></span>
-            <span class="carousel-caption">音綴り <span aria-hidden="true">↗</span></span>
+            <span class="carousel-caption app-caption"><span class="app-name">音綴り</span> <span class="app-description"><span class="app-divider" aria-hidden="true">|</span> 音楽×日記アプリ</span> <span class="app-caption-arrow" aria-hidden="true">↗</span></span>
           </a>
-          <a class="carousel-card" href="https://apps.apple.com/jp/app/%E4%BB%8A%E6%97%A5%E3%81%93%E3%81%9D%E7%B5%B6%E5%AF%BE%E3%82%84%E3%82%8B-%E3%82%A2%E3%83%97%E3%83%AA/id6759897268" target="_blank" rel="noopener noreferrer" aria-label="今日こそ絶対やる!! をApp Storeで見る">
+          <a class="carousel-card" href="https://apps.apple.com/jp/app/%E4%BB%8A%E6%97%A5%E3%81%93%E3%81%9D%E7%B5%B6%E5%AF%BE%E3%82%84%E3%82%8B-%E3%82%A2%E3%83%97%E3%83%AA/id6759897268" target="_blank" rel="noopener noreferrer" aria-label="今日こそ絶対やる!!アプリ、やるまで通知が止まらないタスク管理。App Storeで見る">
             <span class="thumb app-thumb"><img src="/assets/kyoukoso_sc_ipad.webp" alt="今日こそ絶対やる!! の紹介画像" width="2048" height="1536" loading="lazy" decoding="async"></span>
-            <span class="carousel-caption">今日こそ絶対やる!! <span aria-hidden="true">↗</span></span>
+            <span class="carousel-caption app-caption"><span class="app-name">今日こそ絶対やる!!アプリ</span> <span class="app-description"><span class="app-divider" aria-hidden="true">|</span> やるまで通知が止まらないタスク管理</span> <span class="app-caption-arrow" aria-hidden="true">↗</span></span>
           </a>
           </div>
           <div class="carousel-controls">

@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import worker,{validateItem,authenticate,mediaURL,publish} from "../worker.mjs";
+import worker,{validateItem,validateProfile,authenticate,mediaURL,publish} from "../worker.mjs";
 const env={ACCESS_TEAM_DOMAIN:"https://test.cloudflareaccess.com",ACCESS_AUD:"aud-test",ADMIN_EMAIL:"owner@example.com",GITHUB_TOKEN:"dummy"};
 const origFetch=globalThis.fetch;
 const rev="a".repeat(40), newRev="b".repeat(40);
@@ -74,5 +74,38 @@ test("multiple attachments are committed with metadata atomically",async()=>{
  try{
   const r=await publish(new Request("https://admin.nanoha.me/api/content",{method:"POST",body:fd}),env);
   const d=await r.json();assert.equal(d.data.works[0].media.length,2);assert.match(d.data.works[0].media[0].src,/^\/media\/.+\.pdf$/);assert.equal(calls.filter(c=>c[0]==="/git/blobs").length,2);const tree=calls.find(c=>c[0]==="/git/trees")[2].tree;assert.equal(tree.length,3);assert.equal(tree[2].path,"public/content.json");
+ }finally{globalThis.fetch=origFetch;}
+});
+
+
+const profile={id:"profile",name:"取口七晴",email:"owner@example.com",headline:"ことばと音と、教育と。",bio:"一行目\n二行目",stays:[{date:"2026-09",place:"長野県 北相木村",activity:"山村留学施設"},{date:"2025-04",place:"ミネソタ州",activity:"AuPair"}]};
+test("profile validates fields, month, and ordered stays without accepting unsafe email",()=>{
+ const value=validateProfile(profile);
+ assert.equal(value.bio,profile.bio);assert.deepEqual(value.stays,profile.stays);assert.equal("id" in value,false);
+ assert.equal(validateProfile({...profile,email:"",stays:[]}).email,"");
+ for(const email of ["javascript:alert(1)","x@example.com?body=bad","x@example.com\nBcc:y@example.com"])assert.throws(()=>validateProfile({...profile,email}),e=>e.status===400);
+ for(const date of ["2026-00","2026-13","2026-9","2026","2201-01"])assert.throws(()=>validateProfile({...profile,stays:[{...profile.stays[0],date}]}),e=>e.status===400);
+ assert.throws(()=>validateProfile({...profile,stays:[{...profile.stays[0],place:" "}]}),e=>e.status===400);
+});
+test("profile publishing preserves works and notes, uses one non-force commit and blocks stale or delete requests",async()=>{
+ const previous={works:[item],notes:[{id:"n",text:"ふせん"}],profile:{name:"旧"}};
+ let calls=[];
+ globalThis.fetch=async(url,init)=>{const p=url.split("/tori-no-su")[1];calls.push([p,init.method,init.body&&JSON.parse(init.body)]);
+ if(p==="/git/ref/heads/main")return Response.json({object:{sha:rev}});
+ if(p.startsWith("/contents/"))return Response.json({encoding:"base64",content:Buffer.from(JSON.stringify(previous)).toString("base64")});
+ if(p.startsWith("/git/commits/"))return Response.json({tree:{sha:"c".repeat(40)}});
+ if(p==="/git/trees")return Response.json({sha:"d".repeat(40)});
+ if(p==="/git/commits")return Response.json({sha:newRev});
+ if(p==="/git/refs/heads/main")return Response.json({object:{sha:newRev}});
+ throw Error("unmocked: "+p);
+ };
+ try{
+   const response=await publish(req(profile,"upsert","profile"),env),result=await response.json();
+   assert.deepEqual(result.data.works,previous.works);assert.deepEqual(result.data.notes,previous.notes);
+   assert.deepEqual(result.data.profile,validateProfile(profile));assert.deepEqual(calls.at(-1)[2],{sha:newRev,force:false});
+   const tree=calls.find(c=>c[0]==="/git/trees")[2].tree;
+   assert.equal(tree.length,1);assert.deepEqual(JSON.parse(tree[0].content),result.data);
+   calls=[];await assert.rejects(publish(req(profile,"upsert","profile",newRev),env),e=>e.status===409);assert.equal(calls.length,2);
+   calls=[];await assert.rejects(publish(req(profile,"delete","profile"),env),e=>e.status===400);assert.equal(calls.length,0);
  }finally{globalThis.fetch=origFetch;}
 });

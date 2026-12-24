@@ -86,6 +86,19 @@ function validateItem(type,item){
   });
   return out;
 }
+function validateProfile(item){
+  if(!item||typeof item!=="object"||Array.isArray(item))fail(400,"プロフィールを確認してください。");
+  const email=str(item.email,254);
+  if(email&&!/^[^\s@<>:?#/]+@[^\s@<>:?#/]+\.[^\s@<>:?#/]+$/.test(email))fail(400,"メールアドレスを確認してください。");
+  if(!Array.isArray(item.stays)||item.stays.length>100)fail(400,"滞在履歴は100件までです。");
+  const stays=item.stays.map(stay=>{
+    if(!stay||typeof stay!=="object")fail(400,"滞在履歴を確認してください。");
+    const date=str(stay.date,7,true);
+    if(!/^\d{4}-(0[1-9]|1[0-2])$/.test(date)||Number(date.slice(0,4))<1900||Number(date.slice(0,4))>2200)fail(400,"滞在開始年月を確認してください。");
+    return {date,place:str(stay.place,120,true),activity:str(stay.activity,250)};
+  });
+  return {name:str(item.name,100,true),email,headline:str(item.headline,250),bio:str(item.bio,5000),stays};
+}
 async function publish(request,env){
   const length=Number(request.headers.get("content-length"));
   if(length>MAX_TOTAL+1024*1024)fail(413,"添付の合計が大きすぎます。");
@@ -95,10 +108,13 @@ async function publish(request,env){
   while(true){const {done,value}=await reader.read();if(done)break;size+=value.length;if(size>MAX_TOTAL+1024*1024){await reader.cancel();fail(413,"添付の合計が大きすぎます。");}chunks.push(value);}
   let form;try{form=await new Response(new Blob(chunks),{headers:{"Content-Type":request.headers.get("Content-Type")||""}}).formData();}catch{fail(400,"投稿データを読み込めません。");}
   let payload;try{payload=JSON.parse(form.get("payload"));}catch{fail(400,"投稿データが不正です。");}
-  if(!["works","notes"].includes(payload?.type)||!["upsert","delete"].includes(payload.action)||!shaOK(payload.revision)||!idOK(payload.id))fail(400,"投稿データが不正です。");
+  if(!["works","notes","profile"].includes(payload?.type)||!["upsert","delete"].includes(payload.action)||!shaOK(payload.revision)||!idOK(payload.id)||(payload.type==="profile"&&(payload.action!=="upsert"||payload.id!=="profile")))fail(400,"投稿データが不正です。");
   const snap=await snapshot(env);if(snap.revision!==payload.revision)fail(409,"AIまたは別の端末から更新されています。再読み込みしてください。");
-  const arr=snap.data[payload.type],index=arr.findIndex(x=>x.id===payload.id);
   const tree=[];
+  if(payload.type==="profile"){
+    snap.data.profile=validateProfile(payload.item);
+  }else{
+  const arr=snap.data[payload.type],index=arr.findIndex(x=>x.id===payload.id);
   if(payload.action==="delete"){
     if(index<0)fail(404,"すでに削除されています。");arr.splice(index,1);
   }else{
@@ -117,6 +133,7 @@ async function publish(request,env){
       tree.push({path:"public"+path,mode:"100644",type:"blob",sha:b.sha});m.src=path;delete m.upload;
     }
     if(index<0)arr.unshift(item);else arr[index]=item;
+  }
   }
   const content=JSON.stringify(snap.data,null,2)+"\n";
   if(new TextEncoder().encode(content).length>900000)fail(413,"作品データの容量上限です。");
@@ -144,4 +161,5 @@ export default {async fetch(request,env){
     return new Response(response.body,{status:response.status,headers});
   }catch(e){if(e instanceof Problem)return json({error:e.message},e.status);return json({error:"管理室でエラーが発生しました。"},500);}
 }};
-export {validateItem,authenticate,mediaURL,publish};
+export {validateItem,validateProfile,authenticate,mediaURL,publish};
+

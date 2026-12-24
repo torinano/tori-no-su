@@ -1,5 +1,5 @@
 # とりのす管理室
-管理室は公開サイトとは別のCloudflare Workerです。公開サイトのデザインは既存の構成を維持し、WORKS・年別のふせんは `public/content.json` を共通の公開データとします。
+管理室は公開サイトとは別のCloudflare Workerです。公開サイトのデザインは既存の構成を維持し、WORKS・年別のふせん・プロフィールは `public/content.json` を共通の公開データとします。
 
 ## 運用
 - 管理室: https://admin.nanoha.me/ （設定後）。一覧、追加、編集、削除、タグ、複数の添付、プレビュー。
@@ -24,6 +24,9 @@
 
 WorkerはAccessの署名済みJWTに対してRS256署名、発行元、audience、有効期限、メールを検証する。設定がない場合は拒否し、書き込みには同一Origin・専用ヘッダーを要求する。最新コミットSHAが変更された投稿は拒否する。秘密値はWorkerのSecret以外に記録しない。
 
+## プロフィール
+管理室の「プロフィール」で名前、公開メールアドレス、ひとこと、自己紹介、滞在地（開始年月・場所・活動）を編集できます。先頭の滞在地が現在地、以降が履歴になり、追加・並べ替え・削除が可能です。公開すると既存の作品・ふせんを維持したまま GitHub に保存されます。メールアドレスは空欄で非表示、滞在地は0件なら非表示、1件なら開閉なしです。
+
 ## データ形式
 ```json
 {
@@ -40,6 +43,13 @@ WorkerはAccessの署名済みJWTに対してRS256署名、発行元、audience�
       ]
     }
   ],
+  "profile": {
+    "name": "取口七晴",
+    "email": "nanoha@toriguchi.com",
+    "headline": "ことばと音と、教育と。",
+    "bio": "自己紹介",
+    "stays": [{"date":"2026-09","place":"長野県 北相木村","activity":"山村留学施設 / 風越学園"}]
+  },
   "notes": [
     {"id":"note-example","year":2026,"date":"2026-12-22","title":"","text":"ふせんの本文","tags":["学び"]}
   ]
@@ -51,3 +61,4 @@ media.kind: image, youtube, pdf, ppt, audio, video, external。公開サイト�
 
 ## ローカルテスト
 `node --test admin/test/worker.test.mjs`（Node 22以上）。外部APIはモックで検証。Cloudflare本番の認証・デプロイ、実機での画面操作は初期設定後に確認する。
+

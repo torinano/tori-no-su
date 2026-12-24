@@ -42,19 +42,65 @@ $("delete-note").onclick=()=>{if(editingNote&&confirm("ふせんを公開サイ�
 function previewMedia(m,root){if(m.kind==="image"){const im=make("img");im.src=displayURL(m.src);im.alt=m.name||"作品画像";root.append(im)}else if(m.kind==="youtube"){let i=youtubeId(m.src);if(i){const a=make("a");a.href=displayURL(m.src)||"#";a.target="_blank";a.rel="noopener noreferrer";const im=make("img");im.src="https://i.ytimg.com/vi/"+i+"/hqdefault.jpg";im.alt="YouTube動画のサムネイル";a.append(im,make("span","","YouTubeで見る ↗"));root.append(a)}}else if(m.kind==="audio"||m.kind==="video"){const p=make(m.kind);p.src=displayURL(m.src);p.controls=true;p.style.width="100%";root.append(p)}else{const a=make("a","",m.name||m.kind);a.href=displayURL(m.src)||"#";if(m.local)a.download=m.name;else{a.target="_blank";a.rel="noopener noreferrer"}root.append(a)}}
 function openPreview(item,isNote){const root=$("preview-body");root.replaceChildren();const card=make("div",isNote?"preview-card preview-note":"preview-card");if(isNote)card.append(make("p","hint",item.year+"のかべ　"+item.date));if(item.title)card.append(make("h1","",item.title));if(!isNote&&item.date)card.append(make("p","hint",formatWorkDate(item.date)));if(!isNote){const m=make("div","preview-media");item.media.forEach(x=>previewMedia(x,m));card.append(m)}if(item.text)card.append(make("p","",item.text));const t=make("div","tagcloud");item.tags.forEach(x=>t.append(make("span","tag","#"+x)));card.append(t);root.append(card);$("preview-dialog").showModal()}
 $("work-preview").onclick=()=>{if(checkWorkDate())openPreview(collectWork(),false)};$("note-preview").onclick=()=>openPreview(collectNote(),true);$("close-preview").onclick=()=>$("preview-dialog").close();
-function tab(notes){$("works-tab").setAttribute("aria-selected",String(!notes));$("notes-tab").setAttribute("aria-selected",String(notes));$("admin-works").hidden=notes;$("admin-notes").hidden=!notes}
-$("works-tab").onclick=()=>tab(false);$("notes-tab").onclick=()=>tab(true);
+const profileDefault={name:"取口七晴",email:"nanoha@toriguchi.com",headline:"ことばと音と、教育と。",bio:"離島教育と小さな学校の可能性を探しています。\n同時に、音楽と短歌もつくっています。\nジャンルが違えど、人の光を扱いたい。",stays:[]};
+let stays=[];
+function selectProfile(){
+  const p=state.profile||profileDefault;
+  for(const key of ["name","email","headline","bio"])$("profile-"+key).value=p[key]||"";
+  stays=(p.stays||[]).map(x=>({...x}));renderStays();setMessage("profile-message","");
+}
+function renderStays(){
+  const root=$("stay-list");root.replaceChildren();
+  if(!stays.length)root.append(make("p","empty","滞在地はまだありません。"));
+  stays.forEach((stay,i)=>{
+    const row=make("div","stay-row"),header=make("div","stay-header"),controls=make("div","stay-controls");
+    header.append(make("strong","",i===0?"現在地（先頭）":"過去の滞在地 "+i));
+    for(const [label,delta,aria] of [["↑",-1,"上に移動"],["↓",1,"下に移動"],["削除",0,"削除"]]){
+      const b=make("button",delta?"light":"danger",label);b.type="button";b.setAttribute("aria-label",aria+"：滞在地 "+(i+1));b.disabled=delta!==0&&(i+delta<0||i+delta>=stays.length);
+      b.onclick=()=>{if(delta===0){if(!confirm("この滞在地を一覧から外しますか？ 公開するまでは反映されません。"))return;stays.splice(i,1);}else [stays[i],stays[i+delta]]=[stays[i+delta],stays[i]];renderStays();};controls.append(b);
+    }
+    header.append(controls);row.append(header);
+    const fields=make("div","stay-fields");
+    for(const [key,label,max,required,placeholder] of [["date","開始年月",7,true,"2026-09"],["place","場所",120,true,"長野県 北相木村"],["activity","活動・所属",250,false,"山村留学施設 / 風越学園"]]){
+      const field=make("div","field"),input=make("input"),l=make("label","",label);
+      input.id="stay-"+i+"-"+key;l.htmlFor=input.id;input.value=stay[key]||"";input.required=required;input.maxLength=max;input.placeholder=placeholder;
+      if(key==="date"){input.pattern="[0-9]{4}-(0[1-9]|1[0-2])";input.title="YYYY-MM（例：2026-09）";input.setAttribute("aria-label","開始年月（YYYY-MM）");}
+      input.addEventListener("input",()=>{stay[key]=input.value;});field.append(l,input);fields.append(field);
+    }
+    row.append(fields);root.append(row);
+  });
+}
+function addStay(current){
+  if(stays.length>=100){setMessage("profile-message","滞在履歴は100件までです。",true);return;}
+  const stay={date:current?new Date().toLocaleDateString("sv-SE",{timeZone:"Asia/Tokyo"}).slice(0,7):"",place:"",activity:""};
+  if(current)stays.unshift(stay);else stays.push(stay);renderStays();$("stay-"+(current?0:stays.length-1)+"-place").focus();
+}
+function collectProfile(){return {id:"profile",name:$("profile-name").value.trim(),email:$("profile-email").value.trim(),headline:$("profile-headline").value.trim(),bio:$("profile-bio").value.trim(),stays:stays.map(s=>({date:s.date.trim(),place:s.place.trim(),activity:s.activity.trim()}))};}
+$("new-current").onclick=()=>addStay(true);$("new-stay").onclick=()=>addStay(false);
+$("profile-reset").onclick=()=>{if(confirm("未公開の編集内容を破棄しますか？"))selectProfile();};
+$("profile-form").onsubmit=e=>{e.preventDefault();if(confirm("プロフィールと滞在履歴を公開しますか？"))send("profile","upsert",collectProfile());};
+$("profile-preview").onclick=()=>{
+  if(!$("profile-form").reportValidity())return;
+  const p=collectProfile(),root=$("preview-body"),card=make("div","profile-preview");
+  card.append(make("h2","",p.name));if(p.email)card.append(make("p","",p.email));
+  card.append(make("h3","",p.headline),make("p","",p.bio));
+  if(p.stays.length){card.append(make("strong","","Now I’m in…"));const current=make("div","preview-stay");current.append(make("small","",p.stays[0].date.replace("-","/")+" -"),make("p","",p.stays[0].place),make("p","",p.stays[0].activity));card.append(current);if(p.stays.length>1){const d=make("details"),summary=make("summary","","これまでの滞在地");d.append(summary);for(const stay of p.stays.slice(1)){const r=make("div","preview-stay");r.append(make("small","",stay.date.replace("-","/")+" -"),make("p","",stay.place),make("p","",stay.activity));d.append(r);}card.append(d);}}
+  root.replaceChildren(card);$("preview-dialog").showModal();
+};
+function tab(type){for(const key of ["works","notes","profile"]){$(key+"-tab").setAttribute("aria-selected",String(key===type));$("admin-"+key).hidden=key!==type;}}
+for(const key of ["works","notes","profile"])$(key+"-tab").onclick=()=>tab(key);
 function displayURL(src){if(typeof src!=="string")return "";if(src.startsWith("blob:"))return src;if(/^\/(assets|media)\//.test(src))return "https://nanoha.me"+src;return safe(src)||"";}
-function lock(on){busy=on;document.querySelectorAll(".workspace").forEach(el=>el.inert=on);document.querySelectorAll("#work-form button[type=submit],#note-form button[type=submit],#delete-work,#delete-note").forEach(b=>b.disabled=on||!revision||conflicted);}
-async function load(){lock(true);try{const r=await fetch("/api/content",{cache:"no-store"});const d=await r.json();if(!r.ok)throw Error(d.error||"取得に失敗しました");state=d.data;revision=d.revision;conflicted=false;selectWork(null);selectNote(null);$("connection").textContent="GitHub接続済み";}catch(e){$("connection").textContent=e.message;setMessage("work-message",e.message,true);setMessage("note-message",e.message,true);}finally{lock(false)}}
-async function send(type,action,item){if(busy||!revision||conflicted)return;const prefix=type==="works"?"work":"note";lock(true);setMessage(prefix+"-message","GitHubに保存中…");
+function lock(on){busy=on;document.querySelectorAll(".workspace").forEach(el=>el.inert=on);document.querySelectorAll("#work-form button[type=submit],#note-form button[type=submit],#profile-form button[type=submit],#delete-work,#delete-note").forEach(b=>b.disabled=on||!revision||conflicted);}
+async function load(){lock(true);try{const r=await fetch("/api/content",{cache:"no-store"});const d=await r.json();if(!r.ok)throw Error(d.error||"取得に失敗しました");state=d.data;revision=d.revision;conflicted=false;selectWork(null);selectNote(null);selectProfile();$("connection").textContent="GitHub接続済み";}catch(e){$("connection").textContent=e.message;setMessage("work-message",e.message,true);setMessage("note-message",e.message,true);setMessage("profile-message",e.message,true);}finally{lock(false)}}
+async function send(type,action,item){if(busy||!revision||conflicted)return;const prefix=type==="works"?"work":type==="profile"?"profile":"note";lock(true);setMessage(prefix+"-message","GitHubに保存中…");
   const form=new FormData();const copy={...item};if(type==="works"&&action!=="delete")copy.media=item.media.map((m,i)=>{if(m.file){const upload="file"+i;form.append(upload,m.file,m.name);return {kind:m.kind,name:m.name,upload};}return {kind:m.kind,name:m.name,src:m.src};});form.append("payload",JSON.stringify({revision,type,action,id:item.id,item:copy}));
-  try{const r=await fetch("/api/content",{method:"POST",headers:{"X-Tori-Admin":"1"},body:form});const d=await r.json();if(!r.ok){if(r.status===409)conflicted=true;throw Error(d.error||"保存に失敗しました");}state=d.data;revision=d.revision;listWorks();listNotes();if(type==="works")selectWork(action==="delete"?null:item.id);else selectNote(action==="delete"?null:item.id);setMessage(prefix+"-message","GitHubに保存しました。Cloudflareの公開反映まで少しお待ちください。");}catch(e){setMessage(prefix+"-message",e.message,true);}finally{lock(false)}
+  try{const r=await fetch("/api/content",{method:"POST",headers:{"X-Tori-Admin":"1"},body:form});const d=await r.json();if(!r.ok){if(r.status===409)conflicted=true;throw Error(d.error||"保存に失敗しました");}state=d.data;revision=d.revision;listWorks();listNotes();if(type==="works")selectWork(action==="delete"?null:item.id);else if(type==="notes")selectNote(action==="delete"?null:item.id);else selectProfile();setMessage(prefix+"-message","GitHubに保存しました。Cloudflareの公開反映まで少しお待ちください。");}catch(e){setMessage(prefix+"-message",e.message,true);}finally{lock(false)}
 }
 // Private drafts use this browser's IndexedDB, never GitHub. One draft per content type.
 function db(){return new Promise((resolve,reject)=>{const r=indexedDB.open("tori-no-su-drafts",1);r.onupgradeneeded=()=>r.result.createObjectStore("drafts");r.onsuccess=()=>resolve(r.result);r.onerror=()=>reject(r.error);})}
 async function draft(type,save){const prefix=type==="works"?"work":"note";try{const d=await db();if(save){const item=type==="works"?collectWork():collectNote();await new Promise((resolve,reject)=>{const tx=d.transaction("drafts","readwrite");tx.objectStore("drafts").put({item,revision,editing:type==="works"?editingWork:editingNote},type);tx.oncomplete=resolve;tx.onerror=()=>reject(tx.error);});setMessage(prefix+"-message","この端末に下書きを保存しました（未公開）。");}else{const saved=await new Promise((resolve,reject)=>{const r=d.transaction("drafts").objectStore("drafts").get(type);r.onsuccess=()=>resolve(r.result);r.onerror=()=>reject(r.error);});if(!saved){setMessage(prefix+"-message","下書きはありません。");return;}const item=saved.item;if(saved.editing&&saved.revision!==revision&&!confirm("保存した時点から公開データが変わっています。下書きを開きますか？ 上書き前に内容を確認してください。"))return;if(type==="works"){selectWork(saved.editing);$("work-title").value=item.title;setWorkDate(item.date);$("work-description").value=item.text;$("work-tags").value=item.tags.join("、");media=item.media.map(m=>m.file?{...m,src:URL.createObjectURL(m.file)}:m);renderMedia();}else{selectNote(saved.editing);$("note-title").value=item.title;$("note-text").value=item.text;$("note-tags").value=item.tags.join("、");$("note-year").value=item.year;$("note-date").value=item.date;}setMessage(prefix+"-message","下書きを開きました。");}d.close();}catch(e){setMessage(prefix+"-message","下書きを操作できませんでした。ブラウザの保存設定を確認してください。",true);}}
 $("work-draft").onclick=()=>{if(checkWorkDate())draft("works",true)};$("work-restore").onclick=()=>draft("works",false);
 $("note-draft").onclick=()=>draft("notes",true);$("note-restore").onclick=()=>draft("notes",false);
-selectWork(null);selectNote(null);load();
+selectWork(null);selectNote(null);selectProfile();load();
 })();
+

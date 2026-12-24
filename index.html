@@ -39,13 +39,49 @@ a:focus-visible,button:focus-visible{outline:3px solid var(--blue);outline-offse
 button{font:inherit}
 [hidden]{display:none!important}
 .site{width:min(100%,var(--content));margin:auto;padding:0 clamp(24px,7vw,40px)}
-.hero{display:grid;grid-template-rows:auto 1fr auto;min-height:clamp(550px,88vh,780px);min-height:clamp(550px,88svh,780px);padding:clamp(47px,7.5vh,72px) 0 clamp(58px,10vh,90px);text-align:center}
-.brand{display:block;text-align:center;align-self:start}
+.hero{display:flex;flex-direction:column;align-items:center;justify-content:space-between;min-height:clamp(550px,88vh,780px);min-height:clamp(550px,88svh,780px);padding:clamp(47px,7.5vh,72px) 0 clamp(38px,calc(10vh - 20px),70px);text-align:center}
+.brand{display:block;text-align:center;align-self:center}
 .brand h1{font-family:Arial,"Helvetica Neue",-apple-system,BlinkMacSystemFont,sans-serif;font-size:clamp(39px,10.5vw,55px);font-weight:900;line-height:1.12;letter-spacing:-.045em;margin:0;white-space:nowrap}
-.brand-jp{font-size:12px;font-weight:500;letter-spacing:.21em;margin:10px 0 0;line-height:1.65}
+.brand-jp{font-size:12px;font-weight:800;letter-spacing:.21em;margin:10px 0 0;line-height:1.65}
 .art{display:block;background-image:var(--art-sheet);background-repeat:no-repeat;background-color:transparent;pointer-events:none}
-.nest-logo{display:block;width:min(78%,290px);height:auto;margin:auto;align-self:center;mix-blend-mode:darken}
-.motto{font-size:clamp(15px,4.1vw,18px);font-weight:750;line-height:2.2;margin:0;letter-spacing:.045em;text-align:center;align-self:end}
+.hero-art-group{width:100%;margin-top:clamp(22px,5vh,44px)}
+.hero-art-stage{position:relative;width:min(78%,290px);aspect-ratio:1.12;margin:0 auto}
+.nest-logo{display:block;position:absolute;width:100%;height:auto;left:0;top:37%;mix-blend-mode:darken;z-index:2}
+.hero-sprite{position:absolute;width:38%;aspect-ratio:290/140;left:120%;top:22%;opacity:0;pointer-events:none;overflow:hidden;will-change:left,top;--drop-x:38%;--flight-y:12%;--land-y:51%}
+.hero-sprite canvas{display:block;width:100%;height:100%}
+.hero-pile{position:absolute;inset:0;width:100%;height:100%;z-index:4;pointer-events:none}
+.hero-pile.washing{animation:hero-wash 1800ms linear both}
+@keyframes hero-wash{0%,20%{opacity:1}100%{opacity:0}}
+.hero-rain{position:absolute;inset:0 1% 8%;overflow:hidden;pointer-events:none;z-index:8;opacity:0}
+.hero-rain.is-raining{animation:hero-rain-window 1800ms linear both}
+.hero-rain i{position:absolute;left:var(--x);top:-8%;display:block;width:clamp(1.5px,.6vw,2.4px);height:5.7%;border-radius:2px;background:#7d9bb0;opacity:.75;transform:rotate(17deg)}
+.hero-rain.is-raining i{animation:hero-rain-drop 710ms linear infinite;animation-delay:var(--delay)}
+@keyframes hero-rain-drop{from{top:-10%;transform:translateX(8px) rotate(17deg)}to{top:108%;transform:translateX(-10px) rotate(17deg)}}
+@keyframes hero-rain-window{0%{opacity:0}14%,84%{opacity:1}100%{opacity:0}}
+.hero-rainbow{position:absolute;left:50%;top:13%;width:36%;aspect-ratio:2/1;transform:translateX(-50%);pointer-events:none;z-index:3;opacity:0}
+.hero-rainbow i{position:absolute;display:block;left:50%;bottom:0;transform:translateX(-50%);width:var(--size);height:var(--size);border:clamp(2px,.85vw,3px) solid var(--color);border-bottom:0;border-radius:999px 999px 0 0}
+.hero-rainbow.reveal{animation:hero-rainbow-appear 1250ms ease-in-out both}
+@keyframes hero-rainbow-appear{0%{opacity:0}17%,70%{opacity:1}100%{opacity:0}}
+.hero-bird{z-index:6;clip-path:polygon(45% 0,100% 0,100% 100%,46% 100%,46% 72%,51% 58%,45% 48%)}
+.hero-flower{z-index:5;clip-path:polygon(0 0,45% 0,45% 48%,51% 58%,46% 72%,46% 100%,0 100%)}
+.hero-bird.running{animation:hero-bird 4s linear both}
+.hero-flower.running{animation:hero-flower 4s linear both}
+@keyframes hero-bird{
+  0%{left:calc(50% + 50vw);top:var(--flight-y);opacity:1}
+  40%,62%{left:var(--drop-x);top:var(--flight-y);opacity:1}
+  100%{left:calc(50% - 50vw - 40%);top:var(--flight-y);opacity:1}
+}
+@keyframes hero-flower{
+  0%{left:calc(50% + 50vw);top:var(--flight-y);opacity:1}
+  40%,48%{left:var(--drop-x);top:var(--flight-y);opacity:1}
+  62%,100%{left:var(--drop-x);top:var(--land-y);opacity:1}
+}
+.hero-flower.still{left:var(--drop-x);top:var(--land-y);opacity:1}
+.hero-bird.still{display:none}
+html{overflow-x:hidden}
+@supports(overflow:clip){html{overflow-x:clip}}
+@media(prefers-reduced-motion:reduce){.hero-sprite.running{animation:none!important}.hero-bird{display:none}.hero-flower{left:var(--drop-x);top:var(--land-y);opacity:1}}
+.motto{font-size:clamp(15px,4.1vw,18px);font-weight:750;line-height:2.2;margin:22px 0 0;letter-spacing:.045em;text-align:center}
 .motto span{display:block}
 .work-area{width:100%;margin:0 auto;padding:clamp(30px,6vw,52px) 0 0;text-align:center}
 .work-link{display:block;position:relative;width:100%;aspect-ratio:1420/900;min-height:190px;border:0;background:none;transition:transform .18s ease;border-radius:20px;isolation:isolate}
@@ -223,12 +259,22 @@ body:has(#work-dialog[open]){overflow:hidden}
         <h1>tori-no-su</h1>
         <p class="brand-jp">とりぐちなのはのす</p>
       </header>
-      <img class="nest-logo" src="/assets/abstract-nest.webp" width="1128" height="686" alt="太い黒の手描き線が重なった抽象的な鳥の巣">
-      <p class="motto">
-        <span>あちこち飛んでは、拾い集めて。</span>
-        <span>こもっては、もくもく作って。</span>
-        <span>集めたことをここに。</span>
-      </p>
+      <div class="hero-art-group">
+        <div class="hero-art-stage" role="img" aria-label="菜の花を運ぶ小鳥と、抽象的な鳥の巣">
+          <img class="nest-logo" src="/assets/abstract-nest.webp" width="1128" height="686" alt="">
+          <img id="hero-sprite-source" src="/assets/bird-flower-source.png" hidden alt="">
+          <canvas class="hero-pile" id="hero-pile" width="1000" height="893" aria-hidden="true"></canvas>
+          <div class="hero-rain" id="hero-rain" aria-hidden="true"><i style="--x:9%;--delay:-0.15s"></i><i style="--x:15%;--delay:-0.51s"></i><i style="--x:23%;--delay:-0.33s"></i><i style="--x:30%;--delay:-0.66s"></i><i style="--x:39%;--delay:-0.07s"></i><i style="--x:47%;--delay:-0.42s"></i><i style="--x:55%;--delay:-0.19s"></i><i style="--x:64%;--delay:-0.55s"></i><i style="--x:73%;--delay:-0.29s"></i><i style="--x:81%;--delay:-0.62s"></i><i style="--x:89%;--delay:-0.12s"></i><i style="--x:95%;--delay:-0.47s"></i></div>
+          <div class="hero-rainbow" id="hero-rainbow" aria-hidden="true"><i style="--size:100%;--color:#ae706b"></i><i style="--size:86%;--color:#c89972"></i><i style="--size:72%;--color:#cab66d"></i><i style="--size:58%;--color:#91a185"></i><i style="--size:44%;--color:#7e9eae"></i><i style="--size:30%;--color:#8c92ac"></i><i style="--size:16%;--color:#aa8eac"></i></div>
+          <div class="hero-sprite hero-flower" id="hero-flower" aria-hidden="true"><canvas width="290" height="140"></canvas></div>
+          <div class="hero-sprite hero-bird" id="hero-bird" aria-hidden="true"><canvas width="290" height="140"></canvas></div>
+        </div>
+        <p class="motto">
+          <span>あちこち飛んでは、拾い集めて。</span>
+          <span>こもっては、もくもく作って。</span>
+          <span>集めたことをここに。</span>
+        </p>
+      </div>
     </section>
     <section class="work-area" aria-label="WORKS">
       <a class="work-link" href="#work" aria-label="WORKS – つくったものを見る">
@@ -693,5 +739,88 @@ body:has(#work-dialog[open]){overflow:hidden}
 </script>
 <!-- Illustration assets are kept in public/assets. -->
 <style id="illustration-data">:root{--art-sheet:url("/assets/illustrations.png");--works-frame:url("/assets/works-frame.png")}</style>
+<script>
+(() => {
+  "use strict";
+  const bird=document.getElementById("hero-bird"),flower=document.getElementById("hero-flower"),source=document.getElementById("hero-sprite-source"),pile=document.getElementById("hero-pile");
+  const stage=bird.parentElement,home=document.getElementById("home"),rain=document.getElementById("hero-rain"),rainbow=document.getElementById("hero-rainbow");
+  const reduced=window.matchMedia("(prefers-reduced-motion: reduce)");
+  const flightDuration=4000,quietTime=3000,rainDuration=1800,rainbowDuration=1250;
+  // Deposit the first sprig as before, then spread subsequent sprigs across the nest.
+  const places=[[38,51],[25,54],[48,53]];
+  let count=0;
+  function prepareSprites(){
+    const canvas=flower.querySelector("canvas"),ctx=canvas.getContext("2d",{willReadFrequently:true});
+    ctx.drawImage(source,880,200,290,140,0,0,290,140);
+    const frame=ctx.getImageData(0,0,290,140),rgba=frame.data;
+    for(let i=0;i<rgba.length;i+=4)rgba[i+3]=Math.round(255*Math.max(0,Math.min(1,(232-rgba[i+2])/30)));
+    ctx.putImageData(frame,0,0);
+    bird.querySelector("canvas").getContext("2d").drawImage(canvas,0,0);
+  }
+  function nextPlace(){
+    return places[count%places.length];
+  }
+  function landSprig(x,y){
+    // Keep the three landed sprigs on a transparent layer until the next rain.
+    const ctx=pile.getContext("2d"),w=pile.width*.38,h=w*140/290;
+    const left=pile.width*x/100,top=pile.height*y/100;
+    const outline=[[0,0],[.45,0],[.45,.48],[.51,.58],[.46,.72],[.46,1],[0,1]];
+    ctx.save();
+    ctx.beginPath();
+    outline.forEach((p,i)=>{const px=left+p[0]*w,py=top+p[1]*h;i===0?ctx.moveTo(px,py):ctx.lineTo(px,py)});
+    ctx.closePath();ctx.clip();
+    ctx.drawImage(flower.querySelector("canvas"),left,top,w,h);
+    ctx.restore();
+  }
+  function setPlace(x,y){
+    for(const sprite of [bird,flower]){
+      sprite.style.setProperty("--drop-x",x+"%");
+      sprite.style.setProperty("--land-y",y+"%");
+    }
+  }
+  function rainAndReset(){
+    rain.classList.add("is-raining");
+    pile.classList.add("washing");
+    setTimeout(()=>{
+      pile.getContext("2d").clearRect(0,0,pile.width,pile.height);
+      count=0;
+      pile.classList.remove("washing");
+      rain.classList.remove("is-raining");
+      rainbow.classList.add("reveal");
+      setTimeout(()=>{
+        rainbow.classList.remove("reveal");
+        setTimeout(play,600);
+      },rainbowDuration);
+    },rainDuration);
+  }
+  function play(){
+    if(reduced.matches){
+      if(count===0){const [x,y]=nextPlace();landSprig(x,y);count++}
+      bird.classList.add("still");
+      flower.style.visibility="hidden";
+      return;
+    }
+    if(document.hidden||home.hidden){setTimeout(play,quietTime);return}
+    const [x,y]=nextPlace();
+    setPlace(x,y);
+    bird.classList.remove("running");flower.classList.remove("running");
+    void stage.offsetWidth;
+    bird.classList.add("running");flower.classList.add("running");
+    setTimeout(()=>{
+      landSprig(x,y);count++;
+      bird.classList.remove("running");flower.classList.remove("running");
+      // Three sprigs: a brief shower, an empty nest, then a fleeting rainbow.
+      if(count===3)setTimeout(rainAndReset,900);
+      else setTimeout(play,quietTime);
+    },flightDuration);
+  }
+  async function init(){
+    try{await source.decode();prepareSprites();setTimeout(play,600)}
+    catch(e){console.error("小鳥のアニメーションを読み込めませんでした",e)}
+  }
+  init();
+})();
+</script>
 </body>
 </html>
+

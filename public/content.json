@@ -1,6 +1,22 @@
 {
   "works": [
     {
+      "id": "dc88ddaa-1fac-44f3-88c1-e5ee12f3f8a7",
+      "title": "Thanks for 2017",
+      "text": "",
+      "tags": [
+        "お絵かき"
+      ],
+      "date": "2017-12",
+      "media": [
+        {
+          "kind": "image",
+          "name": "IMG_5594.jpeg",
+          "src": "/media/77359f08-d928-432c-b59c-d8cccd1d02bb.jpeg"
+        }
+      ]
+    },
+    {
       "id": "e791dd6c-7ea9-4606-b3e5-2294965a30aa",
       "title": "ラプンツェルのあれ",
       "text": "中2のときラプンツェル好きすぎて作った\n和紙と針金、\n電気もブレッドボードを使って電子回路をくみたててつくった！",

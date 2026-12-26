@@ -1,6 +1,34 @@
 {
   "works": [
     {
+      "id": "2e200a08-7e5a-4398-aaf4-b77b2199cc1e",
+      "title": "ラスクスタンプ",
+      "text": "うちの子がかわいすぎて、思いつきで一晩で勢いでつくった",
+      "tags": [
+        "ものづくり",
+        "お絵かき"
+      ],
+      "subtitle": "かわいすぎ",
+      "date": "2021-01",
+      "media": [
+        {
+          "kind": "image",
+          "name": "IMG_7432.jpeg",
+          "src": "/media/9e6916f0-28cf-482a-b1ab-f4527f166edf.jpeg"
+        },
+        {
+          "kind": "image",
+          "name": "IMG_7433.jpeg",
+          "src": "/media/9251b91d-359e-4b57-a8d6-c9481839fdd3.jpeg"
+        },
+        {
+          "kind": "image",
+          "name": "IMG_7431.png",
+          "src": "/media/3a684501-c328-445c-8f1e-4fc1c14fc102.png"
+        }
+      ]
+    },
+    {
       "id": "6f755cbd-efcc-4d9a-974f-29eaf7271830",
       "title": "かわいいクッキー",
       "text": "クッキーってかわいいよね\n型は牛乳パックとかその辺にあった型紙",

@@ -8,8 +8,14 @@
         "お絵かき",
         "グッズ"
       ],
+      "subtitle": "描いてつくったよん",
       "date": "2025-02",
       "media": [
+        {
+          "kind": "image",
+          "name": "IMG_0271.jpeg",
+          "src": "/media/42d919cd-11a2-4c0b-a305-25725128ead4.jpeg"
+        },
         {
           "kind": "image",
           "name": "名称未設定のアートワーク.jpeg",

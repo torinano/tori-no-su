@@ -1,6 +1,23 @@
 {
   "works": [
     {
+      "id": "e53e79da-b77e-4b00-be14-d12eb78c2746",
+      "title": "思いつきの絵",
+      "text": "赤いカップに、黄色の文房具入れたらあれみたいじゃない？と思って描いてみた",
+      "tags": [
+        "お絵かき"
+      ],
+      "subtitle": "テレレテレレテレレ",
+      "date": "2020-10",
+      "media": [
+        {
+          "kind": "image",
+          "name": "IMG_4611.jpeg",
+          "src": "/media/0a45d5a3-f17f-426a-8cb2-c66788dc7608.jpeg"
+        }
+      ]
+    },
+    {
       "id": "c93d3734-5e53-48b4-8329-a0f9601fc846",
       "title": "What is Gaijin?",
       "text": "",

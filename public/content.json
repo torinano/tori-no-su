@@ -95,20 +95,18 @@
       "title": "今日こそ絶対やる!!",
       "text": "やるまで通知が止まらないタスク管理アプリ。",
       "tags": [
-        "アプリ開発",
-        "iOS",
-        "暮らし"
+        "アプリ開発"
       ],
       "media": [
         {
           "kind": "image",
-          "src": "/assets/kyoukoso_sc_ipad.webp",
-          "name": "今日こそ絶対やる!!"
+          "name": "今日こそ絶対やる!!",
+          "src": "/assets/kyoukoso_sc_ipad.webp"
         },
         {
           "kind": "external",
-          "src": "https://apps.apple.com/jp/app/%E4%BB%8A%E6%97%A5%E3%81%93%E3%81%9D%E7%B5%B6%E5%AF%BE%E3%82%84%E3%82%8B-%E3%82%A2%E3%83%97%E3%83%AA/id6759897268",
-          "name": "App Storeで見る"
+          "name": "App Storeで見る",
+          "src": "https://apps.apple.com/jp/app/%E4%BB%8A%E6%97%A5%E3%81%93%E3%81%9D%E7%B5%B6%E5%AF%BE%E3%82%84%E3%82%8B-%E3%82%A2%E3%83%97%E3%83%AA/id6759897268"
         }
       ]
     }

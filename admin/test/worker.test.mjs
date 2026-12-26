@@ -78,7 +78,7 @@ test("multiple attachments are committed with metadata atomically",async()=>{
 });
 
 
-const profile={id:"profile",name:"取口七晴",email:"owner@example.com",headline:"ことばと音と、教育と。",bio:"一行目\n二行目",stays:[{date:"2026-09",place:"長野県 北相木村",activity:"山村留学施設"},{date:"2025-04",place:"ミネソタ州",activity:"AuPair"}]};
+const profile={id:"profile",name:"取口七晴",email:"owner@example.com",headline:"ことばと音と、教育と。",bio:"一行目\n二行目",stays:[{date:"2026-09",place:"長野県 北相木村",activity:"山村留学施設\n風越学園"},{date:"2025-04",place:"ミネソタ州",activity:"AuPair\n教育活動"}]};
 test("profile validates fields, month, and ordered stays without accepting unsafe email",()=>{
  const value=validateProfile(profile);
  assert.equal(value.bio,profile.bio);assert.deepEqual(value.stays,profile.stays);assert.equal("id" in value,false);

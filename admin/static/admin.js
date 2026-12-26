@@ -61,9 +61,10 @@ function renderStays(){
     }
     header.append(controls);row.append(header);
     const fields=make("div","stay-fields");
-    for(const [key,label,max,required,placeholder] of [["date","開始年月",7,true,"2026-09"],["place","場所",120,true,"長野県 北相木村"],["activity","活動・所属",250,false,"山村留学施設 / 風越学園"]]){
-      const field=make("div","field"),input=make("input"),l=make("label","",label);
+    for(const [key,label,max,required,placeholder] of [["date","開始年月",7,true,"2026-09"],["place","場所",120,true,"長野県 北相木村"],["activity","活動・所属",250,false,"山村留学施設\n風越学園"]]){
+      const field=make("div","field"),input=make(key==="activity"?"textarea":"input"),l=make("label","",label);
       input.id="stay-"+i+"-"+key;l.htmlFor=input.id;input.value=stay[key]||"";input.required=required;input.maxLength=max;input.placeholder=placeholder;
+      if(key==="activity")input.rows=3;
       if(key==="date"){input.pattern="[0-9]{4}-(0[1-9]|1[0-2])";input.title="YYYY-MM（例：2026-09）";input.setAttribute("aria-label","開始年月（YYYY-MM）");}
       input.addEventListener("input",()=>{stay[key]=input.value;});field.append(l,input);fields.append(field);
     }

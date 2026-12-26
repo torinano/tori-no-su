@@ -1,6 +1,24 @@
 {
   "works": [
     {
+      "id": "c93d3734-5e53-48b4-8329-a0f9601fc846",
+      "title": "What is Gaijin?",
+      "text": "",
+      "tags": [
+        "ポスター",
+        "パワポオタクの産物"
+      ],
+      "subtitle": "ポスター",
+      "date": "2018-12",
+      "media": [
+        {
+          "kind": "image",
+          "name": "IMG_0240.jpeg",
+          "src": "/media/e8f75472-e281-4b44-b11b-c31ccd83e674.jpeg"
+        }
+      ]
+    },
+    {
       "id": "8093f05a-97f0-4ca3-939f-5ffc6442d9f2",
       "title": "☂️",
       "text": "Some people feel the rain, others just get wet\n\n雨を感じるひともいれば、ただ濡れるだけの人もいる\n\nそのこころ、大切にしたいね\n\nこの言葉に中2の頃に出会い、英語がすきになった",

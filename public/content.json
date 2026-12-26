@@ -136,22 +136,6 @@
           "name": "App Storeで見る"
         }
       ]
-    },
-    {
-      "id": "work-6",
-      "title": "Sign",
-      "text": "",
-      "tags": [
-        "音楽",
-        "弾き語り"
-      ],
-      "media": [
-        {
-          "kind": "youtube",
-          "src": "https://www.youtube.com/watch?v=IjiSx9WQN5U",
-          "name": "Sign"
-        }
-      ]
     }
   ],
   "notes": [],

@@ -1,4 +1,5 @@
 
+import { compressImage, formatBytes, MAX_SOURCE_IMAGE_BYTES } from "./image-compression.js";
 (()=>{"use strict";
 const $=id=>document.getElementById(id);let state={works:[],notes:[]},revision=null,busy=false,conflicted=false;let editingWork=null,editingNote=null,media=[];
 const make=(tag,cls,val)=>{const el=document.createElement(tag);if(cls)el.className=cls;if(val!==undefined)el.textContent=val;return el;};
@@ -24,11 +25,43 @@ function getWorkDate(){
 function checkWorkDate(){try{getWorkDate();return true}catch(e){setMessage("work-message",e.message,true);return false}}
 function listWorks(){const query=$("work-search").value.toLowerCase().trim();const rows=state.works.filter(w=>(w.title+" "+(w.subtitle||"")+" "+(w.text||"")+" "+w.tags.join(" ")+" "+(w.date||"")+" "+formatWorkDate(w.date)).toLowerCase().includes(query)).sort(compareWorks);$("work-list").replaceChildren();$("work-count").textContent=rows.length+"件";for(const w of rows){const b=make("button","list-btn"+(w.id===editingWork?" selected":""));b.type="button";b.append(thumbnail(w.media.find(m=>m.kind==="image")||w.media[0]));const c=make("div","list-copy");c.append(make("p","list-title",w.title),make("p","list-meta",[formatWorkDate(w.date),w.tags.map(t=>"#"+t).join(" ")].filter(Boolean).join("　")));b.append(c);b.onclick=()=>selectWork(w.id);$("work-list").append(b)}if(!rows.length)$("work-list").append(make("p","empty","作品がありません。"))}
 function renderSuggestions(){const all=[...new Set(state.works.flatMap(w=>w.tags))];$("work-tag-suggestions").replaceChildren();for(const tag of all){const b=make("button","tag","#"+tag);b.type="button";b.onclick=()=>{$("work-tags").value=[...new Set([...tags($("work-tags").value),tag])].join("、")};$("work-tag-suggestions").append(b)}}
-function renderMedia(){$("media-list").replaceChildren();media.forEach((m,i)=>{const row=make("div","media-item");row.append(thumbnail(m));const copy=make("div","media-name");copy.append(make("b","",m.name||m.kind),make("small","",i===0?"先頭のメディア":m.kind));row.append(copy);for(const [label,delta] of [["↑",-1],["↓",1],["×",0]]){const b=make("button","smallbtn",label);b.type="button";b.setAttribute("aria-label",label==="×"?"削除":label==="↑"?"上に移動":"下に移動");if(delta!==0&&(i+delta<0||i+delta>=media.length))b.disabled=true;b.onclick=()=>{if(delta===0){if(media[i].file)URL.revokeObjectURL(media[i].src);media.splice(i,1);}else [media[i],media[i+delta]]=[media[i+delta],media[i]];renderMedia()};row.append(b)}$("media-list").append(row)})}
-function selectWork(id){const w=state.works.find(x=>x.id===id);editingWork=w?.id||null;$("work-heading").textContent=w?"作品を編集":"作品を追加";$("work-title").value=w?.title||"";$("work-subtitle").value=w?.subtitle||"";setWorkDate(w?.date);$("work-description").value=w?.text||"";$("work-tags").value=w?.tags.join("、")||"";media.forEach(m=>{if(m.file)URL.revokeObjectURL(m.src)});media=w?w.media.map(x=>({...x})):[];$("delete-work").hidden=!w;$("media-url").value="";renderMedia();renderSuggestions();listWorks();setMessage("work-message","")}
+function renderMedia(){$("media-list").replaceChildren();media.forEach((m,i)=>{const row=make("div","media-item");row.append(thumbnail(m));const copy=make("div","media-name");copy.append(make("b","",m.name||m.kind),make("small","",i===0?"先頭のメディア":m.kind));if(m.file){const size=formatBytes(m.file.size);copy.append(make("small","file-size",m.originalSize>m.file.size?formatBytes(m.originalSize)+" → "+size:size));}row.append(copy);for(const [label,delta] of [["↑",-1],["↓",1],["×",0]]){const b=make("button","smallbtn",label);b.type="button";b.setAttribute("aria-label",label==="×"?"削除":label==="↑"?"上に移動":"下に移動");if(delta!==0&&(i+delta<0||i+delta>=media.length))b.disabled=true;b.onclick=()=>{if(delta===0){if(media[i].file)URL.revokeObjectURL(media[i].src);media.splice(i,1);}else [media[i],media[i+delta]]=[media[i+delta],media[i]];renderMedia()};row.append(b)}$("media-list").append(row)})}
+function selectWork(id){const w=state.works.find(x=>x.id===id);editingWork=w?.id||null;$("work-heading").textContent=w?"作品を編集":"作品を追加";$("work-title").value=w?.title||"";$("work-subtitle").value=w?.subtitle||"";setWorkDate(w?.date);$("work-description").value=w?.text||"";$("work-tags").value=w?.tags.join("、")||"";media.forEach(m=>{if(m.file)URL.revokeObjectURL(m.src)});media=w?w.media.map(x=>({...x})):[];$("delete-work").hidden=!w;$("media-url").value="";$("upload-status").textContent="";renderMedia();renderSuggestions();listWorks();setMessage("work-message","")}
 function collectWork(){return {id:editingWork||uid(),title:$("work-title").value.trim(),subtitle:$("work-subtitle").value.trim(),date:getWorkDate(),text:$("work-description").value.trim(),tags:tags($("work-tags").value),media:media.map(m=>({...m}))}}
 $("new-work").onclick=()=>selectWork(null);$("work-search").oninput=listWorks;
-$("file-upload").onchange=e=>{const types={jpg:"image",jpeg:"image",png:"image",webp:"image",gif:"image",pdf:"pdf",ppt:"ppt",pptx:"ppt",mp3:"audio",m4a:"audio",wav:"audio",ogg:"audio",mp4:"video",webm:"video",mov:"video"};for(const f of e.target.files){const kind=types[f.name.split(".").at(-1).toLowerCase()];if(!kind||!f.size||f.size>8*1024*1024||media.filter(m=>m.file).length>=12||media.reduce((s,m)=>s+(m.file?.size||0),0)+f.size>20*1024*1024){setMessage("work-message",f.name+"：未対応の形式、または容量上限（1点8 MiB・合計20 MiB・12点）です。",true);continue;}media.push({kind,name:f.name,src:URL.createObjectURL(f),local:true,file:f});}renderMedia();e.target.value="";};
+const uploadTypes={jpg:"image",jpeg:"image",png:"image",webp:"image",gif:"image",pdf:"pdf",ppt:"ppt",pptx:"ppt",mp3:"audio",m4a:"audio",wav:"audio",ogg:"audio",mp4:"video",webm:"video",mov:"video"};
+const MAX_UPLOAD_FILE=8*1024*1024,MAX_UPLOAD_TOTAL=20*1024*1024,MAX_UPLOAD_COUNT=12;
+$("file-upload").onchange=async e=>{
+  if(busy)return;
+  const files=Array.from(e.target.files);e.target.value="";
+  if(!files.length)return;
+  lock(true);setMessage("work-message","");
+  const status=$("upload-status"),warnings=[];let images=0,originalBytes=0,resultBytes=0,converted=0,added=0;
+  try{
+    for(const [index,original] of files.entries()){
+      const kind=uploadTypes[original.name.split(".").at(-1).toLowerCase()];
+      if(!kind||!original.size){warnings.push(original.name+"：未対応の形式、または空のファイルです。");continue;}
+      if(media.filter(m=>m.file).length>=MAX_UPLOAD_COUNT){warnings.push(original.name+"：一度に追加できるファイルは12点までです。");continue;}
+      let file=original;
+      if(kind==="image"){
+        status.textContent=(index+1)+"/"+files.length+"件目の画像を圧縮中…";
+        if(original.size>MAX_SOURCE_IMAGE_BYTES){warnings.push(original.name+"：元画像が40 MiBを超えています。");continue;}
+        try{
+          const result=await compressImage(original);file=result.file;
+          if(result.reason==="failed")warnings.push(original.name+"：この画像は圧縮できなかったため元の形式で追加します。");
+        }catch(err){warnings.push(original.name+"：圧縮に失敗しました。");continue;}
+      }
+      if(file.size>MAX_UPLOAD_FILE||media.reduce((sum,m)=>sum+(m.file?.size||0),0)+file.size>MAX_UPLOAD_TOTAL){warnings.push(original.name+"：保存時の容量上限（1点8 MiB・合計20 MiB）を超えています。");continue;}
+      media.push({kind,name:file.name,src:URL.createObjectURL(file),local:true,file,...(kind==="image"?{originalSize:original.size}:{})});
+      added++;
+      if(kind==="image"){images++;originalBytes+=original.size;resultBytes+=file.size;if(file!==original)converted++;}
+    }
+    renderMedia();
+    if(images){const saved=originalBytes?Math.round((1-resultBytes/originalBytes)*100):0;status.textContent=images+"枚の画像を追加しました（"+converted+"枚を圧縮）："+formatBytes(originalBytes)+" → "+formatBytes(resultBytes)+(saved>0?"（"+saved+"%削減）":"");}
+    else status.textContent=added?added+"件のファイルを追加しました。":"";
+    if(warnings.length)setMessage("work-message",warnings.join("\n"),true);
+  }finally{lock(false);}
+};
 $("add-url").onclick=()=>{const kind=$("media-kind").value,src=safe($("media-url").value.trim());if(!src||(kind==="youtube"&&!youtubeId(src))){setMessage("work-message","有効なURLを入力してください。",true);return}media.push({kind,src,name:kind==="youtube"?"YouTube動画":src});$("media-url").value="";renderMedia();setMessage("work-message","")};
 $("work-form").onsubmit=e=>{e.preventDefault();if(!checkWorkDate())return;const w=collectWork();if(w.title&&confirm("この作品と添付ファイルを公開しますか？"))send("works","upsert",w);};
 $("delete-work").onclick=()=>{if(editingWork&&confirm("作品を公開サイトから削除しますか？ 過去のGitHub履歴は残ります。"))send("works","delete",{id:editingWork});};
@@ -94,7 +127,7 @@ function displayURL(src){if(typeof src!=="string")return "";if(src.startsWith("b
 function lock(on){busy=on;document.querySelectorAll(".workspace").forEach(el=>el.inert=on);document.querySelectorAll("#work-form button[type=submit],#note-form button[type=submit],#profile-form button[type=submit],#delete-work,#delete-note").forEach(b=>b.disabled=on||!revision||conflicted);}
 async function load(){lock(true);try{const r=await fetch("/api/content",{cache:"no-store"});const d=await r.json();if(!r.ok)throw Error(d.error||"取得に失敗しました");state=d.data;revision=d.revision;conflicted=false;selectWork(null);selectNote(null);selectProfile();$("connection").textContent="GitHub接続済み";}catch(e){$("connection").textContent=e.message;setMessage("work-message",e.message,true);setMessage("note-message",e.message,true);setMessage("profile-message",e.message,true);}finally{lock(false)}}
 async function send(type,action,item){if(busy||!revision||conflicted)return;const prefix=type==="works"?"work":type==="profile"?"profile":"note";lock(true);setMessage(prefix+"-message","GitHubに保存中…");
-  const form=new FormData();const copy={...item};if(type==="works"&&action!=="delete")copy.media=item.media.map((m,i)=>{if(m.file){const upload="file"+i;form.append(upload,m.file,m.name);return {kind:m.kind,name:m.name,upload};}return {kind:m.kind,name:m.name,src:m.src};});form.append("payload",JSON.stringify({revision,type,action,id:item.id,item:copy}));
+  const form=new FormData();const copy={...item};if(type==="works"&&action!=="delete")copy.media=item.media.map((m,i)=>{if(m.file){const upload="file"+i;form.append(upload,m.file,m.file.name||m.name);return {kind:m.kind,name:m.name,upload};}return {kind:m.kind,name:m.name,src:m.src};});form.append("payload",JSON.stringify({revision,type,action,id:item.id,item:copy}));
   try{const r=await fetch("/api/content",{method:"POST",headers:{"X-Tori-Admin":"1"},body:form});const d=await r.json();if(!r.ok){if(r.status===409)conflicted=true;throw Error(d.error||"保存に失敗しました");}state=d.data;revision=d.revision;listWorks();listNotes();if(type==="works")selectWork(action==="delete"?null:item.id);else if(type==="notes")selectNote(action==="delete"?null:item.id);else selectProfile();setMessage(prefix+"-message","GitHubに保存しました。Cloudflareの公開反映まで少しお待ちください。");}catch(e){setMessage(prefix+"-message",e.message,true);}finally{lock(false)}
 }
 // Private drafts use this browser's IndexedDB, never GitHub. One draft per content type.
@@ -104,4 +137,5 @@ $("work-draft").onclick=()=>{if(checkWorkDate())draft("works",true)};$("work-res
 $("note-draft").onclick=()=>draft("notes",true);$("note-restore").onclick=()=>draft("notes",false);
 selectWork(null);selectNote(null);selectProfile();load();
 })();
+
 

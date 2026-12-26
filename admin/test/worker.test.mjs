@@ -15,6 +15,12 @@ test("metadata validation rejects unsafe links, retains Japanese and tags",()=>{
  assert.throws(()=>validateItem("notes",{id:"n",title:"",text:"a",tags:[],year:2026,date:"2025-01-01"}));
  assert.equal(validateItem("notes",{id:"n",title:"",text:"a",tags:[],year:2026,date:"2026-01-01"}).year,2026);
 });
+test("work subtitles are optional, validated and separate from descriptions",()=>{
+ assert.equal(validateItem("works",{...item,subtitle:"  小さな一言  "}).subtitle,"小さな一言");
+ assert.equal(validateItem("works",{...item,subtitle:"小さな一言"}).text,item.text);
+ for(const subtitle of [undefined,"","  "])assert.equal("subtitle" in validateItem("works",{...item,subtitle}),false);
+ for(const subtitle of [null,42,"a".repeat(181)])assert.throws(()=>validateItem("works",{...item,subtitle}),e=>e.status===400);
+});
 test("work dates accept optional and partial dates without inventing month or day",()=>{
  for(const date of ["2026","2026-01","2026-12-22","2024-02-29"])assert.equal(validateItem("works",{...item,date}).date,date);
  for(const date of [undefined,""])assert.equal("date" in validateItem("works",{...item,date}),false);
@@ -54,8 +60,27 @@ test("publish writes a single non-force commit; stale revision rejected",async()
  throw Error("unmocked: "+p);
  };
  try{
-   const r=await publish(req({...item,date:"2026-12"}),env),d=await r.json();assert.equal(d.revision,newRev);assert.equal(d.data.works[0].date,"2026-12");assert.equal(d.data.works[0].title,"作品");assert.deepEqual(calls.at(-1)[2],{sha:newRev,force:false});
+   const r=await publish(req({...item,date:"2026-12",subtitle:"サブタイトル"}),env),d=await r.json();assert.equal(d.revision,newRev);assert.equal(d.data.works[0].subtitle,"サブタイトル");assert.equal(d.data.works[0].text,item.text);assert.equal(d.data.works[0].date,"2026-12");assert.equal(d.data.works[0].title,"作品");assert.deepEqual(calls.at(-1)[2],{sha:newRev,force:false});
    calls=[];await assert.rejects(publish(req(item,"upsert","works",newRev),env),e=>e.status===409);assert.equal(calls.length,2);
+ }finally{globalThis.fetch=origFetch;}
+});
+test("older admin clients preserve subtitles, while an explicit empty value clears them",async()=>{
+ const previous={works:[{...item,subtitle:"残しておく一言"}],notes:[]};
+ globalThis.fetch=async(url,init)=>{const p=url.split("/tori-no-su")[1];
+ if(p==="/git/ref/heads/main")return Response.json({object:{sha:rev}});
+ if(p.startsWith("/contents/"))return Response.json({encoding:"base64",content:Buffer.from(JSON.stringify(previous)).toString("base64")});
+ if(p.startsWith("/git/commits/"))return Response.json({tree:{sha:"c".repeat(40)}});
+ if(p==="/git/trees")return Response.json({sha:"d".repeat(40)});
+ if(p==="/git/commits")return Response.json({sha:newRev});
+ if(p==="/git/refs/heads/main")return Response.json({object:{sha:newRev}});
+ throw Error("unmocked: "+p);
+ };
+ try{
+  const legacy=await (await publish(req({...item,text:"更新した説明"}),env)).json();
+  assert.equal(legacy.data.works[0].subtitle,"残しておく一言");
+  assert.equal(legacy.data.works[0].text,"更新した説明");
+  const cleared=await (await publish(req({...item,subtitle:""}),env)).json();
+  assert.equal("subtitle" in cleared.data.works[0],false);
  }finally{globalThis.fetch=origFetch;}
 });
 test("multiple attachments are committed with metadata atomically",async()=>{

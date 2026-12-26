@@ -69,6 +69,7 @@ function validateItem(type,item){
     if(typeof item.date!=="string"||!/^\d{4}-\d{2}-\d{2}$/.test(item.date)||!Number.isFinite(Date.parse(item.date))||new Date(item.date).toISOString().slice(0,10)!==item.date||Number(item.date.slice(0,4))!==item.year)fail(400,"日付と壁の年を一致させてください。");
     return {...out,year:item.year,date:item.date};
   }
+  if(item.subtitle!==undefined){const subtitle=str(item.subtitle,180);if(subtitle)out.subtitle=subtitle;}
   if(item.date!==undefined&&item.date!==""){
     const date=item.date;
     if(typeof date!=="string"||!/^\d{4}(?:-\d{2}(?:-\d{2})?)?$/.test(date))fail(400,"作品の日付を確認してください。");
@@ -119,6 +120,8 @@ async function publish(request,env){
     if(index<0)fail(404,"すでに削除されています。");arr.splice(index,1);
   }else{
     const item=validateItem(payload.type,payload.item);if(item.id!==payload.id)fail(400,"投稿IDが一致しません。");
+    // An older admin client may omit subtitle; keep the existing value unless explicitly cleared.
+    if(payload.type==="works"&&index>=0&&payload.item.subtitle===undefined&&typeof arr[index].subtitle==="string"&&arr[index].subtitle)item.subtitle=arr[index].subtitle;
     const uploads=(item.media||[]).filter(m=>m.upload);
     if(uploads.length>12)fail(400,"一回につき12ファイルまで追加できます。");
     let total=0;const pending=[];

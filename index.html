@@ -288,6 +288,7 @@ body:has(#work-dialog[open]){overflow:hidden}
 #work-detail{padding:0 var(--detail-gutter) clamp(30px,7vw,48px)}
 .detail-header{margin:0 0 clamp(22px,5vw,32px)}
 .detail-title{font-size:clamp(25px,6.8vw,40px);font-weight:850;line-height:1.33;letter-spacing:-.02em;overflow-wrap:anywhere;margin:0}
+.detail-subtitle{font-size:15px;font-weight:600;color:var(--muted);line-height:1.7;margin:8px 0 0;overflow-wrap:anywhere;white-space:pre-wrap}
 .detail-meta{display:flex;align-items:baseline;flex-wrap:wrap;column-gap:14px;row-gap:7px;margin-top:12px;font-size:12px;font-weight:500;line-height:1.6;color:var(--muted)}
 .detail-date{margin:0;white-space:nowrap;font-variant-numeric:tabular-nums}
 .detail-tags{display:flex;gap:5px 10px;flex-wrap:wrap;min-width:0}
@@ -683,6 +684,7 @@ body:has(#work-dialog[open]){overflow:hidden}
     detail.replaceChildren();
     const header=document.createElement("header");header.className="detail-header";
     const title=add(header,"h2","detail-title",work.title||"作品");title.id="work-detail-title";
+    add(header,"p","detail-subtitle",work.subtitle);
     const date=formatWorkDate(work.date),tags=getWorkTags(work);
     if(date||tags.length){
       const meta=document.createElement("div");meta.className="detail-meta";
@@ -764,7 +766,7 @@ body:has(#work-dialog[open]){overflow:hidden}
         const arrow=add(title,"span","work-external-arrow","→");arrow.setAttribute("aria-hidden","true");
         main.append(title);card.append(main);
         add(card,"p","work-date",formatWorkDate(work.date));
-        add(card,"p","entry-text",work.text);
+        add(card,"p","entry-text work-subtitle",work.subtitle);
         const tags=getWorkTags(work);
         if(tags.length){
           const tagList=document.createElement("div");tagList.className="work-tags";

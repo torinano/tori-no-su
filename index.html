@@ -665,7 +665,7 @@ button.media-cover{padding:0;border:0;cursor:pointer;text-align:center;color:inh
     const image=coverImage(m);
     if(image){const img=document.createElement("img");img.src=image;img.alt=title||"";img.loading="lazy";img.decoding="async";frame.append(img);}
     else add(frame,"span","media-cover-label",m?.kind==="video"?"動画を開く":m?.kind==="audio"?"音声を聴く":"添付を開く");
-    if(image&&["video","youtube"].includes(m.kind)){const play=add(frame,"span","play-mark","");play.setAttribute("aria-hidden","true");}
+    if(image&&["video","youtube"].includes(m.kind)){const play=document.createElement("span");play.className="play-mark";play.setAttribute("aria-hidden","true");frame.append(play);}
   }
   function renderDetailMedia(m,work){
     const url=m.kind==="image"?safeImage(m.src):safeURL(m.src);

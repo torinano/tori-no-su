@@ -43,10 +43,12 @@
     {
       "id": "work-1",
       "title": "Dear Mee",
-      "text": "自分にお手紙を送るアプリ。",
+      "text": "",
       "tags": [
         "アプリ開発"
       ],
+      "subtitle": "自分にお手紙を送るアプリ",
+      "date": "2026-01",
       "media": [
         {
           "kind": "image",

@@ -1,0 +1,75 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import {storage,withStorageLock,serveMedia,checkFile,LIMIT,WARNING,newObject,objectURL} from "../media-r2.mjs";
+import {validateItem,publish} from "../worker.mjs";
+import {videoDimensions,videoMime} from "../static/video-compression.js";
+function bucket(used=0){
+  const items=new Map(),calls=[];
+  if(used)items.set("existing",{size:used});
+  return {items,calls,async list(){calls.push("list");return {objects:[...items.values()],truncated:false};},async put(k,file,options){calls.push("put:"+k);if(options?.onlyIf&&items.has(k))return null;items.set(k,{size:file.size||file.length||0,file,options});return {}},async delete(k){for(const x of Array.isArray(k)?k:[k])items.delete(x);},async get(k,options){calls.push("get:"+k);const value=items.get(k);if(!value)return null;const bytes=await value.file.arrayBuffer();const r=options?.range?.get("range");const [,s,e]=r?.match(/bytes=(\d+)-(\d+)/)||[];const offset=Number(s),end=Number(e);return {size:value.size,body:r?bytes.slice(offset,end+1):bytes,range:r?{offset,length:end-offset+1}:undefined};},async head(k){return items.get(k)||null;}};
+}
+test("R2 disabled, warning, cap and upload lock fail closed",async()=>{
+ assert.equal((await storage()).enabled,false);
+ const b=bucket(WARNING);assert.equal((await storage(b)).used,WARNING);
+ await assert.rejects(withStorageLock(b,LIMIT-WARNING+1,()=>assert.fail("must not write")),e=>e.status===413);
+ assert.equal(b.items.has("internal/upload.lock"),false);
+ b.items.set("internal/upload.lock",{size:0});
+ await assert.rejects(withStorageLock(b,1,()=>assert.fail("must not write")),e=>e.status===423);
+ b.items.delete("internal/upload.lock");
+ assert.equal(await withStorageLock(b,LIMIT-WARNING,async()=>"ok"),"ok");
+ assert.equal(b.items.has("internal/upload.lock"),false);
+});
+test("storage sums all pages and refuses incomplete listing",async()=>{
+ let calls=0;const b={async list(){return ++calls===1?{objects:[{size:1}],truncated:true,cursor:"next"}:{objects:[{size:2}],truncated:false};}};
+ assert.equal((await storage(b)).used,3);
+ await assert.rejects(storage({async list(){return {objects:[],truncated:true}}}),e=>e.status===503);
+});
+test("public media only serves allowed keys and methods; byte ranges and HEAD supported",async()=>{
+ const b=bucket(),key=newObject("mp4"),url=objectURL(key);
+ await b.put(key,new File(["0123456789"],"a.mp4"),{});
+ const response=await serveMedia(new Request(url,{headers:{Range:"bytes=2-5"}}),b);
+ assert.equal(response.status,206);assert.equal(response.headers.get("Content-Range"),"bytes 2-5/10");assert.equal(await response.text(),"2345");
+ assert.equal((await serveMedia(new Request(url,{method:"HEAD"}),b)).headers.get("Content-Length"),"10");
+ assert.equal((await serveMedia(new Request(url+"?bust=yes"),b)).status,404);
+ assert.equal((await serveMedia(new Request("https://media.nanoha.me/api/content"),b)).status,404);
+ assert.equal((await serveMedia(new Request(url,{method:"PUT"}),b)).status,404);
+});
+const note={id:"note-1",title:"",text:"",year:2026,date:"2026-12-26",tags:[],media:[]};
+test("media-only notes and posters; old text-only notes still valid",()=>{
+ assert.throws(()=>validateItem("notes",note));
+ const m={kind:"video",name:"movie",src:"https://media.nanoha.me/file/example.mp4",poster:"https://media.nanoha.me/file/example.jpg"};
+ assert.deepEqual(validateItem("notes",{...note,media:[m]}).media,[m]);
+ assert.equal(validateItem("notes",{...note,text:"日記"}).text,"日記");
+ assert.throws(()=>validateItem("works",{...note,title:"作品",media:[{kind:"video",name:"movie",upload:"file0"}]}));
+});
+test("video dimensions preserve vertical/horizontal aspect and never upscale",()=>{
+ assert.deepEqual(videoDimensions(1920,1080),{width:1280,height:720});
+ assert.deepEqual(videoDimensions(1080,1920),{width:720,height:1280});
+ assert.deepEqual(videoDimensions(320,240),{width:320,height:240});
+ assert.equal(videoMime({isTypeSupported:m=>m.startsWith("video/mp4")}).startsWith("video/mp4"),true);
+ assert.equal(videoMime({isTypeSupported:m=>m.startsWith("video/webm")}).startsWith("video/webm"),true);
+});
+test("file signatures and R2 upload only; media metadata preserved in Git commit",async()=>{
+ const mp4=new File([new Uint8Array([0,0,0,24,102,116,121,112,0,0,0,0])],"test.mp4");
+ const jpg=new File([new Uint8Array([255,216,255,0])],"poster.jpg");
+ await checkFile(mp4,"mp4");await checkFile(jpg,"jpg");
+ await assert.rejects(checkFile(new File(["<html>"],"bad.mp4"),"mp4"));
+ const b=bucket(),orig=globalThis.fetch,rev="a".repeat(40),next="b".repeat(40);let tree;
+ globalThis.fetch=async(url,init)=>{
+  const p=url.split("/tori-no-su")[1];
+  if(p==="/git/ref/heads/main")return Response.json({object:{sha:rev}});
+  if(p.startsWith("/contents/"))return Response.json({encoding:"base64",content:Buffer.from(JSON.stringify({works:[],notes:[]})).toString("base64")});
+  if(p.startsWith("/git/commits/"))return Response.json({tree:{sha:"c".repeat(40)}});
+  if(p==="/git/trees"){tree=JSON.parse(init.body).tree;return Response.json({sha:"d".repeat(40)});}
+  if(p==="/git/commits")return Response.json({sha:next});
+  if(p==="/git/refs/heads/main")return Response.json({object:{sha:next}});
+  throw Error("unexpected Git operation: "+p);
+ };
+ try{
+  const fd=new FormData();fd.append("file0",mp4);fd.append("poster0",jpg);
+  fd.append("payload",JSON.stringify({type:"notes",action:"upsert",revision:rev,id:note.id,item:{...note,media:[{kind:"video",name:"movie",upload:"file0",posterUpload:"poster0"}]}}));
+  const r=await publish(new Request("https://admin.nanoha.me/api/content",{method:"POST",body:fd}),{GITHUB_TOKEN:"dummy",MEDIA:b});
+  const m=(await r.json()).data.notes[0].media[0];
+  assert.match(m.src,/^https:\/\/media\.nanoha\.me\/file\/.+\.mp4$/);assert.match(m.poster,/\.jpg$/);assert.equal(b.items.size,2);assert.equal(tree.length,1);assert.equal(tree[0].path,"public/content.json");
+ }finally{globalThis.fetch=orig;}
+});

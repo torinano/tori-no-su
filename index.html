@@ -252,7 +252,7 @@ html,body{max-width:100%;overflow-x:hidden}
 .works-gallery .work-entry{display:inline-block;vertical-align:top;width:100%;break-inside:avoid;margin:0 0 29px;padding:0;border:0;border-radius:0}
 .works-gallery .work-main{display:block}
 .works-gallery .work-main:hover .work-image{opacity:.85}
-.works-gallery .work-image{display:block;width:100%;background:#eae5da;border-radius:5px;overflow:hidden;transition:opacity .18s}
+.works-gallery .work-image{position:relative;display:block;width:100%;background:#eae5da;border-radius:5px;overflow:hidden;transition:opacity .18s}
 .works-gallery .work-image img{width:100%;height:100%;display:block;object-fit:cover;border-radius:0}
 .works-gallery .entry-title{display:flex;gap:4px;align-items:baseline;margin:10px 0 0;font-size:14px;font-weight:800;line-height:1.5;overflow-wrap:anywhere}
 .works-gallery .entry-title span:first-child{min-width:0}
@@ -312,6 +312,13 @@ body:has(#work-dialog[open]){overflow:hidden}
 .detail-player video,.detail-player audio{display:block;width:100%;max-width:100%;border-radius:5px}
 .detail-player-name{margin:0;font-size:12px;font-weight:600;color:var(--muted);overflow-wrap:anywhere}
 @media(max-width:355px){#work-dialog{--detail-gutter:17px;width:calc(100% - 16px)}.detail-bar{padding:9px 10px 0}}
+.media-cover{position:relative;display:block;width:100%;overflow:hidden;background:#eae5da;border-radius:5px;min-height:60px}
+.media-cover img{display:block;width:100%;height:auto;object-fit:cover}
+.media-cover .play-mark,.work-image .play-mark{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%)}
+.media-cover-label{display:flex;align-items:center;justify-content:center;min-height:70px;padding:8px;font-size:13px;font-weight:700;color:#504c42}
+button.media-cover{padding:0;border:0;cursor:pointer;text-align:center;color:inherit;font:inherit}
+.sticky .note-media{margin:9px 0 12px}
+.detail-player button.media-cover{width:100%;margin:0;background:#eae5da}
 </style>
 </head>
 <body>
@@ -652,6 +659,14 @@ body:has(#work-dialog[open]){overflow:hidden}
   function detailArrow(parent){
     const arrow=add(parent,"span","detail-link-arrow","↗");arrow.setAttribute("aria-hidden","true");
   }
+  function visualCover(media){return (media||[]).find(m=>["image","youtube","video"].includes(m.kind))||(media||[])[0];}
+  function coverImage(m){return m?.kind==="youtube"?youtubeThumbnail(m.src):safeImage(m?.kind==="video"?m.poster:m?.kind==="image"?m.src:null);}
+  function fillCover(frame,m,title){
+    const image=coverImage(m);
+    if(image){const img=document.createElement("img");img.src=image;img.alt=title||"";img.loading="lazy";img.decoding="async";frame.append(img);}
+    else add(frame,"span","media-cover-label",m?.kind==="video"?"動画を開く":m?.kind==="audio"?"音声を聴く":"添付を開く");
+    if(image&&["video","youtube"].includes(m.kind)){const play=add(frame,"span","play-mark","");play.setAttribute("aria-hidden","true");}
+  }
   function renderDetailMedia(m,work){
     const url=m.kind==="image"?safeImage(m.src):safeURL(m.src);
     if(!url)return null;
@@ -673,17 +688,18 @@ body:has(#work-dialog[open]){overflow:hidden}
     if(m.kind==="audio"||m.kind==="video"){
       const group=document.createElement("div");group.className="detail-player";
       if(m.name&&m.name!==work.title)add(group,"p","detail-player-name",m.name);
-      const el=document.createElement(m.kind);el.controls=true;el.preload="none";el.src=url;if(m.kind==="video")el.playsInline=true;group.append(el);return group;
+      const launch=document.createElement("button");launch.type="button";launch.className="media-cover";launch.setAttribute("aria-label",m.kind==="video"?"動画を再生":"音声を再生");fillCover(launch,m,"");
+      launch.onclick=()=>{const el=document.createElement(m.kind);el.controls=true;el.preload="none";if(m.kind==="video"){el.playsInline=true;const p=safeImage(m.poster);if(p)el.poster=p;}el.src=url;launch.replaceWith(el);el.play().catch(()=>{});};group.append(launch);return group;
     }
     const a=detailExternalLink(url,"detail-attachment");
     if(m.kind==="pdf"||m.kind==="ppt")add(a,"span","detail-filetype",m.kind==="pdf"?"PDF":"PPT");
     add(a,"span","detail-attachment-name",m.name||(m.kind==="youtube"?"YouTubeで見る":"ファイルを開く"));detailArrow(a);return a;
   }
-  function openWork(work){
+  function openWork(work,isNote=false){
     const modal=document.getElementById("work-dialog"),detail=document.getElementById("work-detail");
     detail.replaceChildren();
     const header=document.createElement("header");header.className="detail-header";
-    const title=add(header,"h2","detail-title",work.title||"作品");title.id="work-detail-title";
+    const title=add(header,"h2","detail-title",work.title||(isNote?"ふせん":"作品"));title.id="work-detail-title";
     add(header,"p","detail-subtitle",work.subtitle);
     const date=formatWorkDate(work.date),tags=getWorkTags(work);
     if(date||tags.length){
@@ -754,12 +770,11 @@ body:has(#work-dialog[open]){overflow:hidden}
         const media=Array.isArray(work.media)?work.media:[];
         const main=document.createElement("button"); main.type="button"; main.addEventListener("click",()=>openWork(work));
         main.className="work-main";
-        const cover=media.find(m=>m.kind==="image"||m.kind==="youtube");
-        const image=cover?.kind==="youtube"?youtubeThumbnail(cover.src):safeImage(cover?.src);
-        if(image){
-          const frame=document.createElement("div");frame.className="work-image";
-          if(cover?.kind==="youtube")frame.style.aspectRatio="16/9";
-          const img=document.createElement("img");img.src=image;img.alt=work.title||"作品画像";img.loading="lazy";img.decoding="async";frame.append(img);main.append(frame);
+        const cover=visualCover(media);
+        if(cover&&(coverImage(cover)||["video","audio"].includes(cover.kind))){
+          const frame=document.createElement("div");frame.className="work-image media-cover";
+          if(cover.kind==="youtube")frame.style.aspectRatio="16/9";
+          fillCover(frame,cover,work.title);main.append(frame);
         }
         const title=document.createElement("span");title.className="entry-title";
         add(title,"span","",work.title||"作品");
@@ -800,6 +815,8 @@ body:has(#work-dialog[open]){overflow:hidden}
       const card=document.createElement("article");card.className="sticky";
       add(card,"p","entry-meta",note.date);
       add(card,"h2","entry-title",note.title);
+      const cover=visualCover(note.media);
+      if(cover){const b=document.createElement("button");b.type="button";b.className="media-cover note-media";b.setAttribute("aria-label","ふせんの添付を開く");fillCover(b,cover,note.title);b.onclick=()=>openWork(note,true);card.append(b);}
       add(card,"p","entry-text",note.text);
       add(card,"p","entry-meta",(note.tags||[]).map(t=>"#"+t).join("  "));
       container.append(card);
@@ -965,5 +982,6 @@ body:has(#work-dialog[open]){overflow:hidden}
 </script>
 </body>
 </html>
+
 
 

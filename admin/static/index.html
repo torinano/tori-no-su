@@ -27,6 +27,7 @@ dialog{border:1px solid var(--line);border-radius:13px;background:var(--paper);c
 <div class="shell">
 <header class="header"><div class="brand">tori-no-su<small>とりのす管理室</small></div><span class="state"><span id="connection">接続を確認中…</span></span></header>
 <p class="notice">下書きはこの端末だけに保存。公開するとGitHubに記録され、サイトへ反映されます。公開したファイルは削除後もGitHubの履歴に残ることがあります。 <a href="https://nanoha.me/" target="_blank" rel="noopener noreferrer">公開サイトを見る ↗</a></p>
+<div class="notice" id="storage-status" role="status" aria-live="polite">R2容量を確認中…</div>
 <nav class="nav" aria-label="管理メニュー" role="tablist"><button class="tab" id="works-tab" aria-selected="true" role="tab" aria-controls="admin-works">WORKS</button><button class="tab" id="notes-tab" aria-selected="false" role="tab" aria-controls="admin-notes">ふせんの日々</button><button class="tab" id="profile-tab" aria-selected="false" role="tab" aria-controls="admin-profile">プロフィール</button></nav>
 <div id="admin-works" role="tabpanel" aria-labelledby="works-tab" class="workspace">
 <section class="panel"><div class="headrow"><h2>作品一覧</h2><button class="secondary" id="new-work" type="button">＋ 追加</button></div><input id="work-search" class="search" placeholder="作品名・タグ・日付で検索" aria-label="作品検索"><p class="count" id="work-count"></p><div class="list" id="work-list"></div></section>
@@ -39,8 +40,8 @@ dialog{border:1px solid var(--line);border-radius:13px;background:var(--paper);c
 <div class="field"><label for="work-description">説明文 <small>任意</small></label><textarea id="work-description" placeholder="作品を開いたときに表示する説明、つくった経緯など"></textarea></div>
 <div class="field"><label for="work-tags">タグ <small>複数可</small></label><input id="work-tags" placeholder="音楽、作曲、ものづくり"><p class="hint">「、」やカンマで区切って入力。既存タグもタップして追加できます。</p><div class="tagcloud" id="work-tag-suggestions"></div></div>
 <div class="field"><span class="field-label">写真・動画・ファイル</span>
-<div class="media-tools"><div class="upload"><strong>画像・PDF・PowerPoint・音声など</strong><input id="file-upload" type="file" multiple accept="image/jpeg,image/png,image/webp,image/gif,.pdf,.ppt,.pptx,audio/*,video/mp4"><p class="hint">複数選択可。写真は自動圧縮（長辺最大1200px・目安150KB）。GIFなどのアニメーションは元のままです。保存時は1点8 MiB、合計20 MiB・12点まで。先頭の画像またはYouTube動画を一覧の表紙にします。</p><p class="hint upload-status" id="upload-status" role="status" aria-live="polite"></p></div>
-<div class="urlrow"><select id="media-kind" aria-label="リンクの種類"><option value="youtube">YouTube</option><option value="image">画像URL</option><option value="pdf">PDF</option><option value="ppt">PowerPoint</option><option value="audio">音声</option><option value="link">外部リンク</option></select><input type="url" id="media-url" placeholder="https://…" aria-label="メディアURL"><button type="button" id="add-url" class="light">追加</button></div>
+<div class="media-tools"><div class="upload"><strong>写真・動画・音声・資料</strong><input id="file-upload" type="file" multiple accept="image/jpeg,image/png,image/webp,image/gif,.pdf,.ppt,.pptx,.mp3,.m4a,.wav,.ogg,.mp4,.mov,.webm"><label for="video-quality">動画の画質</label><select id="video-quality"><option value="light">軽量 480p</option><option value="standard" selected>標準 720p</option><option value="high">高画質 1080p</option></select><p class="hint">写真・動画は自動圧縮。動画は60秒まで、処理中はこの画面を開いたままにしてください。動画・音声はR2へ保存。1点8 MiB、合計20 MiB・12点まで。先頭の写真・動画を一覧の表紙にします。</p><p class="hint upload-status" id="upload-status" role="status" aria-live="polite"></p></div>
+<div class="urlrow"><select id="media-kind" aria-label="リンクの種類"><option value="youtube">YouTube</option><option value="image">画像URL</option><option value="pdf">PDF</option><option value="ppt">PowerPoint</option><option value="audio">音声</option><option value="external">外部リンク</option></select><input type="url" id="media-url" placeholder="https://…" aria-label="メディアURL"><button type="button" id="add-url" class="light">追加</button></div>
 <div class="media-list" id="media-list"></div></div></div>
 </div>
 <div class="actions"><button id="delete-work" type="button" class="danger" hidden>削除</button><button type="button" class="light" id="work-preview">プレビュー</button><button type="button" class="light" id="work-draft">下書き保存</button><button type="button" class="light" id="work-restore">下書きを開く</button><button type="submit" class="primary">公開する</button></div>
@@ -53,8 +54,11 @@ dialog{border:1px solid var(--line);border-radius:13px;background:var(--paper);c
 <form id="note-form"><div class="fields">
 <div class="form-grid"><div class="field"><label for="note-year">貼る壁</label><input id="note-year" type="number" min="1900" max="2200" value="2026" required></div><div class="field"><label for="note-date">日付</label><input id="note-date" type="date"></div></div>
 <div class="field"><label for="note-title">見出し <small>任意</small></label><input id="note-title" placeholder="ひとこと見出し"></div>
-<div class="field"><label for="note-text">本文</label><textarea id="note-text" required placeholder="日々の気づき、学び、断片をそのまま。"></textarea></div>
+<div class="field"><label for="note-text">本文 <small>添付のみでもOK</small></label><textarea id="note-text" placeholder="日々の気づき、学び、断片をそのまま。"></textarea></div>
 <div class="field"><label for="note-tags">タグ <small>任意</small></label><input id="note-tags" placeholder="教育、ことば、日常"></div>
+<div class="field"><span class="field-label">写真・動画・音声</span><div class="media-tools"><div class="upload"><strong>写真・動画・音声</strong><input id="note-file-upload" type="file" multiple accept="image/jpeg,image/png,image/webp,image/gif,.mp3,.m4a,.wav,.ogg,.mp4,.mov,.webm"><label for="note-video-quality">動画の画質</label><select id="note-video-quality"><option value="light">軽量 480p</option><option value="standard" selected>標準 720p</option><option value="high">高画質 1080p</option></select><p class="hint">写真・動画は自動圧縮。動画は60秒まで、処理中はこの画面を開いたままにしてください。動画・音声はR2へ保存。1点8 MiB、合計20 MiB・12点まで。先頭の写真・動画を一覧の表紙にします。</p><p class="hint upload-status" id="note-upload-status" role="status" aria-live="polite"></p></div>
+<div class="urlrow"><select id="note-media-kind" aria-label="リンクの種類"><option value="youtube">YouTube</option><option value="image">画像URL</option><option value="audio">音声</option><option value="external">外部リンク</option></select><input type="url" id="note-media-url" placeholder="https://…" aria-label="メディアURL"><button type="button" id="note-add-url" class="light">追加</button></div>
+<div class="media-list" id="note-media-list"></div></div></div>
 </div>
 <div class="actions"><button id="delete-note" class="danger" type="button" hidden>削除</button><button id="note-preview" class="light" type="button">プレビュー</button><button type="button" class="light" id="note-draft">下書き保存</button><button type="button" class="light" id="note-restore">下書きを開く</button><button type="submit" class="primary">公開する</button></div><p class="message" id="note-message" role="status"></p></form>
 </section></div>
@@ -79,5 +83,6 @@ dialog{border:1px solid var(--line);border-radius:13px;background:var(--paper);c
 <script type="module" src="/admin.js"></script>
 </body>
 </html>
+
 
 

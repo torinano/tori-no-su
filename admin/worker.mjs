@@ -1,3 +1,4 @@
+import {MEDIA_HOST,storage,withStorageLock,checkFile,newObject,objectURL,putMedia,serveMedia} from "./media-r2.mjs";
 // Private administration Worker. The public Worker is a different deployment.
 const REPO = "torinano/tori-no-su";
 const CONTENT = "public/content.json";
@@ -63,12 +64,12 @@ function mediaURL(s){
 }
 function validateItem(type,item){
   if(!item||!idOK(item.id))fail(400,"作品IDが不正です。");
-  const out={id:item.id,title:str(item.title,180,type==="works"),text:str(item.text,30000,type==="notes"),tags:tagList(item.tags)};
+  const out={id:item.id,title:str(item.title,180,type==="works"),text:str(item.text,30000),tags:tagList(item.tags)};
   if(type==="notes"){
     if(!Number.isInteger(item.year)||item.year<1900||item.year>2200)fail(400,"年を確認してください。");
     if(typeof item.date!=="string"||!/^\d{4}-\d{2}-\d{2}$/.test(item.date)||!Number.isFinite(Date.parse(item.date))||new Date(item.date).toISOString().slice(0,10)!==item.date||Number(item.date.slice(0,4))!==item.year)fail(400,"日付と壁の年を一致させてください。");
-    return {...out,year:item.year,date:item.date};
-  }
+    out.year=item.year;out.date=item.date;
+  }else{
   if(item.subtitle!==undefined){const subtitle=str(item.subtitle,180);if(subtitle)out.subtitle=subtitle;}
   if(item.date!==undefined&&item.date!==""){
     const date=item.date;
@@ -77,14 +78,17 @@ function validateItem(type,item){
     if(year<1900||year>2200||(month!==undefined&&(month<1||month>12))||(day!==undefined&&(day<1||day>new Date(Date.UTC(year,month,0)).getUTCDate())))fail(400,"作品の日付を確認してください。");
     out.date=date;
   }
-  if(!Array.isArray(item.media)||item.media.length>100)fail(400,"添付数を確認してください。");
-  out.media=item.media.map(m=>{
+  }
+  const attachments=item.media??(type==="notes"?[]:null);
+  if(!Array.isArray(attachments)||attachments.length>100)fail(400,"添付数を確認してください。");
+  out.media=attachments.map(m=>{
     if(!m||!KINDS.has(m.kind))fail(400,"添付形式が不正です。");
     const name=str(m.name||"",250);
-    if(m.upload!==undefined){if(!/^file\d{1,3}$/.test(m.upload))fail(400,"添付IDが不正です。");return {kind:m.kind,name,upload:m.upload};}
+    if(m.upload!==undefined){if(!/^file\d{1,3}$/.test(m.upload))fail(400,"添付IDが不正です。");const result={kind:m.kind,name,upload:m.upload};if(m.kind==="video"){if(!/^poster\d{1,3}$/.test(m.posterUpload||""))fail(400,"動画のサムネイルがありません。");result.posterUpload=m.posterUpload;}return result;}
     const src=mediaURL(m.src);if(m.kind==="youtube"&&!isYoutube(src))fail(400,"YouTubeのURLを確認してください。");
-    return {kind:m.kind,name,src};
+    return {kind:m.kind,name,src,...(m.kind==="video"&&m.poster?{poster:mediaURL(m.poster)}:{})};
   });
+  if(type==="notes"&&!out.text&&!out.media.length)fail(400,"本文または添付を追加してください。");
   return out;
 }
 function validateProfile(item){
@@ -111,7 +115,7 @@ async function publish(request,env){
   let payload;try{payload=JSON.parse(form.get("payload"));}catch{fail(400,"投稿データが不正です。");}
   if(!["works","notes","profile"].includes(payload?.type)||!["upsert","delete"].includes(payload.action)||!shaOK(payload.revision)||!idOK(payload.id)||(payload.type==="profile"&&(payload.action!=="upsert"||payload.id!=="profile")))fail(400,"投稿データが不正です。");
   const snap=await snapshot(env);if(snap.revision!==payload.revision)fail(409,"AIまたは別の端末から更新されています。再読み込みしてください。");
-  const tree=[];
+  const tree=[],r2Uploads=[];
   if(payload.type==="profile"){
     snap.data.profile=validateProfile(payload.item);
   }else{
@@ -129,8 +133,22 @@ async function publish(request,env){
       const f=form.get(m.upload);if(!(f instanceof File)||!f.size||f.size>MAX_FILE)fail(413,"ファイルは1点8 MiBまでです。");
       total+=f.size;if(total>MAX_TOTAL)fail(413,"合計20 MiBまでです。");
       const ext=f.name.split(".").pop().toLowerCase();if(TYPES[ext]!==m.kind)fail(400,"対応していないファイル形式です。");
-      const path="/media/"+crypto.randomUUID()+"."+ext;pending.push({m,f,path});
+      if(["audio","video"].includes(m.kind)){
+        if(ext==="mov")fail(400,"MOVはMP4またはWebMに変換してください。");
+        await checkFile(f,ext);
+        const key=newObject(ext);r2Uploads.push({key,file:f});m.src=objectURL(key);
+        if(m.kind==="video"){
+          const poster=form.get(m.posterUpload);
+          if(!(poster instanceof File)||!poster.size||poster.size>500000)fail(400,"動画のサムネイルが不正です。");
+          await checkFile(poster,"jpg");total+=poster.size;if(total>MAX_TOTAL)fail(413,"添付の合計20 MiBまでです。");
+          const pkey=newObject("jpg");r2Uploads.push({key:pkey,file:poster});m.poster=objectURL(pkey);delete m.posterUpload;
+        }
+        delete m.upload;
+      }else{
+        const path="/media/"+crypto.randomUUID()+"."+ext;pending.push({m,f,path});
+      }
     }
+    if(r2Uploads.length&&!env.MEDIA)fail(503,"R2の接続設定がまだ完了していません。");
     for(const {m,f,path} of pending){
       const b=await gh(env,"/git/blobs","POST",{content:base64(new Uint8Array(await f.arrayBuffer())),encoding:"base64"});
       tree.push({path:"public"+path,mode:"100644",type:"blob",sha:b.sha});m.src=path;delete m.upload;
@@ -140,18 +158,31 @@ async function publish(request,env){
   }
   const content=JSON.stringify(snap.data,null,2)+"\n";
   if(new TextEncoder().encode(content).length>900000)fail(413,"作品データの容量上限です。");
-  const parent=await gh(env,"/git/commits/"+snap.revision);
-  tree.push({path:CONTENT,mode:"100644",type:"blob",content});
-  const nextTree=await gh(env,"/git/trees","POST",{base_tree:parent.tree.sha,tree});
-  const commit=await gh(env,"/git/commits","POST",{message:"Update public "+payload.type+" from tori-no-su admin",tree:nextTree.sha,parents:[snap.revision]});
-  // No force: concurrent commits will cause a conflict, not overwrite content.
-  await gh(env,"/git/refs/heads/main","PATCH",{sha:commit.sha,force:false});
-  return json({revision:commit.sha,data:snap.data});
+  async function commitContent(){
+    const saved=[];let patchStarted=false;
+    try{
+      for(const {key,file} of r2Uploads){await putMedia(env.MEDIA,key,file);saved.push(key);}
+      const parent=await gh(env,"/git/commits/"+snap.revision);
+      tree.push({path:CONTENT,mode:"100644",type:"blob",content});
+      const nextTree=await gh(env,"/git/trees","POST",{base_tree:parent.tree.sha,tree});
+      const commit=await gh(env,"/git/commits","POST",{message:"Update public "+payload.type+" from tori-no-su admin",tree:nextTree.sha,parents:[snap.revision]});
+      // If the PATCH result is ambiguous, retain media rather than risk broken posts.
+      patchStarted=true;
+      await gh(env,"/git/refs/heads/main","PATCH",{sha:commit.sha,force:false});
+      return json({revision:commit.sha,data:snap.data});
+    }catch(e){
+      if(saved.length&&(!patchStarted||e.status===409)){try{await env.MEDIA.delete(saved);}catch{}}
+      throw e;
+    }
+  }
+  if(r2Uploads.length)return await withStorageLock(env.MEDIA,r2Uploads.reduce((n,x)=>n+x.file.size,0),commitContent);
+  return await commitContent();
 }
-export default {async fetch(request,env){
+export default {async fetch(request,env,ctx){
   try{
-    const u=new URL(request.url);if(u.hostname!=="admin.nanoha.me")fail(403,"管理室のURLを使用してください。");
+    const u=new URL(request.url);if(u.hostname===MEDIA_HOST)return await serveMedia(request,env.MEDIA,ctx);if(u.hostname!=="admin.nanoha.me")fail(403,"管理室のURLを使用してください。");
     await authenticate(request,env);
+    if(u.pathname==="/api/storage"&&request.method==="GET")return json(await storage(env.MEDIA));
     if(u.pathname==="/api/content"&&request.method==="GET")return json(await snapshot(env));
     if(u.pathname==="/api/content"&&request.method==="POST"){
       if(request.headers.get("Origin")!==u.origin||request.headers.get("X-Tori-Admin")!=="1")fail(403,"この画面から投稿してください。");
@@ -162,7 +193,8 @@ export default {async fetch(request,env){
     headers.set("Cache-Control","no-store");headers.set("X-Content-Type-Options","nosniff");headers.set("X-Frame-Options","DENY");headers.set("Referrer-Policy","no-referrer");
     headers.set("Content-Security-Policy","default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' https: blob: data:; media-src 'self' https: blob:; object-src 'none'; base-uri 'none'; frame-ancestors 'none'; form-action 'self'");
     return new Response(response.body,{status:response.status,headers});
-  }catch(e){if(e instanceof Problem)return json({error:e.message},e.status);return json({error:"管理室でエラーが発生しました。"},500);}
+  }catch(e){if(e instanceof Problem||Number.isInteger(e.status)&&e.status>=400&&e.status<600)return json({error:e.message},e.status);return json({error:"管理室でエラーが発生しました。"},500);}
 }};
 export {validateItem,validateProfile,authenticate,mediaURL,publish};
+
 

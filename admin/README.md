@@ -67,3 +67,21 @@ media.kind: image, youtube, pdf, ppt, audio, video, external。公開サイト�
 `node --test admin/test/*.test.mjs`（Node 22以上）。外部APIはモックで検証。Cloudflare本番の認証・デプロイ、実機での画面操作は初期設定後に確認する。
 
 
+
+## 動画・音声（Cloudflare R2）
+CloudflareのアカウントでR2を有効化し、Standardの非公開バケット `tori-no-su-media` を作成する。R2の公開開発URL・バケットの公開カスタムドメイン・S3公開資格情報は有効化しない。WorkerはFreeプランのままにする。
+バケット作成後に `admin/wrangler.jsonc` の既存設定へ次の項目を追加し、管理Workerへデプロイする。管理室の既存ドメインとCloudflare Access設定・秘密変数は維持すること。
+```json
+"r2_buckets": [{"binding":"MEDIA","bucket_name":"tori-no-su-media"}],
+"routes": [
+  {"pattern":"admin.nanoha.me","custom_domain":true},
+  {"pattern":"media.nanoha.me","custom_domain":true}
+]
+```
+`media.nanoha.me` は公開配信用。Accessで保護するのは管理室のホストのみ。管理室のJWT検証は維持され、配信ホストには厳密なファイルURLのGET/HEAD以外のAPIを提供しない。既存の管理室ルート方式が異なる場合は既存設定を優先。
+管理室の「R2 動画・音声」表示と、公開配信ホストの存在しないファイルが404になることを確認する。R2未接続では動画・音声ファイルの新規公開を拒否し、画像・文章は従来通り公開可能。
+- Standard無料枠はアカウント全体で10 GB-month、Class A 100万、Class B 1000万/月。R2は従量課金であり、ゼロ円を保証する仕組みではない。
+- アプリは7 GBで警告、9 GBで添付を拒否。実オブジェクトを列挙し同時保存をロック。9 GBはこの専用バケットの上限で、他のR2バケットやダッシュボードからの直接保存には適用されない。
+- Free Worker配信では1リクエストにつき最大1回のR2読み込み（キャッシュヒット時0回）。Free Workerのアカウント全体の10万リクエスト/日上限も維持する。配信リクエストが上限に達すると閲覧できなくなる場合がある。課金アラートをCloudflare Billing/Notificationsで設定し、実際の請求使用量を確認する。無断でPaidへ変更しない。
+- サムネイルもR2保存。動画は操作時のみ本体を配信。画像は従来のWebP圧縮とGitHub保存。動画は端末内で480/720/1080p・最大60秒の自動圧縮、MP4を優先しWebMへフォールバック、元のほうが小さい場合は互換性がある形式を保持。音声は対応ファイルをそのまま保存。投稿あたり8 MiB/点・20 MiB合計・新規12点。
+- 公開投稿から削除しても安全のためR2の古いファイルは即時削除しない。不要なオブジェクトの削除は、最新content.jsonの全参照とバックアップを確認してから別途行う。失敗時の一部ファイルも容量計算に含む。管理室のアップロード中断で内部ロックが残った場合は、実行中の投稿がないことを確認したうえで `internal/upload.lock` のみを削除する。

@@ -1,6 +1,33 @@
 {
   "works": [
     {
+      "id": "f90c3c5a-f5fb-4446-908f-0edfe1d5df12",
+      "title": "あそびごころ",
+      "text": "依頼された構成案\n「名前てきとうに言ってーそれでいれるからー」って言ったらふざけすぎ",
+      "tags": [
+        "ウェブデザイン",
+        "パワポオタクの産物"
+      ],
+      "date": "2022-08",
+      "media": [
+        {
+          "kind": "image",
+          "name": "6BC94702-CC06-4876-B839-232DCA29F666.jpeg",
+          "src": "/media/fbebf8aa-37de-4cae-83d5-a6599514a5b6.jpeg"
+        },
+        {
+          "kind": "image",
+          "name": "IMG_0102.png",
+          "src": "/media/a8e1b42f-0ef1-4723-a82a-8acd7f9558b3.png"
+        },
+        {
+          "kind": "image",
+          "name": "IMG_1054.jpeg",
+          "src": "/media/45e5634c-c20d-4fdc-8a2a-a201bd2ba71a.jpeg"
+        }
+      ]
+    },
+    {
       "id": "2e200a08-7e5a-4398-aaf4-b77b2199cc1e",
       "title": "ラスクスタンプ",
       "text": "うちの子がかわいすぎて、思いつきで一晩で勢いでつくった",

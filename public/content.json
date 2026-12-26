@@ -100,22 +100,6 @@
       ]
     },
     {
-      "id": "work-4",
-      "title": "夏の終わりのハーモニー",
-      "text": "",
-      "tags": [
-        "音楽",
-        "弾き語り"
-      ],
-      "media": [
-        {
-          "kind": "youtube",
-          "src": "https://www.youtube.com/watch?v=Dcg6VE1_7tw",
-          "name": "夏の終わりのハーモニー"
-        }
-      ]
-    },
-    {
       "id": "work-5",
       "title": "今日こそ絶対やる!!",
       "text": "やるまで通知が止まらないタスク管理アプリ。",

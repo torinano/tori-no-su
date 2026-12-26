@@ -1,6 +1,38 @@
 {
   "works": [
     {
+      "id": "6f755cbd-efcc-4d9a-974f-29eaf7271830",
+      "title": "かわいいクッキー",
+      "text": "クッキーってかわいいよね\n型は牛乳パックとかその辺にあった型紙",
+      "tags": [
+        "飯"
+      ],
+      "subtitle": "型も手作り",
+      "date": "2020-12",
+      "media": [
+        {
+          "kind": "image",
+          "name": "IMG_6363.jpeg",
+          "src": "/media/ab4e0f56-67a7-45b7-b0df-2966288c704a.jpeg"
+        },
+        {
+          "kind": "image",
+          "name": "IMG_6359.jpeg",
+          "src": "/media/a9498eb4-181d-4e0f-a470-6f1815889d18.jpeg"
+        },
+        {
+          "kind": "image",
+          "name": "IMG_6361.jpeg",
+          "src": "/media/8a0bdafa-6914-41c0-9663-e1cd1e2ab08f.jpeg"
+        },
+        {
+          "kind": "image",
+          "name": "IMG_6360.jpeg",
+          "src": "/media/ce859f37-c8e1-4ebc-867f-e5edc48e3a71.jpeg"
+        }
+      ]
+    },
+    {
       "id": "85d24c96-4ed4-442f-8766-35ad89a67865",
       "title": "「二十歳」",
       "text": "成人式がコロナで行けなかったので\n本と音楽が好きな両親にこんな形でカタチにしてみた\n\n好きな歌詞をいっぱい添えた\n\nラスちんかわい〜〜〜〜",

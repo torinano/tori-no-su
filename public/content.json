@@ -1,6 +1,40 @@
 {
   "works": [
     {
+      "id": "da8d1baf-ba17-46bc-96ca-4fc1915159ca",
+      "title": "てづくりスパイスボックス",
+      "text": "一人暮らしのアパートで\nのこぎりギコギコ\nくぎをトントン\n\nくぎが1本曲がって飛び出たけどまあいっかの心がだいじだよね",
+      "tags": [
+        "ものづくり",
+        "飯",
+        "キャンプ"
+      ],
+      "subtitle": "ラベルもつくった",
+      "date": "2020-07",
+      "media": [
+        {
+          "kind": "image",
+          "name": "IMG_7765.jpg",
+          "src": "/media/46038360-e2c7-4a87-8d17-f2694ae6a2f2.jpg"
+        },
+        {
+          "kind": "image",
+          "name": "IMG_5951.jpg",
+          "src": "/media/154d29a0-6741-4598-880b-35063c324524.jpg"
+        },
+        {
+          "kind": "image",
+          "name": "IMG_6600.jpg",
+          "src": "/media/02c130a7-26f3-4759-922a-6e1321c67d8c.jpg"
+        },
+        {
+          "kind": "image",
+          "name": "IMG_6065.jpg",
+          "src": "/media/6fd16da9-2959-480d-a0ae-67b7a91d5f45.jpg"
+        }
+      ]
+    },
+    {
       "id": "bcc3dc8c-122f-448f-9c12-b24b2385fc66",
       "title": "ローストビーフ失敗",
       "text": "",

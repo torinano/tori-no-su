@@ -1,6 +1,34 @@
 {
   "works": [
     {
+      "id": "bcc3dc8c-122f-448f-9c12-b24b2385fc66",
+      "title": "ローストビーフ失敗",
+      "text": "",
+      "tags": [
+        "飯",
+        "キャンプ"
+      ],
+      "subtitle": "むずかしい",
+      "date": "2023-04",
+      "media": [
+        {
+          "kind": "image",
+          "name": "IMG_1730.jpg",
+          "src": "/media/e8bff643-c72b-4686-badc-fe76f2b518c3.jpg"
+        },
+        {
+          "kind": "image",
+          "name": "IMG_1731.jpg",
+          "src": "/media/bf1239ea-e45a-49a3-86d2-188f1345ec34.jpg"
+        },
+        {
+          "kind": "image",
+          "name": "IMG_1734.jpg",
+          "src": "/media/5670b853-bef6-4d95-b18d-6a0b64f6650d.jpg"
+        }
+      ]
+    },
+    {
       "id": "78abdb5d-8e96-4127-8f0b-9f598deedd4d",
       "title": "アヒーーーーージョ！",
       "text": "",

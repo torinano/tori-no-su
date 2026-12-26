@@ -1,6 +1,23 @@
 {
   "works": [
     {
+      "id": "8093f05a-97f0-4ca3-939f-5ffc6442d9f2",
+      "title": "☂️",
+      "text": "Some people feel the rain, others just get wet\n\n雨を感じるひともいれば、ただ濡れるだけの人もいる\n\nそのこころ、大切にしたいね\n\nこの言葉に中2の頃に出会い、英語がすきになった",
+      "tags": [
+        "お絵かき"
+      ],
+      "subtitle": "英語を好きになったきっかけ",
+      "date": "2015",
+      "media": [
+        {
+          "kind": "image",
+          "name": "名称未設定のアートワーク.jpeg",
+          "src": "/media/3328df37-6b7f-47d8-b962-c2c32206d99f.jpeg"
+        }
+      ]
+    },
+    {
       "id": "113b654e-eb65-47f5-9686-6f5181345b1e",
       "title": "テリーの令和T",
       "text": "新年号を記念して",

@@ -148,7 +148,7 @@ html,body{max-width:100%;overflow-x:hidden}
 .app-logo i{position:absolute;display:block;background:white;border-radius:1px;height:2px;width:13px;left:4px;top:11px}
 .app-logo i:nth-child(2){width:14px;transform:rotate(-58deg);top:10px;left:2px}
 .app-logo i:nth-child(3){width:14px;transform:rotate(58deg);top:10px;left:6px}
-@media(hover:hover){.work-link:hover{transform:translateY(-3px)}.external:hover{color:#6d695e}.door-link:hover .art{transform:translateY(-4px) rotate(-2deg)}}
+@media(hover:hover){.work-link:hover{transform:translateY(-3px)}.external:hover{color:#6d695e}}
 /* The history extends below the beige card, but remains in normal flow. */
 .about{--about-pad:clamp(24px,7vw,38px);--location-inset:clamp(0px,1.5vw,10px);margin-top:var(--section-gap);text-align:left}
 .about-card{padding:var(--about-pad);background:#eee9dd;border-radius:18px;min-width:0}
@@ -191,11 +191,21 @@ html,body{max-width:100%;overflow-x:hidden}
 .fusen h2{font-size:clamp(25px,6.6vw,31px);letter-spacing:.06em;font-weight:800;line-height:1.4;margin:0 0 26px}
 .fusen .lead{font-weight:750;font-size:15px;line-height:1.9;margin:0 0 15px}
 .fusen .intro{font-size:14px;font-weight:600;line-height:2.05;letter-spacing:.018em;margin:0}
-.doors{display:grid;grid-template-columns:1fr 1fr;gap:26px;max-width:286px;margin:38px auto 0}
-.door-link{display:flex;flex-direction:column;gap:11px;align-items:center;justify-content:flex-end;text-align:center;font-size:14px;font-weight:600;letter-spacing:.04em}
-.door-link .art{width:clamp(88px,26vw,108px);aspect-ratio:330/400;transition:transform .2s ease}
-.door-2025{background-size:382.12121% 311.75%;background-position:15.46724% 83.70720%}
-.door-2026{background-size:382.12121% 311.75%;background-position:82.38453% 83.70720%}
+/* Each year has its own hand-drawn door. Keep the navigation light and borderless. */
+.doors{display:grid;grid-template-columns:minmax(0,1fr);width:min(100%,288px);margin:32px auto 0}
+.door-link{display:grid;grid-template-columns:84px minmax(0,1fr);align-items:center;gap:17px;min-height:91px;padding:6px 10px;text-align:left;transition:background .2s;position:relative}
+.door-link+.door-link{border-top:1px solid #ded8cc}
+.door-link .door-label{font-size:18px;font-weight:750;letter-spacing:.045em;line-height:1.4;white-space:nowrap}
+.door-icon{display:block;width:76px;height:76px;justify-self:center;background-image:url("/assets/fusen-door-sheet.png");background-repeat:no-repeat;background-size:675.84px 450.56px;mix-blend-mode:darken;transition:transform .2s;mask-image:linear-gradient(to right,transparent,#000 5%,#000 95%,transparent);pointer-events:none}
+.door-2025{background-position:-72px -59px}
+.door-2026{background-position:-393px -152px}
+.door-fallback{background-image:var(--art-sheet);background-size:336.26667% 311.75%;background-position:15.46724% 83.70720%;width:66px}
+@media(hover:hover){.door-link:hover{background:rgba(220,211,188,.13)}.door-link:hover .door-icon{transform:translateY(-3px) rotate(-2deg)}}
+@media(max-width:355px){.door-link{grid-template-columns:76px minmax(0,1fr);gap:12px;padding-inline:6px}.door-link .door-label{font-size:17px}}
+@media(prefers-reduced-motion:reduce){.door-link,.door-icon{transition:none}}
+.wall-construction{grid-column:1/-1;display:flex;flex-direction:column;align-items:center;gap:14px;margin:42px auto 0;text-align:center}
+.wall-construction .door-icon{transform:scale(1.25)}
+.wall-construction p{font-size:22px;font-weight:750;letter-spacing:.08em;margin:0}
 /* Full-bleed nanohana hill. Keep Rusk and the flowers together on mobile. */
 .footer{--footer-ink:#22211e;width:100%;margin:0;padding:0;container-type:inline-size}
 .footer-hill{position:relative;height:max(175px,20.5vw);background-image:url("/assets/nanohana-footer-landscape.webp");background-repeat:no-repeat;background-size:max(100%,780px) auto;background-position:center bottom;overflow:hidden}
@@ -221,7 +231,7 @@ html,body{max-width:100%;overflow-x:hidden}
 .sticky{min-height:120px;background:#f4e9ad;padding:16px 12px;box-shadow:1px 3px 6px #4b3d1a10;border-radius:1px;}
 .sticky:nth-child(3n+2){background:#dfe9d6}.sticky:nth-child(3n){background:#f5dede}
 .sticky .entry-title{font-size:15px}.sticky .entry-text{font-size:13px}
-@media(max-width:355px){.site{padding-left:20px;padding-right:20px}.brand h1{font-size:37px}.motto{font-size:14px;letter-spacing:.025em}.work-link{min-height:190px}.work-title{font-size:30px}.work-description{font-size:12px;margin-top:17px}.work-last{font-size:15px}.doors{gap:12px}}
+@media(max-width:355px){.site{padding-left:20px;padding-right:20px}.brand h1{font-size:37px}.motto{font-size:14px;letter-spacing:.025em}.work-link{min-height:190px}.work-title{font-size:30px}.work-description{font-size:12px;margin-top:17px}.work-last{font-size:15px}}
 @media(min-width:640px){.hero{padding-top:64px}.work-description{font-size:15px}.work-last{font-size:18px}}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*,*::before,*::after{transition:none!important}}
 
@@ -492,8 +502,8 @@ body:has(#work-dialog[open]){overflow:hidden}
       <p class="lead">忘れたくないことを、ぺたぺたと。</p>
       <p class="intro">きれいにまとめると、<br>こぼれ落ちてしまうものがある。<br><br>日々の気づきや学びを、<br>結論づけず、整理せず、<br>断片のまま貼っておく場所。</p>
       <nav class="doors" aria-label="年ごとのかべ">
-        <a class="door-link" href="#wall-2025"><span class="art door-2025" aria-hidden="true"></span>2025のかべ</a>
-        <a class="door-link" href="#wall-2026"><span class="art door-2026" aria-hidden="true"></span>2026のかべ</a>
+        <a class="door-link" href="#wall-2025"><span class="door-icon door-2025" aria-hidden="true"></span><span class="door-label">2025のかべ</span></a>
+        <a class="door-link" href="#wall-2026"><span class="door-icon door-2026" aria-hidden="true"></span><span class="door-label">2026のかべ</span></a>
       </nav>
     </section>
   </div>
@@ -765,7 +775,17 @@ body:has(#work-dialog[open]){overflow:hidden}
   function renderWall(year){
     const container=document.getElementById("notes-"+year);
     const notes=(Array.isArray(data.notes)?data.notes:[]).filter(n=>String(n.year)===String(year));
-    if(!notes.length){empty(container,loadFailed?"ふせんデータを読み込めませんでした。":"これから、ふせんを貼っていきます。");return;}
+    if(!notes.length){
+      if(String(year)==="2026"&&!loadFailed){
+        const status=document.createElement("div");status.className="wall-construction";
+        const door=document.createElement("span");door.className="door-icon door-2026";door.setAttribute("aria-hidden","true");status.append(door);
+        add(status,"p","","建設中");
+        container.append(status);
+      }else{
+        empty(container,loadFailed?"ふせんデータを読み込めませんでした。":"これから、ふせんを貼っていきます。");
+      }
+      return;
+    }
     notes.forEach(note=>{
       const card=document.createElement("article");card.className="sticky";
       add(card,"p","entry-meta",note.date);
@@ -786,7 +806,9 @@ body:has(#work-dialog[open]){overflow:hidden}
   const years=[...new Set([2025,2026,...(data.notes||[]).map(n=>Number(n.year)).filter(n=>Number.isInteger(n)&&n>=1900&&n<=2200)])].sort();
   for(const year of years){
     if(!document.getElementById("wall-"+year)){
-      const link=add(document.querySelector(".doors"),"a","door-link",year+"のかべ");link.href="#wall-"+year;
+      const link=document.createElement("a");link.className="door-link";link.href="#wall-"+year;
+      const door=document.createElement("span");door.className="door-icon door-fallback";door.setAttribute("aria-hidden","true");link.append(door);
+      add(link,"span","door-label",year+"のかべ");document.querySelector(".doors").append(link);
       const section=add(document.querySelector("main"),"section","subpage"," ");section.id="wall-"+year;section.dataset.view="";section.hidden=true;
       const back=add(section,"a","back","← 巣にもどる");back.href="#home";
       const title=add(section,"h1","",year+"のかべ");title.tabIndex=-1;add(section,"p","intro","忘れたくないことを、ぺたぺたと。");

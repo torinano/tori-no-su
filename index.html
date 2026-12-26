@@ -235,7 +235,7 @@ html,body{max-width:100%;overflow-x:hidden}
 @media(min-width:640px){.hero{padding-top:64px}.work-description{font-size:15px}.work-last{font-size:18px}}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*,*::before,*::after{transition:none!important}}
 
-/* Works: image-led, two-column gallery, tags are not limited to one category. */
+/* Works: image-led responsive masonry gallery; only this view expands on larger screens. */
 #work{padding-top:38px}
 #work .back{margin-bottom:42px}
 #work h1{font-family:Arial,"Helvetica Neue",sans-serif;font-size:clamp(40px,11vw,58px);font-weight:900;letter-spacing:-.045em;line-height:1.1;margin-bottom:12px}
@@ -266,6 +266,14 @@ html,body{max-width:100%;overflow-x:hidden}
 .works-gallery .empty{width:100%;margin-top:12px}
 @media(max-width:355px){.works-gallery{column-gap:12px}.work-filter{padding:6px 10px;font-size:11px}.works-gallery .entry-title{font-size:13px}}
 @media(max-width:290px){.works-gallery{columns:1}}
+@media(min-width:720px){
+  .site:has(>#work:not([hidden])){width:100%;padding-inline:clamp(32px,4vw,72px)}
+  .works-gallery{columns:3;column-gap:22px}
+}
+@media(min-width:1024px){.works-gallery{columns:4}}
+@media(min-width:1400px){.works-gallery{columns:5;column-gap:26px}}
+@media(min-width:1800px){.works-gallery{columns:6}}
+
 
 /* Work details: a quiet, image-led exhibition inside the existing dialog. */
 .work-main{background:none;border:0;text-align:left;padding:0;display:block;width:100%;color:inherit;font:inherit;cursor:pointer}

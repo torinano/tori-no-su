@@ -37,20 +37,18 @@
       "title": "Dear Mee",
       "text": "自分にお手紙を送るアプリ。",
       "tags": [
-        "アプリ開発",
-        "iOS",
-        "ことば"
+        "アプリ開発"
       ],
       "media": [
         {
           "kind": "image",
-          "src": "/assets/dear-mee_sh_ipad.webp",
-          "name": "Dear Mee"
+          "name": "Dear Mee",
+          "src": "/assets/dear-mee_sh_ipad.webp"
         },
         {
           "kind": "external",
-          "src": "https://apps.apple.com/jp/app/dear-mee-%E8%87%AA%E5%88%86%E3%81%AB%E3%81%8A%E6%89%8B%E7%B4%99%E3%82%A2%E3%83%97%E3%83%AA/id6759516066",
-          "name": "App Storeで見る"
+          "name": "App Storeで見る",
+          "src": "https://apps.apple.com/jp/app/dear-mee-%E8%87%AA%E5%88%86%E3%81%AB%E3%81%8A%E6%89%8B%E7%B4%99%E3%82%A2%E3%83%97%E3%83%AA/id6759516066"
         }
       ]
     },

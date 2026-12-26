@@ -1,6 +1,34 @@
 {
   "works": [
     {
+      "id": "113b654e-eb65-47f5-9686-6f5181345b1e",
+      "title": "テリーの令和T",
+      "text": "新年号を記念して",
+      "tags": [
+        "ものづくり",
+        "お絵かき"
+      ],
+      "subtitle": "新年号！",
+      "date": "2019-07",
+      "media": [
+        {
+          "kind": "image",
+          "name": "IMG_4165.jpeg",
+          "src": "/media/39c14cfd-6ae8-4f28-8935-678aa1bfcfe8.jpeg"
+        },
+        {
+          "kind": "image",
+          "name": "IMG_3951.jpeg",
+          "src": "/media/c7cccd24-b19b-4b3d-98b1-790c77712f2a.jpeg"
+        },
+        {
+          "kind": "image",
+          "name": "C9825827-85BB-447A-B573-F50F9007E674.jpeg",
+          "src": "/media/2d18d23a-c819-43f4-b8f2-1fa60e8be329.jpeg"
+        }
+      ]
+    },
+    {
       "id": "82abab76-9cae-46f9-8528-b4be104cf6cb",
       "title": "あいみょんごっこ",
       "text": "家にあるもので、愛を伝えたいんだとかのMVごっこ",

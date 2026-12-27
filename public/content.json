@@ -19,6 +19,49 @@
   ],
   "works": [
     {
+      "id": "8d0a0dc1-19a3-4ed6-bc97-7150fe62e17b",
+      "title": "卒論スライド",
+      "text": "",
+      "tags": [
+        "パワポオタクの産物",
+        "教材"
+      ],
+      "subtitle": "離島へき地の「1 人学年」遠隔合同授業における対話的な学びの提案―オーストラリアの遠隔教育を手がかりにー",
+      "date": "2025-03",
+      "media": [
+        {
+          "kind": "image",
+          "name": "付録3(発表用スライド)-p01.png",
+          "src": "/media/b4507693-e908-42de-9ab5-89239398f019.png"
+        },
+        {
+          "kind": "image",
+          "name": "取口_卒論概要集-p01.png",
+          "src": "/media/119fc5f8-e641-464a-be9b-6494a9f3019d.png"
+        },
+        {
+          "kind": "image",
+          "name": "付録3(発表用スライド)-p02.png",
+          "src": "/media/2c76601b-a780-4610-8027-d02c48094238.png"
+        },
+        {
+          "kind": "image",
+          "name": "付録3(発表用スライド)-p03.png",
+          "src": "/media/aaf48ce2-ed9d-4c00-9d88-8efa5847b5dc.png"
+        },
+        {
+          "kind": "image",
+          "name": "付録3(発表用スライド)-p04.png",
+          "src": "/media/648ecbc6-27e6-4de5-8348-074a832f65f5.png"
+        },
+        {
+          "kind": "pdf",
+          "name": "取口_卒論概要集.pdf",
+          "src": "/media/497a6977-21ef-4f3f-ad8b-486f7ff80f36.pdf"
+        }
+      ]
+    },
+    {
       "id": "f9d8abe2-e921-4b69-97e4-5be7df7cab14",
       "title": "図解",
       "text": "",

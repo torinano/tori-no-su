@@ -210,25 +210,31 @@ html,body{max-width:100%;overflow-x:hidden}
 .wall-construction p{font-size:22px;font-weight:750;letter-spacing:.08em;margin:0}
 /* The original hand-drawn footer art is reused as three independent scene layers. */
 .footer{--footer-ink:#22211e;width:100%;margin:0;padding:0;container-type:inline-size}
-.footer-hill{--scene-width:max(780px,100vw);--u:calc(var(--scene-width) / 2172);--ground:calc(var(--u) * 145);--chase-time:30s;--dog-w:calc(var(--u) * 300);--bird-w:calc(var(--u) * 77);--chase-gap:clamp(65px,9vw,135px);--chase-width:calc(var(--dog-w) + var(--chase-gap) + var(--bird-w));--chase-rest:calc(50% - var(--chase-width) / 2);position:relative;height:max(185px,21.5vw);overflow:hidden;isolation:isolate;background:var(--paper)}
+.footer-hill{--scene-width:max(780px,100vw);--u:calc(var(--scene-width) / 2172);--ground:calc(var(--u) * 145);--dog-w:calc(var(--u) * 300);position:relative;height:max(232px,24vw);overflow:hidden;isolation:isolate;background:var(--paper)}
 /* Only the empty right-hand stretch of the original hill is shown behind the sprites. */
 .footer-terrain{position:absolute;inset:0;background:url("/assets/nanohana-footer-landscape.webp") no-repeat right bottom;background-size:300% calc(var(--scene-width) / 3)}
 .footer-sprite{position:absolute;bottom:var(--ground);background-image:url("/assets/nanohana-footer-landscape.webp");background-repeat:no-repeat;background-size:var(--scene-width) calc(var(--scene-width) / 3);mix-blend-mode:darken;pointer-events:none}
 .footer-flower-small{width:calc(var(--u) * 145);height:calc(var(--u) * 132);background-position:calc(var(--u) * -775) calc(var(--u) * -438);clip-path:polygon(0 0,100% 0,100% 88%,64% 95%,60% 100%,50% 100%,47% 95%,0 89%);left:calc(50% - var(--u) * 245)}
 .footer-flower-tall{width:calc(var(--u) * 195);height:calc(var(--u) * 206);background-position:calc(var(--u) * -950) calc(var(--u) * -356);clip-path:polygon(0 0,100% 0,100% 39%,85% 48%,85% 90%,54% 98%,51% 100%,46% 100%,39% 95%,0 88%);left:calc(50% - var(--u) * 92)}
 .footer-flower-third{left:calc(50% + var(--u) * 110);transform:scaleX(-.87) scaleY(.87);transform-origin:bottom center}
-/* A leisurely pass, then an empty hill until the next little encounter. */
-.footer-chase{position:absolute;left:var(--chase-rest);bottom:var(--ground);width:var(--chase-width);height:0;pointer-events:none}
+/* A tiny invitation on the quiet hill, with a single visitor at a time. */
+.footer-visitor{position:absolute;z-index:2;left:0;bottom:var(--ground);width:var(--dog-w);height:0;pointer-events:none;transform:translate3d(calc(-100% - 8px),0,0)}
 .footer-dog{position:absolute;display:block;left:0;bottom:0;width:var(--dog-w);height:auto}
 .footer-dog-source{mix-blend-mode:darken}
-.footer-bird{position:absolute;display:block;left:calc(var(--dog-w) + var(--chase-gap));bottom:calc(var(--u) * 205);width:var(--bird-w);height:auto;transform:scaleX(-1)}
-.footer-hill.is-chase-ready .footer-chase{left:0;animation:footer-chase-across var(--chase-time) linear infinite;animation-play-state:paused;will-change:transform}
-.footer-hill.is-chase-ready.is-on-screen .footer-chase{animation-play-state:running}
-@keyframes footer-chase-across{0%{transform:translate3d(calc(-100% - 4px),0,0)}40%,100%{transform:translate3d(calc(100vw + 4px),0,0)}}
-@media(min-width:1000px){.footer-hill{--chase-time:40s}}
+.footer-treat{position:absolute;z-index:4;top:8px;right:max(16px,calc(50% - 240px));min-height:44px;display:inline-flex;align-items:center;gap:7px;padding:8px 11px;border:1px dashed #bdb5a7;border-radius:15px;color:#595750;background:var(--paper);font-size:12px;font-weight:700;line-height:1.3;letter-spacing:.035em;cursor:pointer;transition:background .2s,opacity .2s}
+.footer-treat:hover{background:#eee9dd}
+.footer-treat[aria-disabled=true]{opacity:.55;cursor:default}
+.footer-treat-icon{display:inline-block;position:relative;flex:none;width:17px;height:5px;border-radius:2px;background:#b99d67;transform:rotate(-18deg);margin:0 3px}
+.footer-treat-icon::before,.footer-treat-icon::after{content:"";position:absolute;top:-3px;width:7px;height:7px;border-radius:50%;background:#b99d67;box-shadow:0 5px #b99d67}
+.footer-treat-icon::before{left:-3px}
+.footer-treat-icon::after{right:-3px}
+.footer-speech{position:absolute;z-index:3;left:50%;bottom:calc(var(--ground) + var(--dog-w) * .484375 + 13px);transform:translateX(-50%);width:max-content;max-width:min(290px,calc(100% - 36px));padding:11px 16px;border:0;border-radius:15px;background:#fff;color:var(--ink);font-size:clamp(12px,3.45vw,14px);font-weight:650;line-height:1.7;letter-spacing:.01em;text-align:left;pointer-events:none;animation:footer-speech-in .26s ease both}
+.footer-speech::after{content:"";position:absolute;left:calc(50% - 20px);bottom:-9px;border-left:7px solid transparent;border-right:7px solid transparent;border-top:10px solid #fff;transform:rotate(8deg)}
+@keyframes footer-speech-in{from{opacity:0;transform:translate(-50%,4px)}to{opacity:1;transform:translate(-50%,0)}}
+.footer-sr-only{position:absolute;width:1px;height:1px;padding:0;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;clip-path:inset(50%);border:0}
+@media(prefers-reduced-motion:reduce){.footer-speech{animation:none}.footer-treat{transition:none}}
 .footer-hill::before{content:"";position:absolute;z-index:1;inset:0 0 auto;height:30px;background:linear-gradient(to bottom,var(--paper),rgba(250,248,242,0));pointer-events:none}
 .footer-hill::after{content:"";position:absolute;z-index:1;inset:auto 0 0;height:15px;background:linear-gradient(to bottom,transparent,var(--footer-ink));pointer-events:none}
-@media(prefers-reduced-motion:reduce){.footer-hill.is-chase-ready .footer-chase{left:var(--chase-rest);animation:none;transform:none;will-change:auto}}
 .footer-credits{position:relative;margin-top:-48px;background:var(--footer-ink);color:#faf8f2;text-align:center;padding:16px 24px 36px;font-size:11.5px;line-height:1.82;font-weight:400;letter-spacing:.046em}
 .footer-credits p{margin:0}
 .footer-credits p:first-child{font-weight:500}
@@ -588,16 +594,18 @@ button.media-cover{padding:0;border:0;cursor:pointer;text-align:center;color:inh
   <article id="work-detail"></article>
 </dialog>
 <footer class="footer">
-  <div class="footer-hill" role="img" aria-label="3株の菜の花が咲く丘を、黒いダックスフンドのラスクが小鳥を追いかけて通り過ぎる">
+  <div class="footer-hill" role="group" aria-label="菜の花の丘">
     <div class="footer-terrain" aria-hidden="true"></div>
     <div class="footer-sprite footer-flower-small" aria-hidden="true"></div>
     <div class="footer-sprite footer-flower-tall" aria-hidden="true"></div>
     <div class="footer-sprite footer-flower-small footer-flower-third" aria-hidden="true"></div>
-    <div class="footer-chase" aria-hidden="true">
+    <button class="footer-treat" type="button" aria-label="ラスクにおやつをあげる"><span class="footer-treat-icon" aria-hidden="true"></span>おやつ？</button>
+    <div class="footer-visitor" aria-hidden="true" hidden>
       <img class="footer-dog footer-dog-source" src="/assets/rusk-c.webp" width="640" height="310" alt="" decoding="async">
       <canvas class="footer-dog footer-dog-cutout" width="640" height="310" hidden></canvas>
-      <canvas class="footer-bird" width="154" height="110"></canvas>
     </div>
+    <div class="footer-speech" aria-hidden="true" hidden></div>
+    <p class="footer-sr-only" role="status" aria-live="polite" aria-atomic="true"></p>
   </div>
   <div class="footer-credits">
     <p>© 2025 Nanoha Toriguchi</p>
@@ -982,16 +990,51 @@ button.media-cover{padding:0;border:0;cursor:pointer;text-align:center;color:inh
 })();
 </script>
 <script>
-(async () => {
+(() => {
+  "use strict";
   const hill=document.querySelector(".footer-hill");
-  const source=document.getElementById("hero-sprite-source");
-  const bird=hill?.querySelector(".footer-bird");
+  const button=hill?.querySelector(".footer-treat");
+  const visitor=hill?.querySelector(".footer-visitor");
+  const speech=hill?.querySelector(".footer-speech");
+  const status=hill?.querySelector("[role=status]");
   const dog=hill?.querySelector(".footer-dog-source");
   const dogCutout=hill?.querySelector(".footer-dog-cutout");
-  if(!hill||!source||!bird||!dog||!dogCutout)return;
-  try {
-    // Reuse the home-screen bird, but isolate its body and beak from the flower stem.
-    await Promise.all([source.decode(),dog.decode()]);
+  if(!hill||!button||!visitor||!speech||!status||!dog||!dogCutout)return;
+  const lines=[
+    "寄り道こそ、散歩の本体かも。",
+    "必要のないものこそ必要。このボタンみたいな。",
+    "どうも、ラスクです。"
+  ];
+  let bag=[],last="",busy=false;
+  function nextLine(){
+    if(!bag.length){
+      bag=lines.slice();
+      for(let i=bag.length-1;i>0;i--){
+        const j=Math.floor(Math.random()*(i+1));
+        [bag[i],bag[j]]=[bag[j],bag[i]];
+      }
+      if(bag[bag.length-1]===last&&bag.length>1){
+        [bag[0],bag[bag.length-1]]=[bag[bag.length-1],bag[0]];
+      }
+    }
+    last=bag.pop();
+    return last;
+  }
+  const reduced=window.matchMedia("(prefers-reduced-motion: reduce)");
+  const sleep=ms=>new Promise(resolve=>setTimeout(resolve,ms));
+  const place=x=>visitor.style.transform="translate3d("+x+"px,0,0)";
+  async function glide(from,to,ms){
+    place(from);
+    if(reduced.matches||typeof visitor.animate!=="function"){place(to);return;}
+    const motion=visitor.animate(
+      [{transform:"translate3d("+from+"px,0,0)"},{transform:"translate3d("+to+"px,0,0)"}],
+      {duration:ms,easing:"cubic-bezier(.22,.61,.36,1)",fill:"both"}
+    );
+    try{await motion.finished;}finally{place(to);motion.cancel();}
+  }
+  const ready=(async()=>{
+    try{
+      await dog.decode();
     // Extract the chosen C illustration exactly, keeping its dry-brush edges.
     const dogCtx=dogCutout.getContext("2d",{willReadFrequently:true});
     if(dogCtx){
@@ -1028,37 +1071,43 @@ button.media-cover{padding:0;border:0;cursor:pointer;text-align:center;color:inh
       dogCtx.putImageData(frame,0,0);
       dog.hidden=true;dogCutout.hidden=false;
     }
-    const ctx=bird.getContext("2d",{willReadFrequently:true});
-    if(!ctx)return;
-    ctx.save();
-    ctx.beginPath();
-    ctx.moveTo(8,63);
-    ctx.lineTo(28,51);
-    ctx.lineTo(28,0);
-    ctx.lineTo(154,0);
-    ctx.lineTo(154,110);
-    ctx.lineTo(28,110);
-    ctx.lineTo(28,77);
-    ctx.closePath();
-    ctx.clip();
-    ctx.drawImage(source,1008,225,154,110,0,0,154,110);
-    ctx.restore();
-    const frame=ctx.getImageData(0,0,154,110),rgba=frame.data;
-    for(let i=0;i<rgba.length;i+=4)rgba[i+3]=Math.round(rgba[i+3]*Math.max(0,Math.min(1,(232-rgba[i+2])/30)));
-    ctx.putImageData(frame,0,0);
-    // Start and pause as the footer enters/leaves view, with no JS timer.
-    hill.classList.add("is-chase-ready");
-    if("IntersectionObserver" in window){
-      const observer=new IntersectionObserver(entries=>{
-        hill.classList.toggle("is-on-screen",entries.some(entry=>entry.isIntersecting));
-      },{threshold:.1});
-      observer.observe(hill);
-    }else{
-      hill.classList.add("is-on-screen");
+
+    }catch(err){
+      console.warn("ラスクのイラストを準備できませんでした",err);
     }
-  } catch(err) {
-    console.warn("フッターの小鳥を読み込めませんでした",err);
-  }
+  })();
+  button.addEventListener("click",async()=>{
+    if(busy)return;
+    busy=true;
+    button.setAttribute("aria-disabled","true");
+    status.textContent="";
+    try{
+      await ready;
+      visitor.hidden=false;
+      const width=hill.clientWidth;
+      const size=visitor.getBoundingClientRect().width;
+      const start=-size-8;
+      const stop=Math.max(12,width/2-size-10);
+      const end=width+8;
+      const speed=Math.max(82,width/7);
+      await glide(start,stop,Math.max(1800,Math.min(3700,(stop-start)/speed*1000)));
+      const line=nextLine();
+      speech.textContent=line;
+      speech.hidden=false;
+      status.textContent=line;
+      await sleep(Math.max(3200,Math.min(5000,1900+line.length*110)));
+      speech.hidden=true;
+      await glide(stop,end,Math.max(2200,Math.min(4700,(end-stop)/speed*1000)));
+    }catch(err){
+      console.warn("ラスクの登場アニメーションを完了できませんでした",err);
+    }finally{
+      speech.hidden=true;
+      visitor.hidden=true;
+      visitor.style.removeProperty("transform");
+      button.removeAttribute("aria-disabled");
+      busy=false;
+    }
+  });
 })();
 </script>
 <!-- Illustration assets are kept in public/assets. -->

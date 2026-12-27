@@ -998,6 +998,33 @@ button.media-cover{padding:0;border:0;cursor:pointer;text-align:center;color:inh
       dogCtx.drawImage(dog,0,0,dogCutout.width,dogCutout.height);
       const frame=dogCtx.getImageData(0,0,dogCutout.width,dogCutout.height),rgba=frame.data;
       for(let i=0;i<rgba.length;i+=4)rgba[i+3]=Math.round(rgba[i+3]*Math.max(0,Math.min(1,(232-rgba[i+2])/30)));
+      // The surrounding paper stays transparent. Restore only the enclosed eye and ear
+      // marks in the selected C illustration so flowers cannot show through them.
+      const hex=getComputedStyle(hill).getPropertyValue("--paper").trim();
+      const paper=/^#[0-9a-f]{6}$/i.test(hex)?[1,3,5].map(i=>parseInt(hex.slice(i,i+2),16)):[250,248,242];
+      function restorePaperMark(seedX,seedY,x0,y0,x1,y1){
+        const w=frame.width,h=frame.height;
+        if(w!==640||h!==310)return;
+        const seed=seedY*w+seedX;
+        if(rgba[seed*4+2]<80)return;
+        const seen=new Uint8Array(w*h),mark=[seed];
+        seen[seed]=1;
+        for(let head=0;head<mark.length;head++){
+          const p=mark[head],x=p%w,y=Math.floor(p/w);
+          // Abort rather than accidentally filling exterior paper if the asset changes.
+          if(x<=x0||x>=x1||y<=y0||y>=y1)return;
+          for(const q of [p-1,p+1,p-w,p+w]){
+            if(!seen[q]&&rgba[q*4+2]>=80){seen[q]=1;mark.push(q);}
+          }
+        }
+        for(const p of mark){
+          const i=p*4;
+          if(rgba[i+2]>=232){rgba[i]=paper[0];rgba[i+1]=paper[1];rgba[i+2]=paper[2];}
+          rgba[i+3]=255;
+        }
+      }
+      restorePaperMark(547,52,530,35,565,70); // eye
+      restorePaperMark(470,158,430,60,530,175); // ear
       dogCtx.putImageData(frame,0,0);
       dog.hidden=true;dogCutout.hidden=false;
     }

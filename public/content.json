@@ -1,6 +1,24 @@
 {
   "works": [
     {
+      "id": "f0ed5a0e-1b6e-4123-bbd7-077425ce6e9b",
+      "title": "給食センター調理員募集チラシ",
+      "text": "",
+      "tags": [
+        "ポスター",
+        "パワポオタクの産物"
+      ],
+      "subtitle": "海士町",
+      "date": "2021-12",
+      "media": [
+        {
+          "kind": "image",
+          "name": "給食チラシ-p01.png",
+          "src": "/media/20b4bffd-29db-4d42-ac05-4f829176f24e.png"
+        }
+      ]
+    },
+    {
       "id": "504718c4-52eb-40ed-b224-1e597026b7c8",
       "title": "Be the voiceさんポスター",
       "text": "お世話になってるカフェでのポスターをつくったよ",

@@ -1101,7 +1101,7 @@ const toriContentReady=(async()=>{try{const r=await fetch("/content.json",{cache
     if(reduced.matches||typeof visitor.animate!=="function"){place(to);return;}
     const motion=visitor.animate(
       [{transform:"translate3d("+from+"px,0,0)"},{transform:"translate3d("+to+"px,0,0)"}],
-      {duration:ms,easing:"cubic-bezier(.22,.61,.36,1)",fill:"both"}
+      {duration:ms,easing:"linear",fill:"both"}
     );
     try{await motion.finished;}finally{place(to);motion.cancel();}
   }
@@ -1164,14 +1164,14 @@ const toriContentReady=(async()=>{try{const r=await fetch("/content.json",{cache
       const stop=Math.max(4,width/2-size-button.getBoundingClientRect().width/2-7);
       const end=width+8;
       const speed=Math.max(82,width/7);
-      await glide(start,stop,Math.max(1800,Math.min(3700,(stop-start)/speed*1000)));
+      await glide(start,stop,(stop-start)/speed*1000);
       const line=nextLine(lines);
       speech.textContent=line;
       speech.hidden=false;
       status.textContent=line;
       await sleep(Math.max(3200,Math.min(12000,1900+line.length*110)));
       speech.hidden=true;
-      await glide(stop,end,Math.max(2200,Math.min(4700,(end-stop)/speed*1000)));
+      await glide(stop,end,(end-stop)/speed*1000);
     }catch(err){
       console.warn("ラスクの登場アニメーションを完了できませんでした",err);
     }finally{

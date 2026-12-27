@@ -210,20 +210,24 @@ html,body{max-width:100%;overflow-x:hidden}
 .wall-construction p{font-size:22px;font-weight:750;letter-spacing:.08em;margin:0}
 /* The original hand-drawn footer art is reused as three independent scene layers. */
 .footer{--footer-ink:#22211e;width:100%;margin:0;padding:0;container-type:inline-size}
-.footer-hill{--scene-width:max(780px,100vw);--u:calc(var(--scene-width) / 2172);--ground:calc(var(--u) * 145);position:relative;height:max(175px,20.5vw);overflow:hidden;isolation:isolate;background:var(--paper)}
+.footer-hill{--scene-width:max(780px,100vw);--u:calc(var(--scene-width) / 2172);--ground:calc(var(--u) * 145);--chase-time:8s;--chase-rest:calc(50% - var(--u) * 440);position:relative;height:max(185px,21.5vw);overflow:hidden;isolation:isolate;background:var(--paper)}
 /* Only the empty right-hand stretch of the original hill is shown behind the sprites. */
 .footer-terrain{position:absolute;inset:0;background:url("/assets/nanohana-footer-landscape.webp") no-repeat right bottom;background-size:300% calc(var(--scene-width) / 3)}
 .footer-sprite{position:absolute;bottom:var(--ground);background-image:url("/assets/nanohana-footer-landscape.webp");background-repeat:no-repeat;background-size:var(--scene-width) calc(var(--scene-width) / 3);mix-blend-mode:darken;pointer-events:none}
 .footer-flower-small{width:calc(var(--u) * 145);height:calc(var(--u) * 132);background-position:calc(var(--u) * -775) calc(var(--u) * -438);clip-path:polygon(0 0,100% 0,100% 88%,64% 95%,60% 100%,50% 100%,47% 95%,0 89%);left:calc(50% - var(--u) * 100)}
 .footer-flower-tall{width:calc(var(--u) * 195);height:calc(var(--u) * 206);background-position:calc(var(--u) * -950) calc(var(--u) * -356);clip-path:polygon(0 0,100% 0,100% 39%,85% 48%,85% 90%,54% 98%,51% 100%,46% 100%,39% 95%,0 88%);left:calc(50% + var(--u) * 53)}
 .footer-flower-third{left:calc(50% + var(--u) * 255);transform:scaleX(-.87) scaleY(.87);transform-origin:bottom center}
-.footer-dog{--end:calc(50% - var(--u) * 440);left:var(--end);width:calc(var(--u) * 307);height:calc(var(--u) * 150);background-position:calc(var(--u) * -1120) calc(var(--u) * -419);clip-path:polygon(21% 0,100% 0,100% 91%,91% 96%,89% 100%,79% 100%,78% 96%,46% 96%,46% 100%,34% 100%,33% 96%,0 70%,0 17%,6% 17%,14% 11%);transform:scaleX(-1)}
-.footer-hill.is-awaiting .footer-dog{left:calc(var(--u) * -310)}
-.footer-hill.is-arriving .footer-dog{animation:footer-dog-enter 3.2s cubic-bezier(.22,.65,.35,1) both}
-@keyframes footer-dog-enter{from{left:calc(var(--u) * -310)}to{left:var(--end)}}
+/* The bird and Rusk share one horizontal, linear track. The plants stay put. */
+.footer-chase{position:absolute;left:var(--chase-rest);bottom:var(--ground);width:calc(var(--u) * 485);height:0;pointer-events:none}
+.footer-dog{position:absolute;display:block;left:0;bottom:0;width:calc(var(--u) * 300);height:auto}
+.footer-bird{position:absolute;display:block;left:calc(var(--u) * 330);bottom:calc(var(--u) * 205);width:calc(var(--u) * 145);height:auto;transform:scaleX(-1)}
+.footer-hill.is-chase-ready .footer-chase{left:0;animation:footer-chase-across var(--chase-time) linear infinite;animation-play-state:paused;will-change:transform}
+.footer-hill.is-chase-ready.is-on-screen .footer-chase{animation-play-state:running}
+@keyframes footer-chase-across{from{transform:translate3d(calc(-100% - 4px),0,0)}to{transform:translate3d(calc(100vw + 4px),0,0)}}
+@media(min-width:1000px){.footer-hill{--chase-time:12s}}
 .footer-hill::before{content:"";position:absolute;z-index:1;inset:0 0 auto;height:30px;background:linear-gradient(to bottom,var(--paper),rgba(250,248,242,0));pointer-events:none}
 .footer-hill::after{content:"";position:absolute;z-index:1;inset:auto 0 0;height:15px;background:linear-gradient(to bottom,transparent,var(--footer-ink));pointer-events:none}
-@media(prefers-reduced-motion:reduce){.footer-hill.is-awaiting .footer-dog,.footer-hill.is-arriving .footer-dog{left:var(--end);animation:none}}
+@media(prefers-reduced-motion:reduce){.footer-hill.is-chase-ready .footer-chase{left:var(--chase-rest);animation:none;transform:none;will-change:auto}}
 .footer-credits{position:relative;margin-top:-48px;background:var(--footer-ink);color:#faf8f2;text-align:center;padding:16px 24px 36px;font-size:11.5px;line-height:1.82;font-weight:400;letter-spacing:.046em}
 .footer-credits p{margin:0}
 .footer-credits p:first-child{font-weight:500}
@@ -583,12 +587,15 @@ button.media-cover{padding:0;border:0;cursor:pointer;text-align:center;color:inh
   <article id="work-detail"></article>
 </dialog>
 <footer class="footer">
-  <div class="footer-hill" role="img" aria-label="3株の菜の花が咲く丘に、黒いダックスフンドのラスクが登場する">
+  <div class="footer-hill" role="img" aria-label="3株の菜の花が咲く丘を、黒いダックスフンドのラスクが小鳥を追いかけて通り過ぎる">
     <div class="footer-terrain" aria-hidden="true"></div>
     <div class="footer-sprite footer-flower-small" aria-hidden="true"></div>
     <div class="footer-sprite footer-flower-tall" aria-hidden="true"></div>
     <div class="footer-sprite footer-flower-small footer-flower-third" aria-hidden="true"></div>
-    <div class="footer-sprite footer-dog" aria-hidden="true"></div>
+    <div class="footer-chase" aria-hidden="true">
+      <img class="footer-dog" src="/assets/rusk-looking-up.webp" width="650" height="350" alt="" decoding="async">
+      <canvas class="footer-bird" width="290" height="140"></canvas>
+    </div>
   </div>
   <div class="footer-credits">
     <p>© 2025 Nanoha Toriguchi</p>
@@ -973,17 +980,34 @@ button.media-cover{padding:0;border:0;cursor:pointer;text-align:center;color:inh
 })();
 </script>
 <script>
-(() => {
+(async () => {
   const hill=document.querySelector(".footer-hill");
-  if(!hill||!("IntersectionObserver" in window)||matchMedia("(prefers-reduced-motion: reduce)").matches)return;
-  hill.classList.add("is-awaiting");
-  const observer=new IntersectionObserver(entries=>{
-    if(!entries.some(entry=>entry.isIntersecting))return;
-    hill.classList.remove("is-awaiting");
-    hill.classList.add("is-arriving");
-    observer.disconnect();
-  },{threshold:.15});
-  observer.observe(hill);
+  const source=document.getElementById("hero-sprite-source");
+  const bird=hill?.querySelector(".footer-bird");
+  const dog=hill?.querySelector(".footer-dog");
+  if(!hill||!source||!bird||!dog)return;
+  try {
+    // Reuse the exact flower-carrying bird on the home screen, flipped in CSS.
+    await Promise.all([source.decode(),dog.decode()]);
+    const ctx=bird.getContext("2d",{willReadFrequently:true});
+    if(!ctx)return;
+    ctx.drawImage(source,880,200,290,140,0,0,290,140);
+    const frame=ctx.getImageData(0,0,290,140),rgba=frame.data;
+    for(let i=0;i<rgba.length;i+=4)rgba[i+3]=Math.round(255*Math.max(0,Math.min(1,(232-rgba[i+2])/30)));
+    ctx.putImageData(frame,0,0);
+    // Start and pause as the footer enters/leaves view, with no JS timer.
+    hill.classList.add("is-chase-ready");
+    if("IntersectionObserver" in window){
+      const observer=new IntersectionObserver(entries=>{
+        hill.classList.toggle("is-on-screen",entries.some(entry=>entry.isIntersecting));
+      },{threshold:.1});
+      observer.observe(hill);
+    }else{
+      hill.classList.add("is-on-screen");
+    }
+  } catch(err) {
+    console.warn("フッターの小鳥を読み込めませんでした",err);
+  }
 })();
 </script>
 <!-- Illustration assets are kept in public/assets. -->

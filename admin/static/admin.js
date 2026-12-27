@@ -456,7 +456,7 @@ function renderRusk(focusId,focusControl){
     handle.draggable=true;
     handle.setAttribute("aria-hidden","true");
     const field=make("div","field rusk-field"),label=make("label","",i===0?"1. 最初のセリフ":(i+1)+". セリフ");
-    const input=make("input");input.type="text";input.id="rusk-line-"+entry.id;label.htmlFor=input.id;
+    const input=make("textarea");input.rows=3;input.id="rusk-line-"+entry.id;label.htmlFor=input.id;
     input.required=true;input.maxLength=100;input.value=entry.text;input.placeholder="ラスクのひとこと";
     input.addEventListener("input",()=>{entry.text=input.value;input.setCustomValidity(input.value.trim()?"":"セリフを入力してください。");setMessage("rusk-message","");});
     input.setCustomValidity(input.value.trim()?"":"セリフを入力してください。");

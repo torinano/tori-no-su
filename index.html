@@ -226,7 +226,7 @@ html,body{max-width:100%;overflow-x:hidden}
 .footer-treat img{display:block;width:100%;height:auto;pointer-events:none}
 .footer-treat:hover:not([aria-disabled=true]){filter:brightness(1.05)}
 .footer-treat[aria-disabled=true]{cursor:default}
-.footer-speech{position:absolute;z-index:4;left:50%;bottom:calc(var(--ground) + max(var(--dog-w) * .484375,var(--treat-h)) + 14px);transform:translateX(-50%);width:max-content;max-width:min(290px,calc(100% - 36px));padding:11px 16px;border:0;border-radius:15px;background:#fff;color:var(--ink);font-size:clamp(12px,3.45vw,14px);font-weight:650;line-height:1.7;letter-spacing:.01em;text-align:left;overflow-wrap:anywhere;pointer-events:none;animation:footer-speech-in .26s ease both}
+.footer-speech{position:absolute;z-index:4;left:50%;bottom:calc(var(--ground) + max(var(--dog-w) * .484375,var(--treat-h)) + 14px);transform:translateX(-50%);width:max-content;max-width:min(290px,calc(100% - 36px));padding:11px 16px;border:0;border-radius:15px;background:#fff;color:var(--ink);font-size:clamp(12px,3.45vw,14px);font-weight:650;line-height:1.7;letter-spacing:.01em;text-align:left;white-space:pre-wrap;overflow-wrap:anywhere;pointer-events:none;animation:footer-speech-in .26s ease both}
 .footer-speech::after{content:"";position:absolute;left:clamp(14px,calc(50% - var(--treat-w) / 2 - 22px),calc(100% - 22px));bottom:-9px;border-left:7px solid transparent;border-right:7px solid transparent;border-top:10px solid #fff;transform:rotate(8deg)}
 @keyframes footer-speech-in{from{opacity:0;transform:translate(-50%,4px)}to{opacity:1;transform:translate(-50%,0)}}
 .footer-sr-only{position:absolute;width:1px;height:1px;padding:0;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;clip-path:inset(50%);border:0}
@@ -1079,11 +1079,12 @@ const toriContentReady=(async()=>{try{const r=await fetch("/content.json",{cache
   const defaultLines=["必要のないものこそ必要。このボタンみたいな。","寄り道こそ、散歩の本体かも。","どうも、ラスクです。"];
   const linesReady=toriContentReady.then(data=>{
     const saved=data?.ruskLines;
-    const valid=Array.isArray(saved)&&saved.length>=1&&saved.length<=100&&saved.every(line=>typeof line==="string"&&line.trim()&&line.length<=100&&!/[\r\n]/.test(line));
-    const lines=valid?saved.map(line=>line.trim()):defaultLines;
-    // Leave the existing footer height alone for short greetings; reserve more space for longer ones.
-    const longest=Math.max(...lines.map(line=>line.length));
-    hill.style.setProperty("--speech-reserve",Math.max(100,Math.ceil(longest/14)*25+45)+"px");
+    const normalized=Array.isArray(saved)?saved.map(line=>typeof line==="string"?line.replace(/\r\n?/g,"\n"):null):[];
+    const valid=normalized.length>=1&&normalized.length<=100&&normalized.every(line=>typeof line==="string"&&line.trim()&&line.length<=100);
+    const lines=valid?normalized.map(line=>line.trim()):defaultLines;
+    // Reserve vertical space for both explicit line breaks and wrapping at narrow widths.
+    const longest=Math.max(...lines.map(line=>line.split("\n").reduce((rows,part)=>rows+Math.max(1,Math.ceil(part.length/14)),0)));
+    hill.style.setProperty("--speech-reserve",Math.max(100,longest*25+45)+"px");
     return lines;
   });
   let lineIndex=0,busy=false;

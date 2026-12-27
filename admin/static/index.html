@@ -38,8 +38,8 @@ dialog{border:1px solid var(--line);border-radius:13px;background:var(--paper);c
 .tag-order-fixed{background:transparent;color:var(--muted)}.tag-order-fixed small{font-size:11px;white-space:nowrap}
 @media(pointer:coarse){.tag-order-handle{display:none}}
 /* Rusk's ordered greetings: one compact editor, matching the existing admin panels. */
-.rusk-list{display:grid;gap:10px;margin:16px 0}.rusk-row{display:grid;grid-template-columns:25px minmax(0,1fr) auto;align-items:center;gap:10px;padding:12px;border:1px solid var(--line);border-radius:9px;background:var(--paper);min-width:0}.rusk-row:first-child{border-color:#bcaa8c;background:#f1ecdf}.rusk-row.drag-over{outline:2px dashed #b09b6e;outline-offset:2px}.rusk-row.dragging{opacity:.45}.rusk-drag{cursor:grab;color:var(--muted);font-size:24px;text-align:center;user-select:none;line-height:1}.rusk-field{min-width:0;margin:0}.rusk-field label{display:block;font-size:12px;font-weight:750;margin-bottom:5px}.rusk-field input{width:100%;min-width:0;background:var(--white)}.rusk-controls{display:flex;align-items:center;gap:5px;flex-wrap:nowrap}.rusk-controls button{padding:6px 9px;min-height:40px;min-width:40px}.rusk-count{margin:0;font-size:12px;color:var(--muted)}.rusk-add{margin-bottom:8px}
-@media(max-width:580px){.rusk-row{grid-template-columns:20px minmax(0,1fr);gap:7px;padding:10px}.rusk-field input{font-size:16px}.rusk-controls{grid-column:2;justify-content:flex-end}.rusk-controls button{min-height:44px;min-width:44px}.rusk-add{width:100%}}
+.rusk-list{display:grid;gap:10px;margin:16px 0}.rusk-row{display:grid;grid-template-columns:25px minmax(0,1fr) auto;align-items:center;gap:10px;padding:12px;border:1px solid var(--line);border-radius:9px;background:var(--paper);min-width:0}.rusk-row:first-child{border-color:#bcaa8c;background:#f1ecdf}.rusk-row.drag-over{outline:2px dashed #b09b6e;outline-offset:2px}.rusk-row.dragging{opacity:.45}.rusk-drag{cursor:grab;color:var(--muted);font-size:24px;text-align:center;user-select:none;line-height:1}.rusk-field{min-width:0;margin:0}.rusk-field label{display:block;font-size:12px;font-weight:750;margin-bottom:5px}.rusk-field textarea{display:block;width:100%;min-width:0;min-height:86px;resize:vertical;background:var(--white);line-height:1.65}.rusk-controls{display:flex;align-items:center;gap:5px;flex-wrap:nowrap}.rusk-controls button{padding:6px 9px;min-height:40px;min-width:40px}.rusk-count{margin:0;font-size:12px;color:var(--muted)}.rusk-add{margin-bottom:8px}
+@media(max-width:580px){.rusk-row{grid-template-columns:20px minmax(0,1fr);gap:7px;padding:10px}.rusk-field textarea{font-size:16px}.rusk-controls{grid-column:2;justify-content:flex-end}.rusk-controls button{min-height:44px;min-width:44px}.rusk-add{width:100%}}
 </style>
 </head>
 <body>
@@ -104,7 +104,7 @@ dialog{border:1px solid var(--line);border-radius:13px;background:var(--paper);c
   <form id="rusk-form">
     <div class="rusk-list" id="rusk-list" aria-label="セリフの表示順"></div>
     <button type="button" class="secondary rusk-add" id="rusk-add">＋ セリフを追加</button>
-    <p class="hint">ドラッグ、または上下ボタンで順番を変更できます。1件100文字まで・最大100件。</p>
+    <p class="hint">改行は吹き出しにもそのまま反映されます。ドラッグ、または上下ボタンで順番を変更できます。1件100文字まで・最大100件。</p>
     <div class="actions"><button class="light" id="rusk-reset" type="button">公開中の内容に戻す</button><button class="primary" type="submit">公開する</button></div>
     <p class="message" id="rusk-message" role="status"></p>
   </form>

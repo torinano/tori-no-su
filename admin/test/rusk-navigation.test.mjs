@@ -27,9 +27,11 @@ async function greetings(data,count){
   assert(lastReserve.endsWith("px"));return spoken;
 }
 test("the footer uses exactly the saved sequence and loops from its first entry",async()=>{
-  const lines=["第三。","最初。","第二。","第二。"];
+  const lines=["第三。\nさらに一言。","最初。","第二。","第二。"];
   assert.deepEqual(await greetings({ruskLines:lines},9),[...lines,...lines,lines[0]]);
   assert.deepEqual(await greetings({ruskLines:["一つ。"]},3),Array(3).fill("一つ。"));
+  assert.deepEqual(await greetings({ruskLines:["こんにちは。\r\n\r\nまたね。"]},2),Array(2).fill("こんにちは。\n\nまたね。"));
+  assert.match(html,/\.footer-speech\{[^}]*white-space:pre-wrap/);
   assert.deepEqual(await greetings(null,4),[...defaults,defaults[0]]);
   assert.deepEqual(await greetings({ruskLines:[]},4),[...defaults,defaults[0]]);
 });
@@ -89,7 +91,7 @@ test("management editor can add, edit, reorder, remove, and publish the saved or
     reportValidity(){return findInputs(nodes["rusk-list"]).every(input=>!input.validation)}
   }
   const nodes=Object.fromEntries(["rusk-list","rusk-count","rusk-add","rusk-reset","rusk-form","rusk-message"].map(id=>[id,new Node(id)]));
-  const findInputs=node=>[...(node.tag==="input"?[node]:[]),...node.children.flatMap(findInputs)];
+  const findInputs=node=>[...(node.tag==="textarea"?[node]:[]),...node.children.flatMap(findInputs)];
   let seq=0,posted;
   const ctx=vm.createContext({state:{ruskLines:defaults},busy:false,conflicted:false,revision:"rev",$:id=>nodes[id],uid:()=>String(++seq),make:(...args)=>new Node(...args),setMessage(){},confirm:()=>true,send:(type,action,item)=>{posted=JSON.parse(JSON.stringify({type,action,item}));}});
   vm.runInContext(admin.slice(start,end)+"\nselectRusk();",ctx);
@@ -97,14 +99,14 @@ test("management editor can add, edit, reorder, remove, and publish the saved or
   const input=i=>rows()[i].children[1].children[1];
   const controls=i=>rows()[i].children[2].children;
   const set=(i,text)=>{const el=input(i);el.value=text;el.events.input();};
-  assert.equal(rows().length,3);assert.equal(input(0).value,defaults[0]);
-  nodes["rusk-add"].onclick();set(3,"追加した言葉。");assert.equal(rows().length,4);
-  controls(3)[0].onclick();assert.equal(input(2).value,"追加した言葉。");
+  assert.equal(rows().length,3);assert.equal(input(0).tag,"textarea");assert.equal(input(0).value,defaults[0]);
+  nodes["rusk-add"].onclick();set(3,"追加した言葉。\n次の行。");assert.equal(rows().length,4);
+  controls(3)[0].onclick();assert.equal(input(2).value,"追加した言葉。\n次の行。");
   const handle=rows()[2].children[0];const dataTransfer={setData(){}};
   handle.events.dragstart({dataTransfer});rows()[0].events.drop({preventDefault(){}});
-  assert.equal(input(0).value,"追加した言葉。");
+  assert.equal(input(0).value,"追加した言葉。\n次の行。");
   controls(3)[2].onclick();set(1,"改訂。");
   nodes["rusk-form"].onsubmit({preventDefault(){}});
-  assert.deepEqual(posted,{type:"ruskLines",action:"upsert",item:{id:"ruskLines",lines:["追加した言葉。","改訂。",defaults[1]]}});
+  assert.deepEqual(posted,{type:"ruskLines",action:"upsert",item:{id:"ruskLines",lines:["追加した言葉。\n次の行。","改訂。",defaults[1]]}});
   nodes["rusk-reset"].onclick();assert.equal(input(0).value,defaults[0]);
 });

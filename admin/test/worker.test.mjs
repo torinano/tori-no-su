@@ -172,7 +172,8 @@ test("WORKS tag order is saved independently, and ignores duplicate or unused ta
 
 test("Rusk validates ordered text and permits intentional repeats",()=>{
   assert.deepEqual(validateRuskLines({lines:["  最初のセリフ。  ","次。","次。"]}),["最初のセリフ。","次。","次。"]);
-  for(const lines of [null,42,[],[" "],[1],["a\nb"],["x".repeat(101)],Array(101).fill("ひとこと")]){
+  assert.deepEqual(validateRuskLines({lines:["最初。\n次。","改行\r\n\r\nあり。"]}),["最初。\n次。","改行\n\nあり。"]);
+  for(const lines of [null,42,[],[" "],[1],["\n\n"],["x".repeat(101)],Array(101).fill("ひとこと")]){
     assert.throws(()=>validateRuskLines({lines}),e=>e.status===400);
   }
 });
@@ -190,7 +191,7 @@ test("Rusk publish preserves other content and rejects invalid or stale requests
     throw Error("unmocked: "+p);
   };
   try{
-    const greeting={id:"ruskLines",lines:["次の言葉。","こんにちは。","次の言葉。"]};
+    const greeting={id:"ruskLines",lines:["次の言葉。\nもうひとこと。","こんにちは。","次の言葉。"]};
     const result=await (await publish(req(greeting,"upsert","ruskLines"),env)).json();
     assert.deepEqual(result.data,{...previous,ruskLines:greeting.lines});
     const tree=calls.find(c=>c[0]==="/git/trees")[2].tree;

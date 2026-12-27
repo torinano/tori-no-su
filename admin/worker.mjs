@@ -118,8 +118,10 @@ function validateRuskLines(item){
   const lines=item?.lines;
   if(!Array.isArray(lines)||lines.length<1||lines.length>100)fail(400,"セリフは1〜100件にしてください。");
   return lines.map(line=>{
-    if(typeof line!=="string"||/[\r\n]/.test(line)||line.length>100||!line.trim())fail(400,"セリフは1件につき100文字以内で入力してください。");
-    return line.trim();
+    if(typeof line!=="string")fail(400,"セリフは1件につき100文字以内で入力してください。");
+    const normalized=line.replace(/\r\n?/g,"\n");
+    if(normalized.length>100||!normalized.trim())fail(400,"セリフは1件につき100文字以内で入力してください。");
+    return normalized.trim();
   });
 }
 async function publish(request,env){

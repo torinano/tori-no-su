@@ -288,10 +288,12 @@ html,body{max-width:100%;overflow-x:hidden}
 /* Works: chronological masonry, with a responsive grid fallback. */
 #work{padding-top:38px}
 #work .back{margin-bottom:42px}
+#work .back.back-bottom{margin:28px 0 0}
 #work h1{font-family:Arial,"Helvetica Neue",sans-serif;font-size:clamp(40px,11vw,58px);font-weight:900;letter-spacing:-.045em;line-height:1.1;margin-bottom:12px}
 #work .intro{margin-bottom:30px;font-weight:650;line-height:1.95}
 .work-filter-block{margin:0 0 29px}
 .work-filters-bottom{margin-top:clamp(36px,8vw,56px)}
+.work-archive-note{margin:20px 0 0;font-size:13px;font-weight:800;line-height:1.85;letter-spacing:.025em;color:var(--ink)}
 .work-filters{display:flex;flex-wrap:wrap;align-items:center;gap:7px}
 .work-filter{border:1px solid #c4bfb4;background:transparent;color:var(--ink);border-radius:999px;padding:6px 12px;min-height:35px;font-size:12px;line-height:1.45;font-weight:650;cursor:pointer;white-space:nowrap;transition:background .16s,color .16s}
 .work-filter[aria-pressed="true"]{background:var(--ink);border-color:var(--ink);color:var(--paper)}
@@ -614,9 +616,11 @@ button.media-cover{padding:0;border:0;cursor:pointer;text-align:center;color:inh
     </div>
     <div id="works" class="works-gallery" aria-label="作品ギャラリー"></div>
     <div id="work-filters-bottom" class="work-filters work-filters-bottom" role="group" aria-label="作品をタグで絞り込む（下部）"></div>
+    <p class="work-archive-note">昔の作品も、見つけ次第、ちょこちょこ追加しています。<br>まだ載せきれてない。気まぐれで載せてます。</p>
     <div class="back-to-top">
       <button class="back-to-top-button" type="button"><span class="back-to-top-chevron" aria-hidden="true"></span>TOPへ戻る</button>
     </div>
+    <a class="back back-bottom" href="#home">← 巣にもどる</a>
   </section>
   <section id="wall-2025" class="subpage" data-view hidden>
     <a class="back" href="#home">← 巣にもどる</a>

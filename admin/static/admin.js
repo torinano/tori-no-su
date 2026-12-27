@@ -28,7 +28,68 @@ function getWorkDate(){
 }
 function checkWorkDate(){try{getWorkDate();return true}catch(e){setMessage("work-message",e.message,true);return false}}
 function listWorks(){const query=$("work-search").value.toLowerCase().trim();const rows=state.works.filter(w=>(w.title+" "+(w.subtitle||"")+" "+(w.text||"")+" "+w.tags.join(" ")+" "+(w.date||"")+" "+formatWorkDate(w.date)).toLowerCase().includes(query)).sort(compareWorks);$("work-list").replaceChildren();$("work-count").textContent=rows.length+"件";for(const w of rows){const b=make("button","list-btn"+(w.id===editingWork?" selected":""));b.type="button";b.append(thumbnail(cover(w.media)));const c=make("div","list-copy");c.append(make("p","list-title",w.title),make("p","list-meta",[formatWorkDate(w.date),w.tags.map(t=>"#"+t).join(" ")].filter(Boolean).join("　")));b.append(c);b.onclick=()=>selectWork(w.id);$("work-list").append(b)}if(!rows.length)$("work-list").append(make("p","empty","作品がありません。"))}
-function renderSuggestions(){const all=[...new Set(state.works.flatMap(w=>w.tags))];$("work-tag-suggestions").replaceChildren();for(const tag of all){const b=make("button","tag","#"+tag);b.type="button";b.onclick=()=>{$("work-tags").value=[...new Set([...tags($("work-tags").value),tag])].join("、")};$("work-tag-suggestions").append(b)}}
+function getWorkTags(work){
+  const values=Array.isArray(work.tags)?work.tags:(work.category?[work.category]:[]);
+  return [...new Set(values.filter(x=>typeof x==="string"&&x.trim()).map(x=>x.trim().replace(/^#+/,"")).filter(Boolean))];
+}
+function orderedWorkTags(works,saved){
+  const active=new Set(works.flatMap(getWorkTags));
+  const ordered=[];
+  for(const tag of Array.isArray(saved)?saved:[])if(active.delete(tag))ordered.push(tag);
+  return [...ordered,...active];
+}
+function renderSuggestions(){const all=orderedWorkTags(state.works,state.workTagOrder);$("work-tag-suggestions").replaceChildren();for(const tag of all){const b=make("button","tag","#"+tag);b.type="button";b.onclick=()=>{$("work-tags").value=[...new Set([...tags($("work-tags").value),tag])].join("、")};$("work-tag-suggestions").append(b)}}
+// Display-order settings are independent of the work being edited.
+let tagOrderDraft=[],draggedTag=null;
+const tagDialog=$("work-tag-order-dialog");
+const currentTagOrder=()=>orderedWorkTags(state.works,state.workTagOrder);
+const tagOrderChanged=()=>JSON.stringify(tagOrderDraft)!==JSON.stringify(currentTagOrder());
+function renderTagOrder(focusTag,focusDirection){
+  const list=$("work-tag-order-list");list.replaceChildren();
+  if(!tagOrderDraft.length)list.append(make("p","empty","作品にタグが追加されると、ここに表示されます。"));
+  tagOrderDraft.forEach((tag,i)=>{
+    const row=make("div","tag-order-row");row.draggable=!busy&&!conflicted;
+    const handle=make("span","tag-order-handle","⠿");handle.setAttribute("aria-hidden","true");
+    row.append(handle,make("span","tag-order-name","#"+tag));
+    const controls=make("div","tag-order-controls");
+    for(const [direction,delta,label] of [["up",-1,"↑"],["down",1,"↓"]]){
+      const button=make("button","light",label);button.type="button";button.setAttribute("aria-label",tag+(delta<0?"を上へ移動":"を下へ移動"));
+      button.disabled=busy||conflicted||i+delta<0||i+delta>=tagOrderDraft.length;
+      button.onclick=()=>moveTagOrder(i,i+delta,tag,direction);controls.append(button);
+      if(tag===focusTag&&direction===focusDirection&&!button.disabled)queueMicrotask(()=>button.focus());
+    }
+    row.append(controls);
+    row.addEventListener("dragstart",e=>{if(busy||conflicted||!e.dataTransfer){e.preventDefault();return;}draggedTag=tag;e.dataTransfer.effectAllowed="move";e.dataTransfer.setData("text/plain",tag);row.classList.add("dragging");});
+    row.addEventListener("dragover",e=>{if(draggedTag!==null&&draggedTag!==tag&&!busy&&!conflicted){e.preventDefault();e.dataTransfer.dropEffect="move";row.classList.add("drag-over");}});
+    row.addEventListener("dragleave",()=>row.classList.remove("drag-over"));
+    row.addEventListener("drop",e=>{e.preventDefault();row.classList.remove("drag-over");const from=tagOrderDraft.indexOf(draggedTag);draggedTag=null;moveTagOrder(from,i);});
+    row.addEventListener("dragend",()=>{draggedTag=null;list.querySelectorAll(".drag-over,.dragging").forEach(el=>el.classList.remove("drag-over","dragging"));});
+    list.append(row);
+  });
+  $("work-tag-order-save").disabled=busy||conflicted||!revision||!tagOrderChanged();
+  $("work-tag-order-reset").disabled=busy||!tagOrderChanged();
+  $("work-tag-order-close").disabled=busy;
+}
+function moveTagOrder(from,to,focusTag,focusDirection){
+  if(busy||conflicted||from<0||to<0||from>=tagOrderDraft.length||to>=tagOrderDraft.length||from===to)return;
+  const [tag]=tagOrderDraft.splice(from,1);tagOrderDraft.splice(to,0,tag);
+  setMessage("work-tag-order-message","");renderTagOrder(focusTag,focusDirection);
+}
+$("work-tag-order-open").onclick=()=>{if(busy||!revision)return;tagOrderDraft=currentTagOrder();setMessage("work-tag-order-message",conflicted?"再読み込みしてから編集してください。":"",conflicted);renderTagOrder();tagDialog.showModal();};
+$("work-tag-order-close").onclick=()=>{if(!busy)tagDialog.close();};
+tagDialog.addEventListener("cancel",e=>{if(busy)e.preventDefault();});
+$("work-tag-order-reset").onclick=()=>{if(!busy){tagOrderDraft=currentTagOrder();setMessage("work-tag-order-message","");renderTagOrder();}};
+$("work-tag-order-save").onclick=async()=>{
+  if(busy||!revision||conflicted||!tagOrderChanged())return;
+  lock(true);renderTagOrder();setMessage("work-tag-order-message","GitHubに保存中…");
+  try{
+    const form=new FormData();form.append("payload",JSON.stringify({revision,type:"workTagOrder",action:"upsert",id:"workTagOrder",item:{order:tagOrderDraft}}));
+    const r=await fetch("/api/content",{method:"POST",headers:{"X-Tori-Admin":"1"},body:form});const d=await r.json();
+    if(!r.ok){if(r.status===409)conflicted=true;throw Error(d.error||"保存に失敗しました");}
+    state=d.data;revision=d.revision;tagOrderDraft=currentTagOrder();renderSuggestions();
+    setMessage("work-tag-order-message","GitHubに保存しました。公開ページへの反映まで少しお待ちください。");
+  }catch(e){setMessage("work-tag-order-message",e.message,true);}finally{lock(false);renderTagOrder();}
+};
 const mediaArray=prefix=>prefix==="note"?noteMedia:media;
 const mediaId=(prefix,id)=>prefix==="note"?"note-"+id:id;
 const cover=list=>(list||[]).find(m=>["image","youtube","video"].includes(m.kind))||(list||[])[0];

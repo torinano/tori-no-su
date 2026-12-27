@@ -55,6 +55,16 @@ async function snapshot(env){
 }
 function str(value,max,required=false){if(typeof value!=="string"||value.length>max||(required&&!value.trim()))fail(400,"入力内容を確認してください。");return value.trim()}
 function tagList(t){if(!Array.isArray(t)||t.length>1000)fail(400,"タグを確認してください。");return [...new Set(t.map(x=>str(x,100,true)))]}
+function getWorkTags(work){
+  const values=Array.isArray(work.tags)?work.tags:(work.category?[work.category]:[]);
+  return [...new Set(values.filter(x=>typeof x==="string"&&x.trim()).map(x=>x.trim().replace(/^#+/,"")).filter(Boolean))];
+}
+function orderedWorkTags(works,saved){
+  const active=new Set(works.flatMap(getWorkTags));
+  const ordered=[];
+  for(const tag of Array.isArray(saved)?saved:[])if(active.delete(tag))ordered.push(tag);
+  return [...ordered,...active];
+}
 function isYoutube(s){try{const u=new URL(s);return u.protocol==="https:"&&((u.hostname==="youtu.be"&&/^[\w-]{11}$/.test(u.pathname.slice(1)))||(["youtube.com","www.youtube.com","m.youtube.com"].includes(u.hostname)&&/^[\w-]{11}$/.test(u.searchParams.get("v")||"")));}catch{return false}}
 function mediaURL(s){
   s=str(s,4096,true);
@@ -113,10 +123,14 @@ async function publish(request,env){
   while(true){const {done,value}=await reader.read();if(done)break;size+=value.length;if(size>MAX_TOTAL+1024*1024){await reader.cancel();fail(413,"添付の合計が大きすぎます。");}chunks.push(value);}
   let form;try{form=await new Response(new Blob(chunks),{headers:{"Content-Type":request.headers.get("Content-Type")||""}}).formData();}catch{fail(400,"投稿データを読み込めません。");}
   let payload;try{payload=JSON.parse(form.get("payload"));}catch{fail(400,"投稿データが不正です。");}
-  if(!["works","notes","profile"].includes(payload?.type)||!["upsert","delete"].includes(payload.action)||!shaOK(payload.revision)||!idOK(payload.id)||(payload.type==="profile"&&(payload.action!=="upsert"||payload.id!=="profile")))fail(400,"投稿データが不正です。");
+  if(!["works","notes","profile","workTagOrder"].includes(payload?.type)||!["upsert","delete"].includes(payload.action)||!shaOK(payload.revision)||!idOK(payload.id)||(["profile","workTagOrder"].includes(payload.type)&&(payload.action!=="upsert"||payload.id!==payload.type)))fail(400,"投稿データが不正です。");
   const snap=await snapshot(env);if(snap.revision!==payload.revision)fail(409,"AIまたは別の端末から更新されています。再読み込みしてください。");
   const tree=[],r2Uploads=[];
-  if(payload.type==="profile"){
+  const priorOrder=payload.type==="works"?orderedWorkTags(snap.data.works,snap.data.workTagOrder):null;
+  if(payload.type==="workTagOrder"){
+    if([...form.keys()].some(key=>key!=="payload"))fail(400,"タグの並べ替えに添付は不要です。");
+    snap.data.workTagOrder=orderedWorkTags(snap.data.works,tagList(payload.item?.order));
+  }else if(payload.type==="profile"){
     snap.data.profile=validateProfile(payload.item);
   }else{
   const arr=snap.data[payload.type],index=arr.findIndex(x=>x.id===payload.id);
@@ -156,6 +170,7 @@ async function publish(request,env){
     if(index<0)arr.unshift(item);else arr[index]=item;
   }
   }
+  if(priorOrder)snap.data.workTagOrder=orderedWorkTags(snap.data.works,priorOrder);
   const content=JSON.stringify(snap.data,null,2)+"\n";
   if(new TextEncoder().encode(content).length>900000)fail(413,"作品データの容量上限です。");
   async function commitContent(){

@@ -631,6 +631,12 @@ button.media-cover{padding:0;border:0;cursor:pointer;text-align:center;color:inh
     const values=Array.isArray(work.tags)?work.tags:(work.category?[work.category]:[]);
     return [...new Set(values.filter(x=>typeof x==="string"&&x.trim()).map(x=>x.trim().replace(/^#+/,"")).filter(Boolean))];
   }
+  function orderedWorkTags(works,saved){
+    const active=new Set(works.flatMap(getWorkTags));
+    const ordered=[];
+    for(const tag of Array.isArray(saved)?saved:[])if(active.delete(tag))ordered.push(tag);
+    return [...ordered,...active];
+  }
   function matchesWork(work,selected){
     const tags=getWorkTags(work);
     return [...selected].every(tag=>tags.includes(tag));
@@ -785,7 +791,7 @@ button.media-cover{padding:0;border:0;cursor:pointer;text-align:center;color:inh
     const sort=document.getElementById("work-sort");
     sort.addEventListener("change",update);
     const works=Array.isArray(data.works)?data.works:[];
-    const allTags=[...new Set(works.flatMap(getWorkTags))];
+    const allTags=orderedWorkTags(works,data.workTagOrder);
     const selected=new Set();
     const buttons=new Map();
     const allButton=add(filters,"button","work-filter","すべて");

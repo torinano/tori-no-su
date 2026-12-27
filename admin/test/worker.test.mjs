@@ -134,3 +134,38 @@ test("profile publishing preserves works and notes, uses one non-force commit an
    calls=[];await assert.rejects(publish(req(profile,"delete","profile"),env),e=>e.status===400);assert.equal(calls.length,0);
  }finally{globalThis.fetch=origFetch;}
 });
+
+test("WORKS tag order is saved independently, and ignores duplicate or unused tags",async()=>{
+ const previous={works:[{...item,tags:["音楽","教材"]},{...item,id:"work-2",tags:["制作","教材"]}],notes:[{id:"note-kept"}],profile:{name:"七晴"},workTagOrder:["音楽","教材","制作"]};
+ let calls=[];
+ globalThis.fetch=async(url,init)=>{const p=url.split("/tori-no-su")[1];calls.push([p,init.method,init.body&&JSON.parse(init.body)]);
+ if(p==="/git/ref/heads/main")return Response.json({object:{sha:rev}});
+ if(p.startsWith("/contents/"))return Response.json({encoding:"base64",content:Buffer.from(JSON.stringify(previous)).toString("base64")});
+ if(p.startsWith("/git/commits/"))return Response.json({tree:{sha:"c".repeat(40)}});
+ if(p==="/git/trees")return Response.json({sha:"d".repeat(40)});
+ if(p==="/git/commits")return Response.json({sha:newRev});
+ if(p==="/git/refs/heads/main")return Response.json({object:{sha:newRev}});
+ throw Error("unmocked: "+p);
+ };
+ try{
+   const order={id:"workTagOrder",order:["制作","存在しない","制作","音楽"]};
+   const d=await (await publish(req(order,"upsert","workTagOrder"),env)).json();
+   assert.deepEqual(d.data.workTagOrder,["制作","音楽","教材"]);
+   assert.deepEqual(d.data.works,previous.works);assert.deepEqual(d.data.notes,previous.notes);assert.deepEqual(d.data.profile,previous.profile);
+   const tree=calls.find(c=>c[0]==="/git/trees")[2].tree;
+   assert.equal(tree.length,1);assert.deepEqual(JSON.parse(tree[0].content),d.data);
+   assert.deepEqual(calls.at(-1)[2],{sha:newRev,force:false});
+   calls=[];await assert.rejects(publish(req(order,"upsert","workTagOrder",newRev),env),e=>e.status===409);assert.equal(calls.length,2);
+   await assert.rejects(publish(req({...order,order:42},"upsert","workTagOrder"),env),e=>e.status===400);
+   await assert.rejects(publish(req(order,"delete","workTagOrder"),env),e=>e.status===400);
+   await assert.rejects(publish(req({...order,id:"wrong"},"upsert","workTagOrder"),env),e=>e.status===400);
+   const newWork={...item,id:"work-3",tags:["新しいタグ","教材"]};
+   const added=await (await publish(req(newWork),env)).json();
+   assert.deepEqual(added.data.workTagOrder,["音楽","教材","制作","新しいタグ"]);
+   const removed=await (await publish(req({id:"work-2"},"delete"),env)).json();
+   assert.deepEqual(removed.data.workTagOrder,["音楽","教材"]);
+   delete previous.workTagOrder;
+   const legacy=await (await publish(req(newWork),env)).json();
+   assert.deepEqual(legacy.data.workTagOrder,["音楽","教材","制作","新しいタグ"]);
+ }finally{globalThis.fetch=origFetch;}
+});

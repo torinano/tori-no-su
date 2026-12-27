@@ -29,6 +29,14 @@ dialog{border:1px solid var(--line);border-radius:13px;background:var(--paper);c
 .crop-viewport{background:#302e29;min-height:104px;max-height:min(45dvh,440px);overflow:auto;border-radius:8px;padding:8px;text-align:center;overscroll-behavior:contain}.crop-stage{position:relative;display:inline-block;vertical-align:top;line-height:0;user-select:none;touch-action:none;cursor:crosshair;text-align:left}.crop-stage.wide{touch-action:pan-y}.crop-stage img{display:block;width:100%;height:100%;pointer-events:none;user-select:none}.crop-box{position:absolute;box-shadow:0 0 0 99999px #0008;outline:2px solid #fff;outline-offset:-1px;cursor:move;touch-action:none}.crop-stage.wide .crop-box{touch-action:pan-y}.crop-box:before,.crop-box:after{content:"";position:absolute;inset:0;pointer-events:none}.crop-box:before{background:linear-gradient(to right,transparent 33%,#ffffff9c 33%,#ffffff9c 33.5%,transparent 33.5%,transparent 66%,#ffffff9c 66%,#ffffff9c 66.5%,transparent 66.5%)}.crop-box:after{background:linear-gradient(to bottom,transparent 33%,#ffffff9c 33%,#ffffff9c 33.5%,transparent 33.5%,transparent 66%,#ffffff9c 66%,#ffffff9c 66.5%,transparent 66.5%)}
 .crop-handle{position:absolute;width:28px;height:28px;display:grid;place-items:center;z-index:2;touch-action:none;transform:translate(-50%,-50%)}.crop-handle:after{content:"";display:block;width:12px;height:12px;border:2px solid #2b2926;background:white;border-radius:2px;box-shadow:0 1px 4px #0005}.crop-handle[data-handle=nw]{top:0;left:0;cursor:nwse-resize}.crop-handle[data-handle=ne]{top:0;left:100%;cursor:nesw-resize}.crop-handle[data-handle=sw]{top:100%;left:0;cursor:nesw-resize}.crop-handle[data-handle=se]{top:100%;left:100%;cursor:nwse-resize}.crop-handle[data-handle=n]{top:0;left:50%;cursor:ns-resize}.crop-handle[data-handle=s]{top:100%;left:50%;cursor:ns-resize}.crop-handle[data-handle=w]{top:50%;left:0;cursor:ew-resize}.crop-handle[data-handle=e]{top:50%;left:100%;cursor:ew-resize}
 .crop-margins{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:7px;margin-top:12px}.crop-margins label{font-size:11px;color:var(--muted)}.crop-margins input{min-width:0;width:100%;border:1px solid var(--line);border-radius:6px;background:#fff;font-size:16px;padding:6px;min-height:36px}.crop-hint{font-size:12px;color:var(--muted);margin:9px 0}.crop-footer{display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap;margin-top:12px}.crop-footer button{flex:1}.crop-status{min-height:20px;font-size:12px;margin:8px 0 0;color:var(--muted);white-space:pre-wrap}.crop-status.error{color:#a32929}.crop-stage{clip-path:inset(-7px)}@media(max-width:480px){#crop-dialog{padding:13px}.crop-toolbar{gap:6px}.crop-button{padding:4px 5px;font-size:10px}.media-item{gap:5px}.media-item .thumb{width:42px;height:38px}.media-item .smallbtn{min-width:25px;padding:4px}.crop-dimensions{margin-left:0}.crop-handle{width:32px;height:32px}}
+.work-tag-open{display:block;width:100%;margin:10px 0 12px;text-align:left}
+.tag-order-list{display:grid;gap:7px;margin:12px 0;max-height:48vh;overflow:auto;padding:2px}
+.tag-order-row{display:flex;gap:10px;align-items:center;background:var(--white);border:1px solid var(--line);border-radius:8px;padding:8px 9px;min-width:0}
+.tag-order-row.drag-over{border-color:var(--ink);background:#ffe6a1}.tag-order-row.dragging{opacity:.55}
+.tag-order-handle{cursor:grab;color:var(--muted);font-size:19px;user-select:none}.tag-order-name{font-size:14px;font-weight:650;flex:1;min-width:0;overflow-wrap:anywhere}
+.tag-order-controls{display:flex;gap:5px;flex-shrink:0}.tag-order-controls button{min-width:44px;min-height:44px;padding:5px;font-size:17px}
+.tag-order-fixed{background:transparent;color:var(--muted)}.tag-order-fixed small{font-size:11px;white-space:nowrap}
+@media(pointer:coarse){.tag-order-handle{display:none}}
 </style>
 </head>
 <body>
@@ -38,7 +46,7 @@ dialog{border:1px solid var(--line);border-radius:13px;background:var(--paper);c
 <div class="notice" id="storage-status" role="status" aria-live="polite">R2容量を確認中…</div>
 <nav class="nav" aria-label="管理メニュー" role="tablist"><button class="tab" id="works-tab" aria-selected="true" role="tab" aria-controls="admin-works">WORKS</button><button class="tab" id="notes-tab" aria-selected="false" role="tab" aria-controls="admin-notes">ふせんの日々</button><button class="tab" id="profile-tab" aria-selected="false" role="tab" aria-controls="admin-profile">プロフィール</button></nav>
 <div id="admin-works" role="tabpanel" aria-labelledby="works-tab" class="workspace">
-<section class="panel"><div class="headrow"><h2>作品一覧</h2><button class="secondary" id="new-work" type="button">＋ 追加</button></div><input id="work-search" class="search" placeholder="作品名・タグ・日付で検索" aria-label="作品検索"><p class="count" id="work-count"></p><div class="list" id="work-list"></div></section>
+<section class="panel"><div class="headrow"><h2>作品一覧</h2><button class="secondary" id="new-work" type="button">＋ 追加</button></div><button class="light work-tag-open" type="button" id="work-tag-order-open">↕ タグの表示順を変更</button><input id="work-search" class="search" placeholder="作品名・タグ・日付で検索" aria-label="作品検索"><p class="count" id="work-count"></p><div class="list" id="work-list"></div></section>
 <section class="panel"><div class="headrow"><h1 id="work-heading">作品を追加</h1></div>
 <form id="work-form">
 <div class="fields">
@@ -87,6 +95,15 @@ dialog{border:1px solid var(--line);border-radius:13px;background:var(--paper);c
 <p class="message" id="profile-message" role="status"></p>
 </form></section></div>
 </div>
+<dialog id="work-tag-order-dialog" aria-labelledby="work-tag-order-heading">
+<div class="preview-header"><h2 id="work-tag-order-heading">WORKS タグの表示順</h2><button type="button" class="light" id="work-tag-order-close">閉じる</button></div>
+<p class="hint">上から順にWORKSページに表示します。「すべて」は先頭に固定されます。タグの付け替えは行いません。</p>
+<div class="tag-order-row tag-order-fixed"><span class="tag-order-name">すべて</span><small>先頭に固定</small></div>
+<div id="work-tag-order-list" class="tag-order-list" aria-label="タグの順番"></div>
+<p class="hint">ドラッグ、または ↑ ↓ で並べ替えます。新しいタグは末尾に追加されます。</p>
+<div class="actions"><button type="button" class="light" id="work-tag-order-reset">変更を取り消す</button><button type="button" class="primary" id="work-tag-order-save">順番を保存する</button></div>
+<p class="message" id="work-tag-order-message" role="status"></p>
+</dialog>
 <dialog id="preview-dialog"><div class="preview-header"><h2>公開時の表示イメージ</h2><button class="light" id="close-preview">閉じる</button></div><div id="preview-body"></div></dialog>
 <dialog id="pdf-dialog" aria-labelledby="pdf-heading"><div class="preview-header"><h2 id="pdf-heading">PDFを画像にする</h2><button type="button" class="light" id="pdf-close">閉じる</button></div>
 <div class="pdf-options" id="pdf-options">

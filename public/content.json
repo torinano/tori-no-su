@@ -19,6 +19,32 @@
   ],
   "works": [
     {
+      "id": "1a138cc2-93b8-426e-8c61-7197d1d29cb2",
+      "title": "己書ならいはじめた",
+      "text": "下にある\n「悩みは尽きないな\nでもそれくらいの方が\n君の気持ちが全部わかるんだ」\nはくるりの歌詞",
+      "tags": [
+        "お絵かき"
+      ],
+      "date": "2025-04",
+      "media": [
+        {
+          "kind": "image",
+          "name": "IMG_5162.jpg",
+          "src": "/media/f7ae891c-85af-4cf8-9c84-00d57145f9fc.jpg"
+        },
+        {
+          "kind": "image",
+          "name": "IMG_5368.jpg",
+          "src": "/media/58c7c255-ca27-48bb-8b78-fd166b95e3dc.jpg"
+        },
+        {
+          "kind": "image",
+          "name": "IMG_5374-crop.jpg",
+          "src": "/media/b0c4cda0-e7c4-4056-853e-5e5308506ac3.jpg"
+        }
+      ]
+    },
+    {
       "id": "a1ed4ea0-df6d-4401-8523-f14bdf6db0d8",
       "title": "一花五葉の看板",
       "text": "",

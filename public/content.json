@@ -1,6 +1,54 @@
 {
   "works": [
     {
+      "id": "9771099b-11de-4697-a89b-ca657047810a",
+      "title": "平和学習",
+      "text": "",
+      "tags": [
+        "パワポオタクの産物",
+        "教材"
+      ],
+      "subtitle": "ディスカッションシート",
+      "date": "2023-04",
+      "media": [
+        {
+          "kind": "image",
+          "name": "01　G平和学習_ディスカッションシート-p01.png",
+          "src": "/media/0da0236b-5fa1-4737-8299-e828dfd4dc07.png"
+        },
+        {
+          "kind": "image",
+          "name": "01　G平和学習_ディスカッションシート-p02.png",
+          "src": "/media/97b3d78e-7e8e-4c70-99ba-fc1fa3efa847.png"
+        },
+        {
+          "kind": "image",
+          "name": "01　G平和学習_ディスカッションシート-p03.png",
+          "src": "/media/270adf43-fe85-4ff9-aa63-fed5096f5c43.png"
+        },
+        {
+          "kind": "image",
+          "name": "01　G平和学習_ディスカッションシート-p04.png",
+          "src": "/media/765a0295-e55c-46fd-a936-6667a263d791.png"
+        },
+        {
+          "kind": "image",
+          "name": "01　G平和学習_ディスカッションシート-p05.png",
+          "src": "/media/813aa950-bb25-485c-8ef4-4aec277c6d79.png"
+        },
+        {
+          "kind": "image",
+          "name": "01　G平和学習_ディスカッションシート-p06.png",
+          "src": "/media/238032c0-1aa6-4806-86f6-1cbff022d431.png"
+        },
+        {
+          "kind": "image",
+          "name": "01　G平和学習_ディスカッションシート-p07.png",
+          "src": "/media/50254dde-1117-46d8-9c59-0932dd149cfc.png"
+        }
+      ]
+    },
+    {
       "id": "c012badc-3f34-4954-8ef1-5d1dfe3686ee",
       "title": "さるくマップ",
       "text": "",

@@ -974,8 +974,9 @@
       "media": [
         {
           "kind": "video",
-          "name": "IMG_5385.mov",
-          "src": "/media/edf7b7e7-330b-4b88-b87a-630622ce5196.mov"
+          "name": "video-output-88F0843B-0A94-4C3E-AAB7-A4445906ADEF-1.mp4",
+          "src": "https://media.nanoha.me/file/af86e926-eb14-4266-8aab-5b4fde512c95.mp4",
+          "poster": "https://media.nanoha.me/file/0694b9aa-baa0-431d-b43b-72f8e365a91a.jpg"
         }
       ]
     },

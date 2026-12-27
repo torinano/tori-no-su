@@ -426,22 +426,96 @@ $("profile-preview").onclick=()=>{
   if(p.stays.length){card.append(make("strong","","Now I’m in…"));const current=make("div","preview-stay");current.append(make("small","",p.stays[0].date.replace("-","/")+" -"),make("p","",p.stays[0].place),make("p","",p.stays[0].activity));card.append(current);if(p.stays.length>1){const d=make("details"),summary=make("summary","","これまでの滞在地");d.append(summary);for(const stay of p.stays.slice(1)){const r=make("div","preview-stay");r.append(make("small","",stay.date.replace("-","/")+" -"),make("p","",stay.place),make("p","",stay.activity));d.append(r);}card.append(d);}}
   root.replaceChildren(card);$("preview-dialog").showModal();
 };
-function tab(type){for(const key of ["works","notes","profile"]){$(key+"-tab").setAttribute("aria-selected",String(key===type));$("admin-"+key).hidden=key!==type;}}
-for(const key of ["works","notes","profile"])$(key+"-tab").onclick=()=>tab(key);
+const defaultRuskLines=["必要のないものこそ必要。このボタンみたいな。","寄り道こそ、散歩の本体かも。","どうも、ラスクです。"];
+let ruskDraft=[],draggedRusk=null;
+function currentRuskLines(){
+  const lines=state.ruskLines;
+  return Array.isArray(lines)&&lines.length&&lines.every(line=>typeof line==="string")?lines:defaultRuskLines;
+}
+function selectRusk(){
+  draggedRusk=null;
+  ruskDraft=currentRuskLines().map(text=>({id:uid(),text}));
+  renderRusk();
+  setMessage("rusk-message","");
+}
+function moveRusk(from,to,focusId,focusControl){
+  if(busy||from<0||to<0||from>=ruskDraft.length||to>=ruskDraft.length||from===to)return;
+  const [entry]=ruskDraft.splice(from,1);
+  ruskDraft.splice(to,0,entry);
+  setMessage("rusk-message","");
+  renderRusk(focusId||entry.id,focusControl||"input");
+}
+function renderRusk(focusId,focusControl){
+  const root=$("rusk-list");
+  root.replaceChildren();
+  $("rusk-count").textContent=ruskDraft.length+"件";
+  $("rusk-add").disabled=ruskDraft.length>=100;
+  let target=null;
+  ruskDraft.forEach((entry,i)=>{
+    const row=make("div","rusk-row"),handle=make("span","rusk-drag","⠿");
+    handle.draggable=true;
+    handle.setAttribute("aria-hidden","true");
+    const field=make("div","field rusk-field"),label=make("label","",i===0?"1. 最初のセリフ":(i+1)+". セリフ");
+    const input=make("input");input.type="text";input.id="rusk-line-"+entry.id;label.htmlFor=input.id;
+    input.required=true;input.maxLength=100;input.value=entry.text;input.placeholder="ラスクのひとこと";
+    input.addEventListener("input",()=>{entry.text=input.value;input.setCustomValidity(input.value.trim()?"":"セリフを入力してください。");setMessage("rusk-message","");});
+    input.setCustomValidity(input.value.trim()?"":"セリフを入力してください。");
+    field.append(label,input);
+    const controls=make("div","rusk-controls");
+    if(entry.id===focusId)target=input;
+    for(const [key,delta,caption,aria] of [["up",-1,"↑","上へ移動"],["down",1,"↓","下へ移動"],["delete",0,"削除","削除"]]){
+      const b=make("button",delta?"light":"danger",caption);b.type="button";
+      b.setAttribute("aria-label",(i+1)+"番目のセリフを"+aria);
+      b.disabled=delta?i+delta<0||i+delta>=ruskDraft.length:ruskDraft.length<=1;
+      b.onclick=()=>{
+        if(busy)return;
+        if(delta){moveRusk(i,i+delta,entry.id,key);return;}
+        if(ruskDraft.length<=1)return;
+        ruskDraft.splice(i,1);setMessage("rusk-message","");renderRusk(ruskDraft[Math.min(i,ruskDraft.length-1)].id,"input");
+      };
+      controls.append(b);
+      if(entry.id===focusId&&focusControl===key&&!b.disabled)target=b;
+    }
+    handle.addEventListener("dragstart",e=>{
+      if(busy||!e.dataTransfer){e.preventDefault();return;}
+      draggedRusk=entry.id;e.dataTransfer.effectAllowed="move";e.dataTransfer.setData("text/plain",entry.id);row.classList.add("dragging");
+    });
+    row.addEventListener("dragover",e=>{if(draggedRusk&&draggedRusk!==entry.id&&!busy){e.preventDefault();e.dataTransfer.dropEffect="move";row.classList.add("drag-over");}});
+    row.addEventListener("dragleave",()=>row.classList.remove("drag-over"));
+    row.addEventListener("drop",e=>{
+      if(!draggedRusk)return;
+      e.preventDefault();const movedId=draggedRusk,from=ruskDraft.findIndex(x=>x.id===movedId);draggedRusk=null;
+      root.querySelectorAll(".drag-over,.dragging").forEach(el=>el.classList.remove("drag-over","dragging"));moveRusk(from,i,movedId,"input");
+    });
+    handle.addEventListener("dragend",()=>{draggedRusk=null;root.querySelectorAll(".drag-over,.dragging").forEach(el=>el.classList.remove("drag-over","dragging"));});
+    row.append(handle,field,controls);root.append(row);
+  });
+  target?.focus();
+}
+$("rusk-add").onclick=()=>{if(busy||ruskDraft.length>=100)return;const entry={id:uid(),text:""};ruskDraft.push(entry);setMessage("rusk-message","");renderRusk(entry.id,"input");};
+$("rusk-reset").onclick=()=>{if(!busy&&confirm("未公開のセリフ編集を破棄しますか？"))selectRusk();};
+$("rusk-form").onsubmit=e=>{
+  e.preventDefault();
+  if(busy||!revision||conflicted||!$("rusk-form").reportValidity())return;
+  if(!confirm("ラスクのセリフと表示順を公開しますか？"))return;
+  send("ruskLines","upsert",{id:"ruskLines",lines:ruskDraft.map(entry=>entry.text.trim())});
+};
+function tab(type){for(const key of ["works","notes","profile","rusk"]){$(key+"-tab").setAttribute("aria-selected",String(key===type));$("admin-"+key).hidden=key!==type;}}
+for(const key of ["works","notes","profile","rusk"])$(key+"-tab").onclick=()=>tab(key);
 function displayURL(src){if(typeof src!=="string")return "";if(src.startsWith("blob:"))return src;if(/^\/(assets|media)\//.test(src))return "https://nanoha.me"+src;return safe(src)||"";}
-function lock(on){busy=on;document.querySelectorAll(".workspace").forEach(el=>el.inert=on);document.querySelectorAll("#work-form button[type=submit],#note-form button[type=submit],#profile-form button[type=submit],#delete-work,#delete-note").forEach(b=>b.disabled=on||!revision||conflicted);}
+function lock(on){busy=on;document.querySelectorAll(".workspace").forEach(el=>el.inert=on);document.querySelectorAll("#work-form button[type=submit],#note-form button[type=submit],#profile-form button[type=submit],#rusk-form button[type=submit],#delete-work,#delete-note").forEach(b=>b.disabled=on||!revision||conflicted);}
 async function refreshStorage(){try{const r=await fetch("/api/storage",{cache:"no-store"});if(!r.ok)throw Error();const d=await r.json();r2Ready=d.enabled;$("storage-status").textContent=d.enabled?"R2 動画・音声："+(d.used/1e9).toFixed(3)+" / 9 GB"+(d.used>=d.limit?"｜上限到達・新規投稿停止":d.used>=d.warning?"｜7 GBを超えました。残り容量に注意":"｜無料枠内を目標に運用"):"R2未接続：写真・文章とリンクは投稿できます。動画・音声ファイルは接続後に追加できます。";}catch{r2Ready=false;$("storage-status").textContent="R2容量を確認できないため、動画・音声ファイルの追加を停止しています。";}}
-async function load(){lock(true);try{const r=await fetch("/api/content",{cache:"no-store"});const d=await r.json();if(!r.ok)throw Error(d.error||"取得に失敗しました");state=d.data;revision=d.revision;conflicted=false;selectWork(null);selectNote(null);selectProfile();$("connection").textContent="GitHub接続済み";await refreshStorage();}catch(e){$("connection").textContent=e.message;setMessage("work-message",e.message,true);setMessage("note-message",e.message,true);setMessage("profile-message",e.message,true);}finally{lock(false)}}
-async function send(type,action,item){if(busy||!revision||conflicted)return;const prefix=type==="works"?"work":type==="profile"?"profile":"note";lock(true);setMessage(prefix+"-message","GitHubに保存中…");
-  const form=new FormData();const copy={...item};if(type!=="profile"&&action!=="delete")copy.media=item.media.map((m,i)=>{if(m.file){const upload="file"+i;form.append(upload,m.file,m.file.name||m.name);const result={kind:m.kind,name:m.name,upload};if(m.posterFile){result.posterUpload="poster"+i;form.append(result.posterUpload,m.posterFile,"poster.jpg");}return result;}return {kind:m.kind,name:m.name,src:m.src,...(m.poster?{poster:m.poster}:{})};});form.append("payload",JSON.stringify({revision,type,action,id:item.id,item:copy}));
-  try{const r=await fetch("/api/content",{method:"POST",headers:{"X-Tori-Admin":"1"},body:form});const d=await r.json();if(!r.ok){if(r.status===409)conflicted=true;throw Error(d.error||"保存に失敗しました");}state=d.data;revision=d.revision;listWorks();listNotes();if(type==="works")selectWork(action==="delete"?null:item.id);else if(type==="notes")selectNote(action==="delete"?null:item.id);else selectProfile();await refreshStorage();setMessage(prefix+"-message","GitHubに保存しました。Cloudflareの公開反映まで少しお待ちください。");}catch(e){setMessage(prefix+"-message",e.message,true);}finally{lock(false)}
+async function load(){lock(true);try{const r=await fetch("/api/content",{cache:"no-store"});const d=await r.json();if(!r.ok)throw Error(d.error||"取得に失敗しました");state=d.data;revision=d.revision;conflicted=false;selectWork(null);selectNote(null);selectProfile();selectRusk();$("connection").textContent="GitHub接続済み";await refreshStorage();}catch(e){$("connection").textContent=e.message;setMessage("work-message",e.message,true);setMessage("note-message",e.message,true);setMessage("profile-message",e.message,true);setMessage("rusk-message",e.message,true);}finally{lock(false)}}
+async function send(type,action,item){if(busy||!revision||conflicted)return;const prefix=type==="works"?"work":type==="profile"?"profile":type==="ruskLines"?"rusk":"note";lock(true);setMessage(prefix+"-message","GitHubに保存中…");
+  const form=new FormData();const copy={...item};if(["works","notes"].includes(type)&&action!=="delete")copy.media=item.media.map((m,i)=>{if(m.file){const upload="file"+i;form.append(upload,m.file,m.file.name||m.name);const result={kind:m.kind,name:m.name,upload};if(m.posterFile){result.posterUpload="poster"+i;form.append(result.posterUpload,m.posterFile,"poster.jpg");}return result;}return {kind:m.kind,name:m.name,src:m.src,...(m.poster?{poster:m.poster}:{})};});form.append("payload",JSON.stringify({revision,type,action,id:item.id,item:copy}));
+  try{const r=await fetch("/api/content",{method:"POST",headers:{"X-Tori-Admin":"1"},body:form});const d=await r.json();if(!r.ok){if(r.status===409)conflicted=true;throw Error(d.error||"保存に失敗しました");}state=d.data;revision=d.revision;listWorks();listNotes();if(type==="works")selectWork(action==="delete"?null:item.id);else if(type==="notes")selectNote(action==="delete"?null:item.id);else if(type==="profile")selectProfile();else if(type==="ruskLines")selectRusk();await refreshStorage();setMessage(prefix+"-message","GitHubに保存しました。Cloudflareの公開反映まで少しお待ちください。");}catch(e){setMessage(prefix+"-message",e.message,true);}finally{lock(false)}
 }
 // Private drafts use this browser's IndexedDB, never GitHub. One draft per content type.
 function db(){return new Promise((resolve,reject)=>{const r=indexedDB.open("tori-no-su-drafts",1);r.onupgradeneeded=()=>r.result.createObjectStore("drafts");r.onsuccess=()=>resolve(r.result);r.onerror=()=>reject(r.error);})}
 async function draft(type,save){const prefix=type==="works"?"work":"note";try{const d=await db();if(save){const item=type==="works"?collectWork():collectNote();await new Promise((resolve,reject)=>{const tx=d.transaction("drafts","readwrite");tx.objectStore("drafts").put({item,revision,editing:type==="works"?editingWork:editingNote},type);tx.oncomplete=resolve;tx.onerror=()=>reject(tx.error);});setMessage(prefix+"-message","この端末に下書きを保存しました（未公開）。");}else{const saved=await new Promise((resolve,reject)=>{const r=d.transaction("drafts").objectStore("drafts").get(type);r.onsuccess=()=>resolve(r.result);r.onerror=()=>reject(r.error);});if(!saved){setMessage(prefix+"-message","下書きはありません。");return;}const item=saved.item;if(saved.editing&&saved.revision!==revision&&!confirm("保存した時点から公開データが変わっています。下書きを開きますか？ 上書き前に内容を確認してください。"))return;if(type==="works"){selectWork(saved.editing);$("work-title").value=item.title;$("work-subtitle").value=item.subtitle??$("work-subtitle").value;setWorkDate(item.date);$("work-description").value=item.text;$("work-tags").value=item.tags.join("、");media=restoreMedia(item.media);renderMedia();}else{selectNote(saved.editing);$("note-title").value=item.title;$("note-text").value=item.text;$("note-tags").value=item.tags.join("、");$("note-year").value=item.year;$("note-date").value=item.date;noteMedia=restoreMedia(item.media);renderMedia("note");}setMessage(prefix+"-message","下書きを開きました。");}d.close();}catch(e){setMessage(prefix+"-message","下書きを操作できませんでした。ブラウザの保存設定を確認してください。",true);}}
 $("work-draft").onclick=()=>{if(checkWorkDate())draft("works",true)};$("work-restore").onclick=()=>draft("works",false);
 $("note-draft").onclick=()=>draft("notes",true);$("note-restore").onclick=()=>draft("notes",false);
-selectWork(null);selectNote(null);selectProfile();load();
+selectWork(null);selectNote(null);selectProfile();selectRusk();load();
 })();
 
 

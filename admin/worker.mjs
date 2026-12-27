@@ -114,6 +114,14 @@ function validateProfile(item){
   });
   return {name:str(item.name,100,true),email,headline:str(item.headline,250),bio:str(item.bio,5000),stays};
 }
+function validateRuskLines(item){
+  const lines=item?.lines;
+  if(!Array.isArray(lines)||lines.length<1||lines.length>100)fail(400,"セリフは1〜100件にしてください。");
+  return lines.map(line=>{
+    if(typeof line!=="string"||/[\r\n]/.test(line)||line.length>100||!line.trim())fail(400,"セリフは1件につき100文字以内で入力してください。");
+    return line.trim();
+  });
+}
 async function publish(request,env){
   const length=Number(request.headers.get("content-length"));
   if(length>MAX_TOTAL+1024*1024)fail(413,"添付の合計が大きすぎます。");
@@ -123,13 +131,16 @@ async function publish(request,env){
   while(true){const {done,value}=await reader.read();if(done)break;size+=value.length;if(size>MAX_TOTAL+1024*1024){await reader.cancel();fail(413,"添付の合計が大きすぎます。");}chunks.push(value);}
   let form;try{form=await new Response(new Blob(chunks),{headers:{"Content-Type":request.headers.get("Content-Type")||""}}).formData();}catch{fail(400,"投稿データを読み込めません。");}
   let payload;try{payload=JSON.parse(form.get("payload"));}catch{fail(400,"投稿データが不正です。");}
-  if(!["works","notes","profile","workTagOrder"].includes(payload?.type)||!["upsert","delete"].includes(payload.action)||!shaOK(payload.revision)||!idOK(payload.id)||(["profile","workTagOrder"].includes(payload.type)&&(payload.action!=="upsert"||payload.id!==payload.type)))fail(400,"投稿データが不正です。");
+  if(!["works","notes","profile","workTagOrder","ruskLines"].includes(payload?.type)||!["upsert","delete"].includes(payload.action)||!shaOK(payload.revision)||!idOK(payload.id)||(["profile","workTagOrder","ruskLines"].includes(payload.type)&&(payload.action!=="upsert"||payload.id!==payload.type)))fail(400,"投稿データが不正です。");
   const snap=await snapshot(env);if(snap.revision!==payload.revision)fail(409,"AIまたは別の端末から更新されています。再読み込みしてください。");
   const tree=[],r2Uploads=[];
   const priorOrder=payload.type==="works"?orderedWorkTags(snap.data.works,snap.data.workTagOrder):null;
   if(payload.type==="workTagOrder"){
     if([...form.keys()].some(key=>key!=="payload"))fail(400,"タグの並べ替えに添付は不要です。");
     snap.data.workTagOrder=orderedWorkTags(snap.data.works,tagList(payload.item?.order));
+  }else if(payload.type==="ruskLines"){
+    if([...form.keys()].some(key=>key!=="payload"))fail(400,"ラスクのセリフに添付は不要です。");
+    snap.data.ruskLines=validateRuskLines(payload.item);
   }else if(payload.type==="profile"){
     snap.data.profile=validateProfile(payload.item);
   }else{
@@ -213,7 +224,7 @@ export default {async fetch(request,env,ctx){
     return new Response(response.body,{status:response.status,headers});
   }catch(e){if(e instanceof Problem||Number.isInteger(e.status)&&e.status>=400&&e.status<600)return json({error:e.message},e.status);return json({error:"管理室でエラーが発生しました。"},500);}
 }};
-export {validateItem,validateProfile,authenticate,mediaURL,publish};
+export {validateItem,validateProfile,validateRuskLines,authenticate,mediaURL,publish};
 
 
 

@@ -37,6 +37,9 @@ dialog{border:1px solid var(--line);border-radius:13px;background:var(--paper);c
 .tag-order-controls{display:flex;gap:5px;flex-shrink:0}.tag-order-controls button{min-width:44px;min-height:44px;padding:5px;font-size:17px}
 .tag-order-fixed{background:transparent;color:var(--muted)}.tag-order-fixed small{font-size:11px;white-space:nowrap}
 @media(pointer:coarse){.tag-order-handle{display:none}}
+/* Rusk's ordered greetings: one compact editor, matching the existing admin panels. */
+.rusk-list{display:grid;gap:10px;margin:16px 0}.rusk-row{display:grid;grid-template-columns:25px minmax(0,1fr) auto;align-items:center;gap:10px;padding:12px;border:1px solid var(--line);border-radius:9px;background:var(--paper);min-width:0}.rusk-row:first-child{border-color:#bcaa8c;background:#f1ecdf}.rusk-row.drag-over{outline:2px dashed #b09b6e;outline-offset:2px}.rusk-row.dragging{opacity:.45}.rusk-drag{cursor:grab;color:var(--muted);font-size:24px;text-align:center;user-select:none;line-height:1}.rusk-field{min-width:0;margin:0}.rusk-field label{display:block;font-size:12px;font-weight:750;margin-bottom:5px}.rusk-field input{width:100%;min-width:0;background:var(--white)}.rusk-controls{display:flex;align-items:center;gap:5px;flex-wrap:nowrap}.rusk-controls button{padding:6px 9px;min-height:40px;min-width:40px}.rusk-count{margin:0;font-size:12px;color:var(--muted)}.rusk-add{margin-bottom:8px}
+@media(max-width:580px){.rusk-row{grid-template-columns:20px minmax(0,1fr);gap:7px;padding:10px}.rusk-field input{font-size:16px}.rusk-controls{grid-column:2;justify-content:flex-end}.rusk-controls button{min-height:44px;min-width:44px}.rusk-add{width:100%}}
 </style>
 </head>
 <body>
@@ -44,7 +47,7 @@ dialog{border:1px solid var(--line);border-radius:13px;background:var(--paper);c
 <header class="header"><div class="brand">tori-no-su<small>とりのす管理室</small></div><span class="state"><span id="connection">接続を確認中…</span></span></header>
 <p class="notice">下書きはこの端末だけに保存。公開するとGitHubに記録され、サイトへ反映されます。公開したファイルは削除後もGitHubの履歴に残ることがあります。 <a href="https://nanoha.me/" target="_blank" rel="noopener noreferrer">公開サイトを見る ↗</a></p>
 <div class="notice" id="storage-status" role="status" aria-live="polite">R2容量を確認中…</div>
-<nav class="nav" aria-label="管理メニュー" role="tablist"><button class="tab" id="works-tab" aria-selected="true" role="tab" aria-controls="admin-works">WORKS</button><button class="tab" id="notes-tab" aria-selected="false" role="tab" aria-controls="admin-notes">ふせんの日々</button><button class="tab" id="profile-tab" aria-selected="false" role="tab" aria-controls="admin-profile">プロフィール</button></nav>
+<nav class="nav" aria-label="管理メニュー" role="tablist"><button class="tab" id="works-tab" aria-selected="true" role="tab" aria-controls="admin-works">WORKS</button><button class="tab" id="notes-tab" aria-selected="false" role="tab" aria-controls="admin-notes">ふせんの日々</button><button class="tab" id="profile-tab" aria-selected="false" role="tab" aria-controls="admin-profile">プロフィール</button><button class="tab" id="rusk-tab" aria-selected="false" role="tab" aria-controls="admin-rusk">ラスク</button></nav>
 <div id="admin-works" role="tabpanel" aria-labelledby="works-tab" class="workspace">
 <section class="panel"><div class="headrow"><h2>作品一覧</h2><button class="secondary" id="new-work" type="button">＋ 追加</button></div><button class="light work-tag-open" type="button" id="work-tag-order-open">↕ タグの表示順を変更</button><input id="work-search" class="search" placeholder="作品名・タグ・日付で検索" aria-label="作品検索"><p class="count" id="work-count"></p><div class="list" id="work-list"></div></section>
 <section class="panel"><div class="headrow"><h1 id="work-heading">作品を追加</h1></div>
@@ -94,6 +97,18 @@ dialog{border:1px solid var(--line);border-radius:13px;background:var(--paper);c
 <div class="actions"><button class="light" id="profile-preview" type="button">プレビュー</button><button class="light" id="profile-reset" type="button">公開中の内容に戻す</button><button class="primary" type="submit">公開する</button></div>
 <p class="message" id="profile-message" role="status"></p>
 </form></section></div>
+<div id="admin-rusk" role="tabpanel" aria-labelledby="rusk-tab" class="workspace profile-workspace" hidden>
+<section class="panel">
+  <div class="headrow"><h1>ラスクのセリフ</h1><p id="rusk-count" class="rusk-count"></p></div>
+  <p class="hint">おやつ箱を押すたびに、上から順番に話します。最後まで話したら最初に戻ります。</p>
+  <form id="rusk-form">
+    <div class="rusk-list" id="rusk-list" aria-label="セリフの表示順"></div>
+    <button type="button" class="secondary rusk-add" id="rusk-add">＋ セリフを追加</button>
+    <p class="hint">ドラッグ、または上下ボタンで順番を変更できます。1件100文字まで・最大100件。</p>
+    <div class="actions"><button class="light" id="rusk-reset" type="button">公開中の内容に戻す</button><button class="primary" type="submit">公開する</button></div>
+    <p class="message" id="rusk-message" role="status"></p>
+  </form>
+</section></div>
 </div>
 <dialog id="work-tag-order-dialog" aria-labelledby="work-tag-order-heading">
 <div class="preview-header"><h2 id="work-tag-order-heading">WORKS タグの表示順</h2><button type="button" class="light" id="work-tag-order-close">閉じる</button></div>

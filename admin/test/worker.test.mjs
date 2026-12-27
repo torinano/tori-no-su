@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import worker,{validateItem,validateProfile,authenticate,mediaURL,publish} from "../worker.mjs";
+import worker,{validateItem,validateProfile,validateRuskLines,authenticate,mediaURL,publish} from "../worker.mjs";
 const env={ACCESS_TEAM_DOMAIN:"https://test.cloudflareaccess.com",ACCESS_AUD:"aud-test",ADMIN_EMAIL:"owner@example.com",GITHUB_TOKEN:"dummy"};
 const origFetch=globalThis.fetch;
 const rev="a".repeat(40), newRev="b".repeat(40);
@@ -168,4 +168,42 @@ test("WORKS tag order is saved independently, and ignores duplicate or unused ta
    const legacy=await (await publish(req(newWork),env)).json();
    assert.deepEqual(legacy.data.workTagOrder,["音楽","教材","制作","新しいタグ"]);
  }finally{globalThis.fetch=origFetch;}
+});
+
+test("Rusk validates ordered text and permits intentional repeats",()=>{
+  assert.deepEqual(validateRuskLines({lines:["  最初のセリフ。  ","次。","次。"]}),["最初のセリフ。","次。","次。"]);
+  for(const lines of [null,42,[],[" "],[1],["a\nb"],["x".repeat(101)],Array(101).fill("ひとこと")]){
+    assert.throws(()=>validateRuskLines({lines}),e=>e.status===400);
+  }
+});
+test("Rusk publish preserves other content and rejects invalid or stale requests",async()=>{
+  const previous={works:[item],notes:[{id:"note-kept"}],profile:{name:"七晴"},workTagOrder:["音楽"],ruskLines:["旧セリフ。"]};
+  let calls=[];
+  globalThis.fetch=async(url,init)=>{
+    const p=url.split("/tori-no-su")[1];calls.push([p,init.method,init.body&&JSON.parse(init.body)]);
+    if(p==="/git/ref/heads/main")return Response.json({object:{sha:rev}});
+    if(p.startsWith("/contents/"))return Response.json({encoding:"base64",content:Buffer.from(JSON.stringify(previous)).toString("base64")});
+    if(p.startsWith("/git/commits/"))return Response.json({tree:{sha:"c".repeat(40)}});
+    if(p==="/git/trees")return Response.json({sha:"d".repeat(40)});
+    if(p==="/git/commits")return Response.json({sha:newRev});
+    if(p==="/git/refs/heads/main")return Response.json({object:{sha:newRev}});
+    throw Error("unmocked: "+p);
+  };
+  try{
+    const greeting={id:"ruskLines",lines:["次の言葉。","こんにちは。","次の言葉。"]};
+    const result=await (await publish(req(greeting,"upsert","ruskLines"),env)).json();
+    assert.deepEqual(result.data,{...previous,ruskLines:greeting.lines});
+    const tree=calls.find(c=>c[0]==="/git/trees")[2].tree;
+    assert.equal(tree.length,1);assert.deepEqual(JSON.parse(tree[0].content),result.data);
+    assert.deepEqual(calls.at(-1)[2],{sha:newRev,force:false});
+    calls=[];await assert.rejects(publish(req(greeting,"upsert","ruskLines",newRev),env),e=>e.status===409);assert.equal(calls.length,2);
+    calls=[];await assert.rejects(publish(req(greeting,"delete","ruskLines"),env),e=>e.status===400);assert.equal(calls.length,0);
+    await assert.rejects(publish(req({...greeting,lines:[]},"upsert","ruskLines"),env),e=>e.status===400);
+    const form=new FormData();
+    form.append("payload",JSON.stringify({revision:rev,type:"ruskLines",action:"upsert",id:"ruskLines",item:greeting}));form.append("unexpected",new Blob(["file"]),"file.txt");
+    await assert.rejects(publish(new Request("https://admin.nanoha.me/api/content",{method:"POST",body:form}),env),e=>e.status===400);
+    previous.ruskLines=greeting.lines;
+    const updated=await (await publish(req({...item,title:"作品を更新"}),env)).json();
+    assert.deepEqual(updated.data.ruskLines,greeting.lines);
+  }finally{globalThis.fetch=origFetch;}
 });

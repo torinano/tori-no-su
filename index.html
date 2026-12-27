@@ -32,7 +32,7 @@
   --line:#d8d3c8;--content:560px;--section-gap:clamp(100px,19vw,138px);
 }
 *{box-sizing:border-box}
-html{scroll-behavior:smooth}
+html{scroll-behavior:auto}
 body{margin:0;color:var(--ink);background-color:var(--paper);background-image:radial-gradient(circle at 13% 23%,rgba(85,67,30,.022) 0 0.6px,transparent 1px),radial-gradient(circle at 53% 71%,rgba(85,67,30,.022) 0 0.6px,transparent 1px);background-size:8px 11px,11px 9px;font-family:-apple-system,BlinkMacSystemFont,"Hiragino Kaku Gothic ProN","Hiragino Sans","Noto Sans JP","Yu Gothic",Meiryo,sans-serif;font-weight:600;line-height:1.85;letter-spacing:.025em;-webkit-font-smoothing:antialiased}
 a{color:inherit;text-decoration:none}
 a:focus-visible,button:focus-visible{outline:3px solid var(--blue);outline-offset:5px}
@@ -210,7 +210,7 @@ html,body{max-width:100%;overflow-x:hidden}
 .wall-construction p{font-size:22px;font-weight:750;letter-spacing:.08em;margin:0}
 /* The original hand-drawn footer art is reused as three independent scene layers. */
 .footer{--footer-ink:#22211e;width:100%;margin:0;padding:0;container-type:inline-size}
-.footer-hill{--scene-width:max(780px,100vw);--u:calc(var(--scene-width) / 2172);--ground:calc(var(--u) * 145);--dog-w:calc(var(--u) * 300);--treat-w:clamp(116px,11.5vw,174px);--treat-h:calc(var(--treat-w) * 377 / 424);position:relative;height:max(286px,24vw,calc(var(--ground) + max(var(--dog-w) * .484375,var(--treat-h)) + 100px));overflow:hidden;isolation:isolate;background:var(--paper)}
+.footer-hill{--scene-width:max(780px,100vw);--u:calc(var(--scene-width) / 2172);--ground:calc(var(--u) * 145);--dog-w:calc(var(--u) * 300);--treat-w:clamp(116px,11.5vw,174px);--treat-h:calc(var(--treat-w) * 377 / 424);position:relative;height:max(286px,24vw,calc(var(--ground) + max(var(--dog-w) * .484375,var(--treat-h)) + var(--speech-reserve,100px)));overflow:hidden;isolation:isolate;background:var(--paper)}
 /* Only the empty right-hand stretch of the original hill is shown behind the sprites. */
 .footer-terrain{position:absolute;inset:0;background:url("/assets/nanohana-footer-landscape.webp") no-repeat right bottom;background-size:300% calc(var(--scene-width) / 3)}
 .footer-sprite{position:absolute;bottom:var(--ground);background-image:url("/assets/nanohana-footer-landscape.webp");background-repeat:no-repeat;background-size:var(--scene-width) calc(var(--scene-width) / 3);mix-blend-mode:darken;pointer-events:none}
@@ -226,7 +226,7 @@ html,body{max-width:100%;overflow-x:hidden}
 .footer-treat img{display:block;width:100%;height:auto;pointer-events:none}
 .footer-treat:hover:not([aria-disabled=true]){filter:brightness(1.05)}
 .footer-treat[aria-disabled=true]{cursor:default}
-.footer-speech{position:absolute;z-index:4;left:50%;bottom:calc(var(--ground) + max(var(--dog-w) * .484375,var(--treat-h)) + 14px);transform:translateX(-50%);width:max-content;max-width:min(290px,calc(100% - 36px));padding:11px 16px;border:0;border-radius:15px;background:#fff;color:var(--ink);font-size:clamp(12px,3.45vw,14px);font-weight:650;line-height:1.7;letter-spacing:.01em;text-align:left;pointer-events:none;animation:footer-speech-in .26s ease both}
+.footer-speech{position:absolute;z-index:4;left:50%;bottom:calc(var(--ground) + max(var(--dog-w) * .484375,var(--treat-h)) + 14px);transform:translateX(-50%);width:max-content;max-width:min(290px,calc(100% - 36px));padding:11px 16px;border:0;border-radius:15px;background:#fff;color:var(--ink);font-size:clamp(12px,3.45vw,14px);font-weight:650;line-height:1.7;letter-spacing:.01em;text-align:left;overflow-wrap:anywhere;pointer-events:none;animation:footer-speech-in .26s ease both}
 .footer-speech::after{content:"";position:absolute;left:clamp(14px,calc(50% - var(--treat-w) / 2 - 22px),calc(100% - 22px));bottom:-9px;border-left:7px solid transparent;border-right:7px solid transparent;border-top:10px solid #fff;transform:rotate(8deg)}
 @keyframes footer-speech-in{from{opacity:0;transform:translate(-50%,4px)}to{opacity:1;transform:translate(-50%,0)}}
 .footer-sr-only{position:absolute;width:1px;height:1px;padding:0;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;clip-path:inset(50%);border:0}
@@ -614,9 +614,14 @@ button.media-cover{padding:0;border:0;cursor:pointer;text-align:center;color:inh
 
 
 <script>
+// Keep fragment history without the browser performing an automatic animated scroll.
+if("scrollRestoration" in history)history.scrollRestoration="manual";
+// One public-content request feeds both the galleries and the footer visitor.
+const toriContentReady=(async()=>{try{const r=await fetch("/content.json",{cache:"no-cache"});if(!r.ok)throw Error();return await r.json();}catch{return null;}})();
 (async () => {
   "use strict";
-  let data; let loadFailed=false; try { const r=await fetch("/content.json",{cache:"no-cache"}); if(!r.ok) throw Error(); data=await r.json(); } catch { data={works:[],notes:[]}; loadFailed=true; }
+  const loaded=await toriContentReady;
+  let data=loaded||{works:[],notes:[]},loadFailed=!loaded;
   const allowed = new Set(["home","work","wall-2025","wall-2026"]);
   function add(parent,tag,className,value){
     if(value == null || value === "") return;
@@ -927,13 +932,87 @@ button.media-cover{padding:0;border:0;cursor:pointer;text-align:center;color:inh
       container.append(card);
     });
   }
-  function showView(focus=false){
-    let id=location.hash.slice(1)||"home";
-    if(!allowed.has(id)) id="home";
-    document.querySelectorAll("[data-view]").forEach(view=>{view.hidden=view.id!==id});
-    const title=id==="home"?"":document.querySelector("#"+id+" h1").textContent+" | ";
-    document.title=title+"tori-no-su｜とりぐちなのはのす";
-    if(focus){window.scrollTo(0,0);document.querySelector("#"+id+" h1")?.focus({preventScroll:true});}
+  // Hash links remain shareable, but route changes use ordinary, instant page navigation.
+  // Scroll positions belong to history entries, so Back/Forward restore the view that was left.
+  function setupNavigation(){
+    const positions=new Map(),returnFocus=new Map();
+    let current=null,lastHomeY=0,serial=0,returning=false;
+    function route(){
+      const id=location.hash.slice(1)||"home";
+      return allowed.has(id)?id:"home";
+    }
+    const entryFor=(id,y=0,fromHome=false)=>({id,key:Date.now()+"-"+(++serial),y,fromHome});
+    function storedEntry(id){
+      const entry=history.state?.toriView;
+      return entry&&entry.id===id&&typeof entry.key==="string"?entry:null;
+    }
+    function remember(persist=false){
+      if(!current)return;
+      const y=Math.max(0,window.scrollY);
+      positions.set(current.key,y);
+      if(current.id==="home")lastHomeY=y;
+      if(persist&&storedEntry(current.id)?.key===current.key){
+        current={...current,y};
+        history.replaceState({...history.state,toriView:current},"",location.href);
+      }
+    }
+    function show(entry,focus=false){
+      current=entry;
+      const id=entry.id;
+      document.querySelectorAll("[data-view]").forEach(view=>{view.hidden=view.id!==id});
+      const heading=document.querySelector("#"+id+" h1");
+      document.title=(id==="home"?"":heading.textContent+" | ")+"tori-no-su｜とりぐちなのはのす";
+      const y=positions.get(entry.key)??entry.y??0;
+      if(focus){
+        const target=returnFocus.get(entry.key);
+        if(target?.isConnected)target.focus({preventScroll:true});
+        else if(id!=="home")heading?.focus({preventScroll:true});
+      }
+      window.scrollTo({left:0,top:y,behavior:"instant"});
+      positions.set(entry.key,window.scrollY);
+      if(id==="home")lastHomeY=window.scrollY;
+    }
+    function locationChanged(){
+      returning=false;
+      const id=route();
+      let entry=storedEntry(id);
+      if(entry?.key===current?.key)return;
+      if(!entry){
+        entry=entryFor(id,id==="home"?lastHomeY:0);
+        history.replaceState({...history.state,toriView:entry},"",location.href);
+      }
+      show(entry,true);
+    }
+    function navigate(id,link){
+      if(returning||id===current.id)return;
+      remember(true);
+      if(link)returnFocus.set(current.key,link);
+      if(id==="home"&&current.fromHome){
+        returning=true;
+        history.back();
+        return;
+      }
+      const entry=entryFor(id,id==="home"?lastHomeY:0,current.id==="home"&&id!=="home");
+      history.pushState({toriView:entry},"","#"+id);
+      show(entry,true);
+    }
+    const initial=storedEntry(route())||entryFor(route());
+    history.replaceState({...history.state,toriView:initial},"",location.href);
+    show(initial);
+    document.addEventListener("click",event=>{
+      if(event.defaultPrevented||event.button!==0||event.metaKey||event.ctrlKey||event.shiftKey||event.altKey)return;
+      const link=event.target.closest?.("a[href]");
+      const href=link?.getAttribute("href");
+      if(!href?.startsWith("#")||link.hasAttribute("download")||(link.target&&link.target!=="_self"))return;
+      const id=href.slice(1);
+      if(!allowed.has(id))return;
+      event.preventDefault();
+      navigate(id,link);
+    });
+    window.addEventListener("scroll",()=>remember(),{passive:true});
+    window.addEventListener("pagehide",()=>remember(true));
+    window.addEventListener("popstate",locationChanged);
+    window.addEventListener("hashchange",locationChanged);
   }
   const years=[...new Set([2025,2026,...(data.notes||[]).map(n=>Number(n.year)).filter(n=>Number.isInteger(n)&&n>=1900&&n<=2200)])].sort();
   for(const year of years){
@@ -949,8 +1028,7 @@ button.media-cover{padding:0;border:0;cursor:pointer;text-align:center;color:inh
     }
     renderWall(String(year));
   }
-  renderWorks();showView();
-  window.addEventListener("hashchange",()=>showView(true));
+  renderWorks();setupNavigation();
 
   // The tracks support touch swipes, keyboard scrolling and explicit previous/next controls.
   document.querySelectorAll("[data-carousel]").forEach(carousel=>{
@@ -998,29 +1076,21 @@ button.media-cover{padding:0;border:0;cursor:pointer;text-align:center;color:inh
   const dog=hill?.querySelector(".footer-dog-source");
   const dogCutout=hill?.querySelector(".footer-dog-cutout");
   if(!hill||!button||!visitor||!speech||!status||!dog||!dogCutout)return;
-  const lines=[
-    "寄り道こそ、散歩の本体かも。",
-    "必要のないものこそ必要。このボタンみたいな。",
-    "どうも、ラスクです。"
-  ];
-  let bag=[],last="",busy=false;
-  function nextLine(){
-    if(!bag.length){
-      bag=lines.slice();
-      for(let i=bag.length-1;i>0;i--){
-        const j=Math.floor(Math.random()*(i+1));
-        [bag[i],bag[j]]=[bag[j],bag[i]];
-      }
-      // The first visit introduces the purposefully unnecessary button.
-      if(last===""){
-        const first=bag.indexOf(lines[1]);
-        [bag[first],bag[bag.length-1]]=[bag[bag.length-1],bag[first]];
-      }else if(bag[bag.length-1]===last&&bag.length>1){
-        [bag[0],bag[bag.length-1]]=[bag[bag.length-1],bag[0]];
-      }
-    }
-    last=bag.pop();
-    return last;
+  const defaultLines=["必要のないものこそ必要。このボタンみたいな。","寄り道こそ、散歩の本体かも。","どうも、ラスクです。"];
+  const linesReady=toriContentReady.then(data=>{
+    const saved=data?.ruskLines;
+    const valid=Array.isArray(saved)&&saved.length>=1&&saved.length<=100&&saved.every(line=>typeof line==="string"&&line.trim()&&line.length<=100&&!/[\r\n]/.test(line));
+    const lines=valid?saved.map(line=>line.trim()):defaultLines;
+    // Leave the existing footer height alone for short greetings; reserve more space for longer ones.
+    const longest=Math.max(...lines.map(line=>line.length));
+    hill.style.setProperty("--speech-reserve",Math.max(100,Math.ceil(longest/14)*25+45)+"px");
+    return lines;
+  });
+  let lineIndex=0,busy=false;
+  function nextLine(lines){
+    const line=lines[lineIndex];
+    lineIndex=(lineIndex+1)%lines.length;
+    return line;
   }
   const reduced=window.matchMedia("(prefers-reduced-motion: reduce)");
   const sleep=ms=>new Promise(resolve=>setTimeout(resolve,ms));
@@ -1084,6 +1154,7 @@ button.media-cover{padding:0;border:0;cursor:pointer;text-align:center;color:inh
     button.setAttribute("aria-disabled","true");
     status.textContent="";
     try{
+      const lines=await linesReady;
       await ready;
       visitor.hidden=false;
       const width=hill.clientWidth;
@@ -1093,11 +1164,11 @@ button.media-cover{padding:0;border:0;cursor:pointer;text-align:center;color:inh
       const end=width+8;
       const speed=Math.max(82,width/7);
       await glide(start,stop,Math.max(1800,Math.min(3700,(stop-start)/speed*1000)));
-      const line=nextLine();
+      const line=nextLine(lines);
       speech.textContent=line;
       speech.hidden=false;
       status.textContent=line;
-      await sleep(Math.max(3200,Math.min(5000,1900+line.length*110)));
+      await sleep(Math.max(3200,Math.min(12000,1900+line.length*110)));
       speech.hidden=true;
       await glide(stop,end,Math.max(2200,Math.min(4700,(end-stop)/speed*1000)));
     }catch(err){

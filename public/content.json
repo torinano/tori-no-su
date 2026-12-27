@@ -1911,7 +1911,7 @@
     {
       "id": "85d24c96-4ed4-442f-8766-35ad89a67865",
       "title": "「二十歳」",
-      "text": "成人式がコロナで行けなかったので\n本と音楽が好きな両親にこんな形でカタチにしてみた\n\n好きな歌詞をいっぱい添えた\n\nラスちんかわい〜〜〜〜",
+      "text": "成人式がコロナで行けなかったので\n本と音楽が好きな両親にこんな形でカタチにしてみた\n\n最後のページにはオリジナル曲の歌詞\n\n好きな歌詞をいっぱい添えた\n\nラスちんかわい〜〜〜〜",
       "tags": [
         "音楽",
         "ものづくり",
@@ -1922,13 +1922,53 @@
       "media": [
         {
           "kind": "image",
-          "name": "IMG_8135.jpeg",
-          "src": "/media/be7d9741-5e79-4c2b-b525-11225439d0b9.webp"
+          "name": "IMG_3330.jpg",
+          "src": "/media/1eb12f01-4971-48c9-8d7b-867c225bc393.jpg"
         },
         {
           "kind": "image",
           "name": "IMG_8159.jpeg",
           "src": "/media/337c7039-04d8-4365-b865-e7e19297aa89.webp"
+        },
+        {
+          "kind": "image",
+          "name": "IMG_3331.jpg",
+          "src": "/media/a645e4e5-6b96-4417-9507-649e9716c205.jpg"
+        },
+        {
+          "kind": "image",
+          "name": "IMG_3332.jpg",
+          "src": "/media/cb9a9fea-acf7-4200-b71c-454eaf878a7e.jpg"
+        },
+        {
+          "kind": "image",
+          "name": "IMG_3333.jpg",
+          "src": "/media/996877b3-c37a-41c3-a61c-32ccd9338c2d.jpg"
+        },
+        {
+          "kind": "image",
+          "name": "IMG_3334.jpg",
+          "src": "/media/fd3e9995-4e7e-477d-8d2b-2e881359e966.jpg"
+        },
+        {
+          "kind": "image",
+          "name": "IMG_3335.jpg",
+          "src": "/media/fb3be6b4-ba90-464a-a931-f0d60b58b235.jpg"
+        },
+        {
+          "kind": "image",
+          "name": "IMG_3339.jpg",
+          "src": "/media/0523bd36-a23d-4157-877d-74a000c11f88.jpg"
+        },
+        {
+          "kind": "image",
+          "name": "IMG_3340.jpg",
+          "src": "/media/ca2b0b24-6053-4b0b-b2e9-63be0327a86f.jpg"
+        },
+        {
+          "kind": "image",
+          "name": "IMG_3341.jpg",
+          "src": "/media/a710bbf4-1cab-46d9-a3ee-1fff4b10e6e1.jpg"
         }
       ]
     },

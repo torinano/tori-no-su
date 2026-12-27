@@ -19,6 +19,53 @@
   ],
   "works": [
     {
+      "id": "9689646a-074b-4f3b-97aa-9808de4d16dc",
+      "title": "あまやどり",
+      "text": "",
+      "tags": [
+        "音楽"
+      ],
+      "subtitle": "オリジナル曲",
+      "date": "2023-02",
+      "media": [
+        {
+          "kind": "image",
+          "name": "IMG_0318.jpg",
+          "src": "/media/c23ae044-ecb0-43f7-95d9-1c221a32c334.jpg"
+        },
+        {
+          "kind": "image",
+          "name": "IMG_0317.jpg",
+          "src": "/media/728a2538-c81a-4176-a058-846a9f5461a9.jpg"
+        },
+        {
+          "kind": "image",
+          "name": "IMG_0319.jpg",
+          "src": "/media/4998c801-abdc-4b78-b885-f4ea566e950f.jpg"
+        },
+        {
+          "kind": "image",
+          "name": "084066B9-C0E4-4F7E-8451-D93B78096A74.jpg",
+          "src": "/media/f417e16f-0db8-4086-92a9-aba5b7f360ec.jpg"
+        },
+        {
+          "kind": "image",
+          "name": "FE978878-3B32-4C1B-8DE2-B7733E8A2F40.jpg",
+          "src": "/media/468cc8e4-525b-4efd-853e-21679eeab792.jpg"
+        },
+        {
+          "kind": "image",
+          "name": "7787918C-ED21-40F5-B3CA-9E4C0B76F78E.jpg",
+          "src": "/media/77f340de-4413-4fb1-945f-bc79efab2fc5.jpg"
+        },
+        {
+          "kind": "image",
+          "name": "AA68803F-8478-4F85-9170-A4E1E2399F38.jpg",
+          "src": "/media/5b5db402-3819-40ea-a6e5-1ed037628735.jpg"
+        }
+      ]
+    },
+    {
       "id": "d424f687-ac4d-4115-a7a5-1df43b9c8473",
       "title": "Chat GPT「この4年間の記録から取口七晴の１枚を作って」",
       "text": "Chat GPTが出てからの４年\n毎日いろんなことを話しては、相談しては、\n大学の課題レポートも、連絡文も、\nぜーんぶ見てもらってた。\n\nその上で出力されたと思うとおもろいなあ",

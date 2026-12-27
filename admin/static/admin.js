@@ -1,6 +1,7 @@
 import {compressVideo,beginAudio} from "./video-compression.js";
 
 import { compressImage, formatBytes, MAX_SOURCE_IMAGE_BYTES } from "./image-compression.js";
+import {imageFilesFromPaste,normalizeClipboardImages,readClipboardImages} from "./clipboard-images.js";
 (()=>{"use strict";
 const $=id=>document.getElementById(id);let state={works:[],notes:[]},revision=null,busy=false,conflicted=false;let editingWork=null,editingNote=null,media=[],noteMedia=[],r2Ready=false;
 const make=(tag,cls,val)=>{const el=document.createElement(tag);if(cls)el.className=cls;if(val!==undefined)el.textContent=val;return el;};
@@ -37,15 +38,11 @@ function collectWork(){return {id:editingWork||uid(),title:$("work-title").value
 $("new-work").onclick=()=>selectWork(null);$("work-search").oninput=listWorks;
 const uploadTypes={jpg:"image",jpeg:"image",png:"image",webp:"image",gif:"image",pdf:"pdf",ppt:"ppt",pptx:"ppt",mp3:"audio",m4a:"audio",wav:"audio",ogg:"audio",mp4:"video",webm:"video",mov:"video"};
 const MAX_UPLOAD_FILE=8*1024*1024,MAX_UPLOAD_TOTAL=20*1024*1024,MAX_UPLOAD_COUNT=12;
-for(const prefix of ["work","note"]){
-$(mediaId(prefix,"file-upload")).onchange=async e=>{
-  if(busy)return;
-  const files=Array.from(e.target.files);e.target.value="";
-  if(!files.length)return;
-  const media=mediaArray(prefix),status=$(mediaId(prefix,"upload-status")),warnings=[];
+async function processFiles(prefix,files,warnings=[]){
+  const media=mediaArray(prefix),status=$(mediaId(prefix,"upload-status"));
   const quality=$(mediaId(prefix,"video-quality")).value;
   const audio=files.some(f=>uploadTypes[f.name.split(".").at(-1).toLowerCase()]==="video")?beginAudio():null;
-  lock(true);setMessage(prefix+"-message","");let added=0,before=0,after=0;
+  setMessage(prefix+"-message","");let added=0,before=0,after=0;
   try{
     for(const [index,original] of files.entries()){
       const kind=uploadTypes[original.name.split(".").at(-1).toLowerCase()];
@@ -71,8 +68,56 @@ $(mediaId(prefix,"file-upload")).onchange=async e=>{
     }
     renderMedia(prefix);status.textContent=added?added+"件追加："+formatBytes(before)+" → "+formatBytes(after):"";
     if(warnings.length)setMessage(prefix+"-message",warnings.join("\n"),true);
-  }finally{if(audio)audio.close().catch(()=>{});lock(false);}
+  }finally{if(audio)audio.close().catch(()=>{});}
+}
+async function addFiles(prefix,files,warnings=[]){
+  if(busy||!files.length)return;
+  lock(true);
+  try{await processFiles(prefix,files,warnings);}
+  catch(error){$(mediaId(prefix,"upload-status")).textContent="ファイルの追加に失敗しました。";setMessage(prefix+"-message",error?.message||"もう一度お試しください。",true);}
+  finally{lock(false);}
+}
+function clipboardMessage(prefix,warnings){
+  $(mediaId(prefix,"upload-status")).textContent="画像を追加できませんでした。";
+  setMessage(prefix+"-message",warnings.length?warnings.join("\n"):"画像がコピーされていません。画像をコピーしてもう一度お試しください。",true);
+}
+async function pasteFromButton(prefix){
+  if(busy)return;
+  if(typeof navigator.clipboard?.read!=="function"){
+    clipboardMessage(prefix,["このブラウザーではボタンでの貼り付けに対応していません。⌘V / Ctrl+V またはファイル選択をお試しください。"]);
+    return;
+  }
+  lock(true);
+  try{
+    $(mediaId(prefix,"upload-status")).textContent="コピーした画像を確認中…";
+    const {files,warnings}=await readClipboardImages(navigator.clipboard);
+    if(!files.length){clipboardMessage(prefix,warnings);return;}
+    await processFiles(prefix,files,warnings);
+  }catch{
+    clipboardMessage(prefix,["クリップボードを読み込めませんでした。貼り付けを許可するか、⌘V / Ctrl+V またはファイル選択をお試しください。"]);
+  }finally{lock(false);}
+}
+document.addEventListener("paste",e=>{
+  if($("preview-dialog").open)return;
+  const prefix=!$("admin-works").hidden?"work":!$("admin-notes").hidden?"note":null;
+  if(!prefix)return;
+  const blobs=imageFilesFromPaste(e.clipboardData);
+  if(!blobs.length)return; // Keep ordinary text and URL pastes untouched.
+  // In a text field, preserve a normal text paste when the clipboard also has text.
+  const target=e.target;
+  if(target?.closest?.("input:not([type=file]),textarea,[contenteditable=true]")&&Array.from(e.clipboardData.types||[]).includes("text/plain"))return;
+  e.preventDefault();
+  if(busy)return;
+  const {files,warnings}=normalizeClipboardImages(blobs);
+  if(!files.length){clipboardMessage(prefix,warnings);return;}
+  void addFiles(prefix,files,warnings);
+});
+for(const prefix of ["work","note"]){
+$(mediaId(prefix,"file-upload")).onchange=e=>{
+  const files=Array.from(e.target.files||[]);e.target.value="";
+  void addFiles(prefix,files);
 };
+$(mediaId(prefix,"paste-image")).onclick=()=>pasteFromButton(prefix);
 $(mediaId(prefix,"add-url")).onclick=()=>{const kind=$(mediaId(prefix,"media-kind")).value,src=safe($(mediaId(prefix,"media-url")).value.trim());if(!src||(kind==="youtube"&&!youtubeId(src))){setMessage(prefix+"-message","有効なURLを入力してください。",true);return}mediaArray(prefix).push({kind,src,name:kind==="youtube"?"YouTube動画":src});$(mediaId(prefix,"media-url")).value="";renderMedia(prefix);setMessage(prefix+"-message","")};
 }
 $("work-form").onsubmit=e=>{e.preventDefault();if(!checkWorkDate())return;const w=collectWork();if(w.title&&confirm("この作品と添付ファイルを公開しますか？"))send("works","upsert",w);};

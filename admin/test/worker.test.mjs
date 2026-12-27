@@ -103,17 +103,21 @@ test("multiple attachments are committed with metadata atomically",async()=>{
 });
 
 
-const profile={id:"profile",name:"取口七晴",email:"owner@example.com",headline:"ことばと音と、教育と。",bio:"一行目\n二行目",stays:[{date:"2026-09",place:"長野県 北相木村",activity:"山村留学施設\n風越学園"},{date:"2025-04",place:"ミネソタ州",activity:"AuPair\n教育活動"}]};
+const profile={id:"profile",name:"取口七晴",email:"owner@example.com",hashtags:["離島・へき地教育","異年齢教育","世界の小さな学校"],headline:"ことばと音と、教育と。",bio:"一行目\n二行目",stays:[{date:"2026-09",place:"長野県 北相木村",activity:"山村留学施設\n風越学園"},{date:"2025-04",place:"ミネソタ州",activity:"AuPair\n教育活動"}]};
 test("profile validates fields, month, and ordered stays without accepting unsafe email",()=>{
  const value=validateProfile(profile);
- assert.equal(value.bio,profile.bio);assert.deepEqual(value.stays,profile.stays);assert.equal("id" in value,false);
+ assert.equal(value.bio,profile.bio);assert.deepEqual(value.stays,profile.stays);assert.deepEqual(value.hashtags,profile.hashtags);assert.equal("id" in value,false);
+ assert.deepEqual(validateProfile({...profile,hashtags:[" ＃異年齢教育 ","#短歌","異年齢教育"]}).hashtags,["異年齢教育","短歌"]);
+ assert.deepEqual(validateProfile({...profile,hashtags:[]}).hashtags,[]);
+ assert.equal("hashtags" in validateProfile({...profile,hashtags:undefined}),false);
+ for(const hashtags of [null,42,[""],["#"],["a".repeat(61)],["a\nb"],Array(31).fill("タグ")])assert.throws(()=>validateProfile({...profile,hashtags}),e=>e.status===400);
  assert.equal(validateProfile({...profile,email:"",stays:[]}).email,"");
  for(const email of ["javascript:alert(1)","x@example.com?body=bad","x@example.com\nBcc:y@example.com"])assert.throws(()=>validateProfile({...profile,email}),e=>e.status===400);
  for(const date of ["2026-00","2026-13","2026-9","2026","2201-01"])assert.throws(()=>validateProfile({...profile,stays:[{...profile.stays[0],date}]}),e=>e.status===400);
  assert.throws(()=>validateProfile({...profile,stays:[{...profile.stays[0],place:" "}]}),e=>e.status===400);
 });
 test("profile publishing preserves works and notes, uses one non-force commit and blocks stale or delete requests",async()=>{
- const previous={works:[item],notes:[{id:"n",text:"ふせん"}],profile:{name:"旧"}};
+ const previous={works:[item],notes:[{id:"n",text:"ふせん"}],profile:{name:"旧",hashtags:["以前のタグ"]}};
  let calls=[];
  globalThis.fetch=async(url,init)=>{const p=url.split("/tori-no-su")[1];calls.push([p,init.method,init.body&&JSON.parse(init.body)]);
  if(p==="/git/ref/heads/main")return Response.json({object:{sha:rev}});
@@ -130,6 +134,10 @@ test("profile publishing preserves works and notes, uses one non-force commit an
    assert.deepEqual(result.data.profile,validateProfile(profile));assert.deepEqual(calls.at(-1)[2],{sha:newRev,force:false});
    const tree=calls.find(c=>c[0]==="/git/trees")[2].tree;
    assert.equal(tree.length,1);assert.deepEqual(JSON.parse(tree[0].content),result.data);
+   const legacy=await (await publish(req({...profile,hashtags:undefined},"upsert","profile"),env)).json();
+   assert.deepEqual(legacy.data.profile.hashtags,previous.profile.hashtags);
+   const cleared=await (await publish(req({...profile,hashtags:[]},"upsert","profile"),env)).json();
+   assert.deepEqual(cleared.data.profile.hashtags,[]);
    calls=[];await assert.rejects(publish(req(profile,"upsert","profile",newRev),env),e=>e.status===409);assert.equal(calls.length,2);
    calls=[];await assert.rejects(publish(req(profile,"delete","profile"),env),e=>e.status===400);assert.equal(calls.length,0);
  }finally{globalThis.fetch=origFetch;}

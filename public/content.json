@@ -19,6 +19,44 @@
   ],
   "works": [
     {
+      "id": "6eb2904d-2792-47a9-ac5d-a7f1662f6fd6",
+      "title": "秋の制作",
+      "text": "",
+      "tags": [
+        "お絵かき",
+        "ものづくり"
+      ],
+      "subtitle": "子どもにもらった落ち葉で",
+      "date": "2025-09",
+      "media": [
+        {
+          "kind": "image",
+          "name": "IMG_0303.jpg",
+          "src": "/media/dbf86ee0-b5b1-4cf1-ad2b-3576e9987da2.jpg"
+        },
+        {
+          "kind": "image",
+          "name": "IMG_0305.jpg",
+          "src": "/media/a21b1759-7a21-47ec-8e59-875898fcbf8f.jpg"
+        },
+        {
+          "kind": "image",
+          "name": "IMG_0304.jpg",
+          "src": "/media/8a293ea9-b96f-4bcf-b11f-036e08b34fbf.jpg"
+        },
+        {
+          "kind": "image",
+          "name": "IMG_0306.jpg",
+          "src": "/media/cec4e880-a856-43d2-81ee-8fc60898f728.jpg"
+        },
+        {
+          "kind": "image",
+          "name": "IMG_0307.jpg",
+          "src": "/media/e5c0a8d8-b8f9-4479-a52c-c585bb7d2b2a.jpg"
+        }
+      ]
+    },
+    {
       "id": "4db02945-af1c-48cf-a7ef-12e0f4fbd456",
       "title": "ピアススタンド",
       "text": "",

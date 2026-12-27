@@ -79,7 +79,7 @@ function navigation(initialHash=""){
   let index=0;
   const location={get href(){return stack[index].url;},get hash(){return new URL(this.href).hash;}};
   const window={scrollY:0,scrollTo(opts){assert.equal(opts.behavior,"instant");this.scrollY=opts.top;moves.push(opts.top);},addEventListener:(type,fn)=>listeners[type]=fn};
-  const document={title:"",querySelectorAll:()=>views,querySelector:()=>({textContent:"ページ",focus(){}}),addEventListener:(type,fn)=>documentListeners[type]=fn};
+  const document={title:"",querySelectorAll:selector=>selector==="[data-view]"?views:[],querySelector:()=>({textContent:"ページ",focus(){}}),addEventListener:(type,fn)=>documentListeners[type]=fn};
   function go(delta){index+=delta;listeners.popstate();listeners.hashchange();}
   const history={
     get state(){return stack[index].state;},

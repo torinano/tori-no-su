@@ -1,3 +1,5 @@
+/*
+  X-Robots-Tag: noindex, nofollow, noimageindex
 /media/*
   X-Content-Type-Options: nosniff
   Content-Security-Policy: sandbox; default-src 'none'

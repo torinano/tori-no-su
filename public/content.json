@@ -19,6 +19,38 @@
   ],
   "works": [
     {
+      "id": "77508466-4de2-4a23-812b-6ff20333c758",
+      "title": "自作！二次燃焼コンロ",
+      "text": "外でコーヒー淹れる時に\nお湯沸かすのに良いサイズ！\n\nI LOVE 二次燃焼！",
+      "tags": [
+        "ものづくり"
+      ],
+      "subtitle": "自作着火剤も",
+      "date": "2026-10",
+      "media": [
+        {
+          "kind": "image",
+          "name": "IMG_0308.jpg",
+          "src": "/media/96dce919-4578-4e10-97d8-df4645aa0d6d.jpg"
+        },
+        {
+          "kind": "image",
+          "name": "IMG_0037.jpg",
+          "src": "/media/9acba98d-bb9e-4113-9adb-e3f1850c4980.jpg"
+        },
+        {
+          "kind": "image",
+          "name": "IMG_0039.jpg",
+          "src": "/media/22a5d92d-59b3-42c8-a2cc-4221d095ffd8.jpg"
+        },
+        {
+          "kind": "image",
+          "name": "IMG_0033.jpg",
+          "src": "/media/6773dc89-132e-4e67-9a1f-a394a4f24124.jpg"
+        }
+      ]
+    },
+    {
       "id": "6eb2904d-2792-47a9-ac5d-a7f1662f6fd6",
       "title": "秋の制作",
       "text": "",

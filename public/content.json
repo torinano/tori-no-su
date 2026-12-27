@@ -19,6 +19,28 @@
   ],
   "works": [
     {
+      "id": "d17b0b41-d887-4c0f-8b9e-eb353c777e47",
+      "title": "意識高いときの作り置き",
+      "text": "さあ、いつまで続くのでしょうか。",
+      "tags": [
+        "飯"
+      ],
+      "subtitle": "いつまで続くかが見どころ",
+      "date": "2022-06",
+      "media": [
+        {
+          "kind": "image",
+          "name": "pasted-image-my5taxxf-1.webp",
+          "src": "/media/31a2064a-828f-4732-ad4d-11aa3599fe46.webp"
+        },
+        {
+          "kind": "image",
+          "name": "pasted-image-my5tc4az-1.webp",
+          "src": "/media/cd54c8ce-c42c-4f44-a6fa-5c7bb092d543.webp"
+        }
+      ]
+    },
+    {
       "id": "99909cb5-856c-4008-9284-2dc545c16ee5",
       "title": "最強のキャンプ飯",
       "text": "最強のキャンプ飯見つけました\n\nみたらし団子に豚バラ肉を巻くのです\n\n醤油と砂糖だから\n「てりやきもち肉巻き」になります。\n\nそして、これするときは調味料もいらないから\nスーパー寄って、団子と肉買うだけでOK！\n\nそしてめちゃんこうまい！！！",

@@ -19,6 +19,22 @@
   ],
   "works": [
     {
+      "id": "d424f687-ac4d-4115-a7a5-1df43b9c8473",
+      "title": "Chat GPT「この4年間の記録から取口七晴の１枚を作って」",
+      "text": "Chat GPTが出てからの４年\n毎日いろんなことを話しては、相談しては、\n大学の課題レポートも、連絡文も、\nぜーんぶ見てもらってた。\n\nその上で出力されたと思うとおもろいなあ",
+      "tags": [
+        "ポスター"
+      ],
+      "date": "2025-06",
+      "media": [
+        {
+          "kind": "image",
+          "name": "pasted-image-my63ujj2-1.webp",
+          "src": "/media/812e51be-9181-44d5-a599-81de1357428e.webp"
+        }
+      ]
+    },
+    {
       "id": "29566f42-5c4d-42d8-82f9-cc5658ba1e76",
       "title": "Reserch Vision",
       "text": "",

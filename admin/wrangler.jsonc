@@ -15,7 +15,8 @@
   "keep_vars": true,
   "r2_buckets": [
     {
-      "binding": "MEDIA"
+      "binding": "MEDIA",
+      "bucket_name": "tori-no-su-admin-media"
     }
   ],
   "routes": [

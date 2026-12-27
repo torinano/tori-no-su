@@ -71,11 +71,11 @@ media.kind: image, youtube, pdf, ppt, audio, video, external。公開サイト�
 
 
 ## 動画・音声（Cloudflare R2）
-CloudflareのアカウントでR2を有効化済みの場合、`admin/wrangler.jsonc` の `MEDIA` バインディングを使ってWranglerの自動プロビジョニングで専用Standardの非公開バケットを作成・接続する。既存バケットを明示的に使う場合は実際のバケット名を `bucket_name` に指定する。公開開発URL・バケットの公開カスタムドメイン・S3公開資格情報は有効化しない。WorkerはFreeプランのままにする。
+CloudflareでR2を有効化し、Wranglerの自動プロビジョニングで専用バケット `tori-no-su-admin-media` を作成済み。以後は `admin/wrangler.jsonc` の `MEDIA` バインディングをこのバケット名に固定する。Standardの非公開バケットとして使用する。公開開発URL・バケットの公開カスタムドメイン・S3公開資格情報は有効化しない。WorkerはFreeプランのままにする。
 管理室の既存ドメインとCloudflare Access設定・秘密変数を維持し、以下の配信ドメインを同じWorkerに追加する。
 ```json
 "keep_vars": true,
-"r2_buckets": [{"binding":"MEDIA"}],
+"r2_buckets": [{"binding":"MEDIA","bucket_name":"tori-no-su-admin-media"}],
 "routes": [
   {"pattern":"admin.nanoha.me","custom_domain":true},
   {"pattern":"media.nanoha.me","custom_domain":true}

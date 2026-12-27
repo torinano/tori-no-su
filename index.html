@@ -298,9 +298,12 @@ html,body{max-width:100%;overflow-x:hidden}
 .works-gallery .entry-title span:first-child{min-width:0}
 .work-external-arrow{font-size:11px;color:var(--muted);margin-left:auto;flex-shrink:0}
 .works-gallery .work-date{font-size:11px;color:var(--muted);margin:4px 0 0;line-height:1.5}.works-gallery .entry-text{font-size:12px;font-weight:500;line-height:1.65;margin:6px 0 0}
-.work-tags{display:flex;flex-wrap:wrap;gap:4px 6px;margin-top:8px}
-.work-tag{background:none;border:0;padding:2px 0;color:#615e55;cursor:pointer;font-size:10.5px;font-weight:600;line-height:1.5;text-align:left}
-.work-tag:hover,.work-tag[aria-pressed="true"]{color:var(--ink);text-decoration:underline;text-underline-offset:2px}
+.work-tags{display:flex;flex-wrap:wrap;gap:5px 6px;margin-top:8px;min-width:0}
+.work-tag,.work-detail-tags .detail-tag{display:inline-block;min-width:0;max-width:100%;background:#ebe8df;border:0;border-radius:999px;color:var(--ink);font-family:inherit;font-weight:800;line-height:1.4;text-align:left;white-space:normal;overflow-wrap:anywhere}
+.work-tag{padding:4px 9px;cursor:pointer;font-size:11px}
+.work-tag:hover,.work-tag[aria-pressed="true"]{background:#ded9ce}
+.work-tag[aria-pressed="true"]{box-shadow:inset 0 0 0 1px #b6afa2}
+.work-tag:focus-visible{outline:2px solid var(--blue);outline-offset:2px}
 .work-preview-note{font-size:11px;color:var(--muted);margin:0 0 19px}
 .works-gallery:has(.empty){grid-template-columns:minmax(0,1fr)}
 .works-gallery .empty{width:100%;margin-top:12px}
@@ -333,6 +336,8 @@ body:has(#work-dialog[open]){overflow:hidden}
 .detail-date{margin:0;white-space:nowrap;font-variant-numeric:tabular-nums}
 .detail-tags{display:flex;gap:5px 10px;flex-wrap:wrap;min-width:0}
 .detail-tag{overflow-wrap:anywhere}
+.work-detail-tags{gap:6px 8px;max-width:100%}
+.work-detail-tags .detail-tag{padding:5px 10px;font-size:13px}
 .detail-body{display:grid;gap:clamp(22px,5vw,32px);min-width:0}
 .detail-description{font-size:14px;font-weight:500;line-height:2;letter-spacing:.025em;margin:0;white-space:pre-wrap;overflow-wrap:anywhere}
 .detail-photo{display:block;width:100%;height:auto;border-radius:5px}
@@ -791,7 +796,7 @@ const toriContentReady=(async()=>{try{const r=await fetch("/content.json",{cache
     if(date||tags.length){
       const meta=document.createElement("div");meta.className="detail-meta";
       if(date)add(meta,"p","detail-date",date);
-      if(tags.length){const group=document.createElement("div");group.className="detail-tags";tags.forEach(tag=>add(group,"span","detail-tag","#"+tag));meta.append(group);}
+      if(tags.length){const group=document.createElement("div");group.className=isNote?"detail-tags":"detail-tags work-detail-tags";tags.forEach(tag=>add(group,"span","detail-tag","#"+tag));meta.append(group);}
       header.append(meta);
     }
     detail.append(header);

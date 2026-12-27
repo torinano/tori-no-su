@@ -19,6 +19,44 @@
   ],
   "works": [
     {
+      "id": "4dfd0dcc-deff-41ae-aa5d-7a11bbfc5ce7",
+      "title": "島の商店とお裾分け",
+      "text": "",
+      "tags": [
+        "パワポオタクの産物",
+        "じこまん出版"
+      ],
+      "subtitle": "海士町",
+      "date": "2022-08",
+      "media": [
+        {
+          "kind": "image",
+          "name": "IMG_0486.jpg",
+          "src": "/media/73280fce-327c-43ee-8f60-add71d12794e.jpg"
+        },
+        {
+          "kind": "image",
+          "name": "IMG_1238.jpg",
+          "src": "/media/e9ced3ed-a3d5-4f2c-8d15-0658e5b3718e.jpg"
+        },
+        {
+          "kind": "image",
+          "name": "IMG_0487.jpg",
+          "src": "/media/e745ce9b-63a5-4807-8c49-33755cad9967.jpg"
+        },
+        {
+          "kind": "image",
+          "name": "IMG_0488.jpg",
+          "src": "/media/dfea4b35-b0bf-43a3-87f6-89ef7f6737b3.jpg"
+        },
+        {
+          "kind": "image",
+          "name": "IMG_1206.jpg",
+          "src": "/media/e526ef91-a863-4b42-b672-3ca35697715a.jpg"
+        }
+      ]
+    },
+    {
       "id": "fe3296b9-0567-4d7d-88e9-d5e50b67da8e",
       "title": "3D printing Design",
       "text": "",

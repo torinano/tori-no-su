@@ -36,6 +36,25 @@ test("home renders fallback tags, custom order, safe text, and empty tags withou
   assert.match(html,/\.location-toggle::before\{[^}]*border-bottom:11px solid #fff/);
 });
 
+test("phone profile keeps the design and app phrase together without changing the saved text",()=>{
+  const start=html.indexOf("  function add(parent,tag,className,value)"),end=html.indexOf("  renderProfile(data.profile);",start);
+  assert(start>=0&&end>start);
+  const bio=new Node();
+  const ctx=vm.createContext({document:{getElementById:id=>id==="profile-bio"?bio:new Node(),createElement:tag=>new Node(tag),createTextNode:text=>new Node("#text","",text)}});
+  vm.runInContext(html.slice(start,end),ctx);
+  for(const phrase of ["デザインやアプリも作ってます。","デザインやアプリも作っています。"]){
+    const copy="離島教育と小さな学校の可能性を探しています。\n同時に、音楽と短歌と"+phrase+"\nジャンルが違えど、人の光を扱いたい。";
+    ctx.renderProfile({bio:copy});
+    assert.equal(bio.children.map(n=>n.textContent).join(""),copy);
+    assert.equal(bio.children.filter(n=>n.className==="profile-bio-phrase").length,1);
+    assert.equal(bio.children.find(n=>n.className==="profile-bio-phrase").textContent,phrase);
+    assert.equal(bio.children.find(n=>n.tag==="wbr").textContent,"");
+  }
+  ctx.renderProfile({bio:"新しい自己紹介\n<b>文字列</b>"});
+  assert.deepEqual(bio.children.map(n=>[n.tag,n.textContent]),[["#text","新しい自己紹介\n<b>文字列</b>"]]);
+  assert.match(html,/\.profile-bio-phrase\{[^}]*display:inline-block[^}]*max-width:100%/);
+});
+
 test("profile editor supports default and ordered hashtags, deletion, preview, save and reset",()=>{
   const start=admin.indexOf("const defaultProfileHashtags="),end=admin.indexOf("const defaultRuskLines=",start);
   assert(start>=0&&end>start);assert.match(adminHTML,/textarea id="profile-hashtags"/);

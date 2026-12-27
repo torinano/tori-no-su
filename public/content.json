@@ -1,6 +1,40 @@
 {
   "works": [
     {
+      "id": "c012badc-3f34-4954-8ef1-5d1dfe3686ee",
+      "title": "さるくマップ",
+      "text": "",
+      "tags": [
+        "パワポオタクの産物",
+        "ポスター",
+        "教材"
+      ],
+      "subtitle": "修学旅行マップ作成",
+      "date": "2021-02",
+      "media": [
+        {
+          "kind": "image",
+          "name": "pasted-image-my5jfrf8-1.webp",
+          "src": "/media/0e2440a7-baea-4175-83cc-60c4602a0aee.webp"
+        },
+        {
+          "kind": "image",
+          "name": "pasted-image-my5jhkdt-1.webp",
+          "src": "/media/b8e55c2a-cc7c-4562-bd2d-3dfeaef09605.webp"
+        },
+        {
+          "kind": "image",
+          "name": "pasted-image-my5jiwfa-1.webp",
+          "src": "/media/9572cc7c-90f7-474a-8cce-00693f5d26a8.webp"
+        },
+        {
+          "kind": "image",
+          "name": "pasted-image-my5jj3mm-1.webp",
+          "src": "/media/4a275af0-3cda-40ff-abf8-697bb85945bb.webp"
+        }
+      ]
+    },
+    {
       "id": "da8d1baf-ba17-46bc-96ca-4fc1915159ca",
       "title": "てづくりスパイスボックス",
       "text": "一人暮らしのアパートで\nのこぎりギコギコ\nくぎをトントン\n\nてづくりの良いところは\nシンデレラフィットさせられるところ\n\n収納に合わせてではなく\n自分が使うものに合わせて\n収納を作れる\n\nきもちい！\n\nくぎが1本曲がって飛び出たけどまあいっかの心がだいじだよね",

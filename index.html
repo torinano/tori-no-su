@@ -214,13 +214,13 @@ html,body{max-width:100%;overflow-x:hidden}
 /* Only the empty right-hand stretch of the original hill is shown behind the sprites. */
 .footer-terrain{position:absolute;inset:0;background:url("/assets/nanohana-footer-landscape.webp") no-repeat right bottom;background-size:300% calc(var(--scene-width) / 3)}
 .footer-sprite{position:absolute;bottom:var(--ground);background-image:url("/assets/nanohana-footer-landscape.webp");background-repeat:no-repeat;background-size:var(--scene-width) calc(var(--scene-width) / 3);mix-blend-mode:darken;pointer-events:none}
-.footer-flower-small{width:calc(var(--u) * 145);height:calc(var(--u) * 132);background-position:calc(var(--u) * -775) calc(var(--u) * -438);clip-path:polygon(0 0,100% 0,100% 88%,64% 95%,60% 100%,50% 100%,47% 95%,0 89%);left:calc(50% - var(--u) * 100)}
-.footer-flower-tall{width:calc(var(--u) * 195);height:calc(var(--u) * 206);background-position:calc(var(--u) * -950) calc(var(--u) * -356);clip-path:polygon(0 0,100% 0,100% 39%,85% 48%,85% 90%,54% 98%,51% 100%,46% 100%,39% 95%,0 88%);left:calc(50% + var(--u) * 53)}
-.footer-flower-third{left:calc(50% + var(--u) * 255);transform:scaleX(-.87) scaleY(.87);transform-origin:bottom center}
+.footer-flower-small{width:calc(var(--u) * 145);height:calc(var(--u) * 132);background-position:calc(var(--u) * -775) calc(var(--u) * -438);clip-path:polygon(0 0,100% 0,100% 88%,64% 95%,60% 100%,50% 100%,47% 95%,0 89%);left:calc(50% - var(--u) * 245)}
+.footer-flower-tall{width:calc(var(--u) * 195);height:calc(var(--u) * 206);background-position:calc(var(--u) * -950) calc(var(--u) * -356);clip-path:polygon(0 0,100% 0,100% 39%,85% 48%,85% 90%,54% 98%,51% 100%,46% 100%,39% 95%,0 88%);left:calc(50% - var(--u) * 92)}
+.footer-flower-third{left:calc(50% + var(--u) * 110);transform:scaleX(-.87) scaleY(.87);transform-origin:bottom center}
 /* The bird and Rusk share one horizontal, linear track. The plants stay put. */
-.footer-chase{position:absolute;left:var(--chase-rest);bottom:var(--ground);width:calc(var(--u) * 485);height:0;pointer-events:none}
+.footer-chase{position:absolute;left:var(--chase-rest);bottom:var(--ground);width:calc(var(--u) * 407);height:0;pointer-events:none}
 .footer-dog{position:absolute;display:block;left:0;bottom:0;width:calc(var(--u) * 300);height:auto}
-.footer-bird{position:absolute;display:block;left:calc(var(--u) * 330);bottom:calc(var(--u) * 205);width:calc(var(--u) * 145);height:auto;transform:scaleX(-1)}
+.footer-bird{position:absolute;display:block;left:calc(var(--u) * 330);bottom:calc(var(--u) * 205);width:calc(var(--u) * 77);height:auto;transform:scaleX(-1)}
 .footer-hill.is-chase-ready .footer-chase{left:0;animation:footer-chase-across var(--chase-time) linear infinite;animation-play-state:paused;will-change:transform}
 .footer-hill.is-chase-ready.is-on-screen .footer-chase{animation-play-state:running}
 @keyframes footer-chase-across{from{transform:translate3d(calc(-100% - 4px),0,0)}to{transform:translate3d(calc(100vw + 4px),0,0)}}
@@ -594,7 +594,7 @@ button.media-cover{padding:0;border:0;cursor:pointer;text-align:center;color:inh
     <div class="footer-sprite footer-flower-small footer-flower-third" aria-hidden="true"></div>
     <div class="footer-chase" aria-hidden="true">
       <img class="footer-dog" src="/assets/rusk-looking-up.webp" width="650" height="350" alt="" decoding="async">
-      <canvas class="footer-bird" width="290" height="140"></canvas>
+      <canvas class="footer-bird" width="154" height="110"></canvas>
     </div>
   </div>
   <div class="footer-credits">
@@ -987,13 +987,25 @@ button.media-cover{padding:0;border:0;cursor:pointer;text-align:center;color:inh
   const dog=hill?.querySelector(".footer-dog");
   if(!hill||!source||!bird||!dog)return;
   try {
-    // Reuse the exact flower-carrying bird on the home screen, flipped in CSS.
+    // Reuse the home-screen bird, but isolate its body and beak from the flower stem.
     await Promise.all([source.decode(),dog.decode()]);
     const ctx=bird.getContext("2d",{willReadFrequently:true});
     if(!ctx)return;
-    ctx.drawImage(source,880,200,290,140,0,0,290,140);
-    const frame=ctx.getImageData(0,0,290,140),rgba=frame.data;
-    for(let i=0;i<rgba.length;i+=4)rgba[i+3]=Math.round(255*Math.max(0,Math.min(1,(232-rgba[i+2])/30)));
+    ctx.save();
+    ctx.beginPath();
+    ctx.moveTo(8,63);
+    ctx.lineTo(28,51);
+    ctx.lineTo(28,0);
+    ctx.lineTo(154,0);
+    ctx.lineTo(154,110);
+    ctx.lineTo(28,110);
+    ctx.lineTo(28,77);
+    ctx.closePath();
+    ctx.clip();
+    ctx.drawImage(source,1008,225,154,110,0,0,154,110);
+    ctx.restore();
+    const frame=ctx.getImageData(0,0,154,110),rgba=frame.data;
+    for(let i=0;i<rgba.length;i+=4)rgba[i+3]=Math.round(rgba[i+3]*Math.max(0,Math.min(1,(232-rgba[i+2])/30)));
     ctx.putImageData(frame,0,0);
     // Start and pause as the footer enters/leaves view, with no JS timer.
     hill.classList.add("is-chase-ready");

@@ -793,8 +793,9 @@ button.media-cover{padding:0;border:0;cursor:pointer;text-align:center;color:inh
     allButton.setAttribute("aria-pressed","true");
     allButton.addEventListener("click",()=>{selected.clear();update();});
     function toggle(tag,fromCard=false){
-      if(selected.has(tag))selected.delete(tag);
-      else selected.add(tag);
+      const wasSelected=selected.has(tag);
+      selected.clear();
+      if(!wasSelected)selected.add(tag);
       update();
       if(fromCard)buttons.get(tag)?.focus({preventScroll:true});
     }

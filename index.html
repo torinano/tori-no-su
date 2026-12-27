@@ -778,7 +778,7 @@ const toriContentReady=(async()=>{try{const r=await fetch("/content.json",{cache
     }
     if(m.kind==="audio"||m.kind==="video"){
       const group=document.createElement("div");group.className="detail-player";
-      if(m.name&&m.name!==work.title)add(group,"p","detail-player-name",m.name);
+      if(m.kind==="audio"&&m.name&&m.name!==work.title)add(group,"p","detail-player-name",m.name);
       const launch=document.createElement("button");launch.type="button";launch.className="media-cover";launch.setAttribute("aria-label",m.kind==="video"?"動画を再生":"音声を再生");fillCover(launch,m,"");
       launch.onclick=()=>{const el=document.createElement(m.kind);el.controls=true;el.preload="none";if(m.kind==="video"){el.playsInline=true;const p=safeImage(m.poster);if(p)el.poster=p;}el.src=url;launch.replaceWith(el);el.play().catch(()=>{});};group.append(launch);return group;
     }

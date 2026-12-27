@@ -2,6 +2,7 @@ import {compressVideo,beginAudio} from "./video-compression.js";
 
 import { compressImage, formatBytes, MAX_SOURCE_IMAGE_BYTES } from "./image-compression.js";
 import {imageFilesFromPaste,normalizeClipboardImages,readClipboardImages} from "./clipboard-images.js";
+import {convertPDFs,MAX_PDF_FILES,MAX_PDF_INPUT} from "./pdf-to-image.js";
 (()=>{"use strict";
 const $=id=>document.getElementById(id);let state={works:[],notes:[]},revision=null,busy=false,conflicted=false;let editingWork=null,editingNote=null,media=[],noteMedia=[],r2Ready=false;
 const make=(tag,cls,val)=>{const el=document.createElement(tag);if(cls)el.className=cls;if(val!==undefined)el.textContent=val;return el;};
@@ -98,7 +99,7 @@ async function pasteFromButton(prefix){
   }finally{lock(false);}
 }
 document.addEventListener("paste",e=>{
-  if($("preview-dialog").open)return;
+  if($("preview-dialog").open||$("pdf-dialog").open)return;
   const prefix=!$("admin-works").hidden?"work":!$("admin-notes").hidden?"note":null;
   if(!prefix)return;
   const blobs=imageFilesFromPaste(e.clipboardData);
@@ -120,6 +121,94 @@ $(mediaId(prefix,"file-upload")).onchange=e=>{
 $(mediaId(prefix,"paste-image")).onclick=()=>pasteFromButton(prefix);
 $(mediaId(prefix,"add-url")).onclick=()=>{const kind=$(mediaId(prefix,"media-kind")).value,src=safe($(mediaId(prefix,"media-url")).value.trim());if(!src||(kind==="youtube"&&!youtubeId(src))){setMessage(prefix+"-message","有効なURLを入力してください。",true);return}mediaArray(prefix).push({kind,src,name:kind==="youtube"?"YouTube動画":src});$(mediaId(prefix,"media-url")).value="";renderMedia(prefix);setMessage(prefix+"-message","")};
 }
+// Local PDF conversion dialog. Converted images bypass normal 1200px photo compression.
+let pdfPrefix="work",pdfSources=[],pdfOutputs=[],pdfURLs=[],pdfRunning=null;
+function pdfInfo(text,error=false){$("pdf-status").textContent=text;$("pdf-status").classList.toggle("error",error);}
+function clearPDFOutputs(){
+  for(const url of pdfURLs)URL.revokeObjectURL(url);
+  pdfURLs=[];pdfOutputs=[];$("pdf-output").replaceChildren();$("pdf-attach").disabled=true;
+}
+function pdfBudget(prefix){
+  const list=mediaArray(prefix);
+  return {maxCount:Math.max(0,MAX_UPLOAD_COUNT-list.filter(m=>m.file).length),maxBytes:Math.max(0,MAX_UPLOAD_TOTAL-list.reduce((sum,m)=>sum+(m.file?.size||0)+(m.posterFile?.size||0),0))};
+}
+function pdfMode(){return document.querySelector('#pdf-dialog input[name="pdf-mode"]:checked')?.value||"pages";}
+function renderPDFSources(){
+  const list=$("pdf-source-list");list.replaceChildren();
+  pdfSources.forEach((file,i)=>{
+    const row=make("div","pdf-source-item"),name=make("span","",file.name+"　"+formatBytes(file.size));row.append(name);
+    for(const [label,offset,aria] of [["↑",-1,"上へ"],["↓",1,"下へ"],["×",0,"除外"]]){
+      const b=make("button","smallbtn",label);b.type="button";b.setAttribute("aria-label",file.name+"を"+aria);
+      b.disabled=!!pdfRunning||(offset!==0&&(i+offset<0||i+offset>=pdfSources.length));
+      b.onclick=()=>{if(offset===0)pdfSources.splice(i,1);else [pdfSources[i],pdfSources[i+offset]]=[pdfSources[i+offset],pdfSources[i]];invalidatePDF();renderPDFSources();};
+      row.append(b);
+    }
+    list.append(row);
+  });
+  $("pdf-generate").disabled=!!pdfRunning||!pdfSources.length;
+}
+function invalidatePDF(){clearPDFOutputs();$("pdf-column-field").hidden=pdfMode()!=="grid";pdfInfo("");}
+function pdfControls(running){
+  $("pdf-options").querySelectorAll("input,select,button").forEach(el=>el.disabled=running);
+  $("pdf-generate").disabled=running||!pdfSources.length;
+  $("pdf-attach").disabled=running||!pdfOutputs.length;
+  $("pdf-close").textContent=running?"中止":"閉じる";
+  if(!running)renderPDFSources();
+}
+function openPDF(prefix){
+  if(busy||pdfRunning)return;
+  pdfPrefix=prefix;pdfSources=[];clearPDFOutputs();$("pdf-files").value="";$("pdf-range").value="";$("pdf-quality").value="high";$("pdf-columns").value="2";$("pdf-original").checked=false;
+  document.querySelector('#pdf-dialog input[name="pdf-mode"][value="pages"]').checked=true;
+  invalidatePDF();renderPDFSources();$("pdf-dialog").showModal();
+}
+for(const prefix of ["work","note"])$(mediaId(prefix,"pdf-open")).onclick=()=>openPDF(prefix);
+$("pdf-files").onchange=e=>{
+  const files=Array.from(e.target.files||[]);e.target.value="";
+  if(pdfRunning||!files.length)return;
+  const combined=[...pdfSources,...files];
+  if(combined.length>MAX_PDF_FILES||combined.some(f=>!f.size||!/\.pdf$/i.test(f.name))||combined.reduce((sum,f)=>sum+f.size,0)>MAX_PDF_INPUT){pdfInfo("PDFは8ファイル・合計40 MiBまでです。",true);return;}
+  pdfSources=combined;invalidatePDF();renderPDFSources();
+};
+$("pdf-options").addEventListener("change",e=>{if(e.target.id!=="pdf-files"&&!pdfRunning)invalidatePDF();});
+$("pdf-range").addEventListener("input",()=>{if(!pdfRunning)invalidatePDF();});
+function showPDFOutputs(result){
+  pdfOutputs=result.outputs;
+  for(const item of pdfOutputs){
+    const row=make("div","pdf-result"+(item.kind==="pdf"?" pdf-original":""));
+    if(item.kind==="image"){
+      const url=URL.createObjectURL(item.file);pdfURLs.push(url);
+      const link=make("a");link.href=url;link.target="_blank";link.rel="noopener noreferrer";link.setAttribute("aria-label",item.file.name+"を原寸で確認");
+      const im=make("img");im.src=url;im.alt=item.file.name;link.append(im);row.append(link);
+    }
+    row.append(make("b","",item.file.name),make("small","",item.kind==="image"?item.width+" × "+item.height+" px · "+formatBytes(item.file.size):"元PDF · "+formatBytes(item.file.size)));
+    $("pdf-output").append(row);
+  }
+  const bytes=pdfOutputs.reduce((sum,x)=>sum+x.file.size,0);
+  pdfInfo(result.selectedPages+"/"+result.totalPages+"ページから "+pdfOutputs.filter(x=>x.kind==="image").length+"枚作成 · 添付合計 "+formatBytes(bytes)+(result.warnings.length?"\n"+result.warnings.join("\n"):"")+"\n画像を押すと原寸で確認できます。");
+}
+$("pdf-generate").onclick=async()=>{
+  if(pdfRunning||!pdfSources.length)return;
+  clearPDFOutputs();const controller=new AbortController();pdfRunning=controller;pdfControls(true);pdfInfo("PDF変換の準備中…");
+  try{
+    const result=await convertPDFs(pdfSources,{mode:pdfMode(),quality:$("pdf-quality").value,columns:Number($("pdf-columns").value),range:$("pdf-range").value,keepOriginal:$("pdf-original").checked,...pdfBudget(pdfPrefix),signal:controller.signal,onProgress:message=>pdfInfo(message)});
+    if(!controller.signal.aborted)showPDFOutputs(result);
+  }catch(error){clearPDFOutputs();pdfInfo(controller.signal.aborted?"変換を中止しました。":error?.message||"PDFを変換できませんでした。",!controller.signal.aborted);}
+  finally{pdfRunning=null;pdfControls(false);}
+};
+$("pdf-attach").onclick=()=>{
+  if(pdfRunning||busy||!pdfOutputs.length)return;
+  const {maxCount,maxBytes}=pdfBudget(pdfPrefix),bytes=pdfOutputs.reduce((sum,x)=>sum+x.file.size,0);
+  if(pdfOutputs.length>maxCount||bytes>maxBytes||pdfOutputs.some(x=>!x.file.size||x.file.size>MAX_UPLOAD_FILE)){pdfInfo("添付の上限（1点8 MiB・合計20 MiB・新規12点）を超えています。",true);return;}
+  const list=mediaArray(pdfPrefix);
+  for(const item of pdfOutputs)list.push({kind:item.kind,name:item.file.name,src:URL.createObjectURL(item.file),local:true,file:item.file,originalSize:item.file.size});
+  renderMedia(pdfPrefix);$(mediaId(pdfPrefix,"upload-status")).textContent=pdfOutputs.length+"点追加："+formatBytes(bytes)+"（PDFから変換）";
+  setMessage(pdfPrefix+"-message","添付を追加しました。公開するまでは未公開です。");
+  $("pdf-dialog").close();
+};
+function closePDF(){if(pdfRunning){pdfRunning.abort();pdfInfo("変換を中止しています…");return;}$("pdf-dialog").close();}
+$("pdf-close").onclick=closePDF;
+$("pdf-dialog").addEventListener("cancel",e=>{if(pdfRunning){e.preventDefault();closePDF();}});
+$("pdf-dialog").addEventListener("close",()=>{clearPDFOutputs();pdfSources=[];renderPDFSources();$("pdf-files").value="";});
 $("work-form").onsubmit=e=>{e.preventDefault();if(!checkWorkDate())return;const w=collectWork();if(w.title&&confirm("この作品と添付ファイルを公開しますか？"))send("works","upsert",w);};
 $("delete-work").onclick=()=>{if(editingWork&&confirm("作品を公開サイトから削除しますか？ 過去のGitHub履歴は残ります。"))send("works","delete",{id:editingWork});};
 function listNotes(){const q=$("note-search").value.toLowerCase();const rows=state.notes.filter(n=>(n.year+" "+n.date+" "+n.title+" "+n.text+" "+n.tags.join(" ")).toLowerCase().includes(q));$("note-list").replaceChildren();$("note-count").textContent=rows.length+"件";for(const n of rows){const b=make("button","list-btn"+(editingNote===n.id?" selected":""));b.type="button";if(n.media?.length)b.append(thumbnail(cover(n.media)));const c=make("div","list-copy");c.append(make("p","list-title",n.title||n.text.slice(0,32)||"添付メディア"),make("p","list-meta",n.year+"のかべ　"+n.date));b.append(c);b.onclick=()=>selectNote(n.id);$("note-list").append(b)}if(!rows.length)$("note-list").append(make("p","empty","まだ、ふせんはありません。"))}
@@ -196,6 +285,7 @@ $("work-draft").onclick=()=>{if(checkWorkDate())draft("works",true)};$("work-res
 $("note-draft").onclick=()=>draft("notes",true);$("note-restore").onclick=()=>draft("notes",false);
 selectWork(null);selectNote(null);selectProfile();load();
 })();
+
 
 
 

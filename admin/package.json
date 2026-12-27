@@ -1,0 +1,12 @@
+{
+  "name": "tori-no-su-admin",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "prepare:pdfjs": "node scripts/prepare-pdfjs.mjs",
+    "test": "node --test test/*.test.mjs"
+  },
+  "dependencies": {
+    "pdfjs-dist": "5.6.205"
+  }
+}

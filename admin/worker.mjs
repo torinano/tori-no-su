@@ -191,10 +191,14 @@ export default {async fetch(request,env,ctx){
     if(u.pathname.startsWith("/api/")||!["GET","HEAD"].includes(request.method))fail(404,"ページがありません。");
     const response=await env.ASSETS.fetch(request);const headers=new Headers(response.headers);
     headers.set("Cache-Control","no-store");headers.set("X-Content-Type-Options","nosniff");headers.set("X-Frame-Options","DENY");headers.set("Referrer-Policy","no-referrer");
-    headers.set("Content-Security-Policy","default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' https: blob: data:; media-src 'self' https: blob:; object-src 'none'; base-uri 'none'; frame-ancestors 'none'; form-action 'self'");
+    // PDF.js decodes documents in a same-origin worker. Permit WebAssembly only
+    // on its worker response, not JavaScript eval or third-party scripts.
+    const pdfWorker=u.pathname==="/vendor/pdfjs/pdf.worker.min.mjs";
+    headers.set("Content-Security-Policy","default-src 'self'; script-src 'self'"+(pdfWorker?" 'wasm-unsafe-eval'":"")+"; worker-src 'self'; font-src 'self' blob: data:; style-src 'self' 'unsafe-inline'; img-src 'self' https: blob: data:; media-src 'self' https: blob:; object-src 'none'; base-uri 'none'; frame-ancestors 'none'; form-action 'self'");
     return new Response(response.body,{status:response.status,headers});
   }catch(e){if(e instanceof Problem||Number.isInteger(e.status)&&e.status>=400&&e.status<600)return json({error:e.message},e.status);return json({error:"管理室でエラーが発生しました。"},500);}
 }};
 export {validateItem,validateProfile,authenticate,mediaURL,publish};
+
 
 

@@ -271,6 +271,13 @@ html,body{max-width:100%;overflow-x:hidden}
 .sticky .entry-title{font-size:15px}.sticky .entry-text{font-size:13px}
 @media(max-width:355px){.site{padding-left:20px;padding-right:20px}.brand h1{font-size:37px}.motto{font-size:14px;letter-spacing:.025em}.work-link{min-height:190px}.work-title{font-size:30px}.work-description{font-size:12px;margin-top:17px}.work-last{font-size:15px}}
 @media(min-width:640px){.hero{padding-top:64px}.work-description{font-size:15px}.work-last{font-size:18px}}
+/* WORKS: mobile-only spacing from preview B. Keep the illustrated frame unchanged. */
+@media(max-width:639px){
+  .work-content{padding:18.6% 10.4% 8.1%}
+  .work-title{font-size:clamp(28px,8vw,32px)}
+  .work-description{font-size:clamp(11px,3.18vw,13px);margin-top:15px;line-height:1.8}
+  .work-last{margin-top:16px;line-height:1.55}
+}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*,*::before,*::after{transition:none!important}}
 
 /* Works: chronological masonry, with a responsive grid fallback. */

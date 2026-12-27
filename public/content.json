@@ -19,6 +19,37 @@
   ],
   "works": [
     {
+      "id": "a1ed4ea0-df6d-4401-8523-f14bdf6db0d8",
+      "title": "一花五葉の看板",
+      "text": "",
+      "tags": [
+        "お絵かき"
+      ],
+      "date": "2023-10",
+      "media": [
+        {
+          "kind": "image",
+          "name": "IMG_8313.jpg",
+          "src": "/media/fecbd557-dd96-4abd-a6b7-a27403cef92f.jpg"
+        },
+        {
+          "kind": "image",
+          "name": "IMG_2823.jpg",
+          "src": "/media/beab9409-2612-4a19-9137-578bcad9a29e.jpg"
+        },
+        {
+          "kind": "image",
+          "name": "IMG_8304.jpg",
+          "src": "/media/6f91aa26-0144-4361-bcb5-03dcb015b5e3.jpg"
+        },
+        {
+          "kind": "image",
+          "name": "IMG_3599.jpg",
+          "src": "/media/62b4e653-0752-4603-9ef8-26fb40c7a4f2.jpg"
+        }
+      ]
+    },
+    {
       "id": "41d72b61-35ae-43c8-a36d-e83894632e04",
       "title": "離島Tシャツ",
       "text": "オープンキャンパスに向けて作成\nちなみにデザインはすべてパワポで作成",

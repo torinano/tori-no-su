@@ -1,8 +1,9 @@
 import {compressVideo,beginAudio} from "./video-compression.js";
 
-import { compressImage, formatBytes, MAX_SOURCE_IMAGE_BYTES } from "./image-compression.js";
+import { compressImage, formatBytes, MAX_SOURCE_IMAGE_BYTES, isAnimatedRaster } from "./image-compression.js";
 import {imageFilesFromPaste,normalizeClipboardImages,readClipboardImages} from "./clipboard-images.js";
 import {convertPDFs,MAX_PDF_FILES,MAX_PDF_INPUT} from "./pdf-to-image.js";
+import {normalizeCrop,fullCrop,dragCrop,cropFromPoints,cropFromMargins,cropMargins,renderCrop} from "./image-crop.js";
 (()=>{"use strict";
 const $=id=>document.getElementById(id);let state={works:[],notes:[]},revision=null,busy=false,conflicted=false;let editingWork=null,editingNote=null,media=[],noteMedia=[],r2Ready=false;
 const make=(tag,cls,val)=>{const el=document.createElement(tag);if(cls)el.className=cls;if(val!==undefined)el.textContent=val;return el;};
@@ -33,7 +34,7 @@ const mediaId=(prefix,id)=>prefix==="note"?"note-"+id:id;
 const cover=list=>(list||[]).find(m=>["image","youtube","video"].includes(m.kind))||(list||[])[0];
 function release(m){if(m.file)URL.revokeObjectURL(m.src);if(m.posterFile)URL.revokeObjectURL(m.poster);}
 function restoreMedia(list){return (list||[]).map(m=>({...m,...(m.file?{src:URL.createObjectURL(m.file)}:{}),...(m.posterFile?{poster:URL.createObjectURL(m.posterFile)}:{})}));}
-function renderMedia(prefix="work"){const media=mediaArray(prefix),list=$(mediaId(prefix,"media-list"));list.replaceChildren();media.forEach((m,i)=>{const row=make("div","media-item");row.append(thumbnail(m));const copy=make("div","media-name");copy.append(make("b","",m.name||m.kind),make("small","",i===0?"先頭のメディア":m.kind));if(m.file){const size=formatBytes(m.file.size);copy.append(make("small","file-size",m.originalSize>m.file.size?formatBytes(m.originalSize)+" → "+size:size));}row.append(copy);for(const [label,delta] of [["↑",-1],["↓",1],["×",0]]){const b=make("button","smallbtn",label);b.type="button";b.setAttribute("aria-label",label==="×"?"削除":label==="↑"?"上に移動":"下に移動");if(delta!==0&&(i+delta<0||i+delta>=media.length))b.disabled=true;b.onclick=()=>{if(delta===0){release(media[i]);media.splice(i,1);}else [media[i],media[i+delta]]=[media[i+delta],media[i]];renderMedia(prefix)};row.append(b)}list.append(row)})}
+function renderMedia(prefix="work"){const media=mediaArray(prefix),list=$(mediaId(prefix,"media-list"));list.replaceChildren();media.forEach((m,i)=>{const row=make("div","media-item");row.append(thumbnail(m));const copy=make("div","media-name");copy.append(make("b","",m.name||m.kind),make("small","",i===0?"先頭のメディア":m.kind));if(m.file){const size=formatBytes(m.file.size);copy.append(make("small","file-size",m.originalSize>m.file.size?formatBytes(m.originalSize)+" → "+size:size));}row.append(copy);if(m.kind==="image"&&m.file&&!/\.gif$/i.test(m.file.name)){const b=make("button","crop-button",m.cropRect?"再トリミング":"トリミング");b.type="button";b.setAttribute("aria-label",(m.name||"画像")+"をトリミング");b.onclick=()=>void openCrop(prefix,m);row.append(b);}for(const [label,delta] of [["↑",-1],["↓",1],["×",0]]){const b=make("button","smallbtn",label);b.type="button";b.setAttribute("aria-label",label==="×"?"削除":label==="↑"?"上に移動":"下に移動");if(delta!==0&&(i+delta<0||i+delta>=media.length))b.disabled=true;b.onclick=()=>{if(delta===0){release(media[i]);media.splice(i,1);}else [media[i],media[i+delta]]=[media[i+delta],media[i]];renderMedia(prefix)};row.append(b)}list.append(row)})}
 function selectWork(id){const w=state.works.find(x=>x.id===id);editingWork=w?.id||null;$("work-heading").textContent=w?"作品を編集":"作品を追加";$("work-title").value=w?.title||"";$("work-subtitle").value=w?.subtitle||"";setWorkDate(w?.date);$("work-description").value=w?.text||"";$("work-tags").value=w?.tags.join("、")||"";media.forEach(release);media=w?(w.media||[]).map(x=>({...x})):[];$("delete-work").hidden=!w;$("media-url").value="";$("upload-status").textContent="";renderMedia();renderSuggestions();listWorks();setMessage("work-message","")}
 function collectWork(){return {id:editingWork||uid(),title:$("work-title").value.trim(),subtitle:$("work-subtitle").value.trim(),date:getWorkDate(),text:$("work-description").value.trim(),tags:tags($("work-tags").value),media:media.map(m=>({...m}))}}
 $("new-work").onclick=()=>selectWork(null);$("work-search").oninput=listWorks;
@@ -64,7 +65,7 @@ async function processFiles(prefix,files,warnings=[]){
       }catch(err){warnings.push(original.name+"："+err.message);continue;}
       const bytes=file.size+(posterFile?.size||0);
       if(file.size>MAX_UPLOAD_FILE||media.reduce((sum,m)=>sum+(m.file?.size||0)+(m.posterFile?.size||0),0)+bytes>MAX_UPLOAD_TOTAL){warnings.push(original.name+"：容量上限（1点8 MiB・合計20 MiB）を超えています。");continue;}
-      media.push({kind,name:file.name,src:URL.createObjectURL(file),local:true,file,originalSize:original.size,...(posterFile?{posterFile,poster:URL.createObjectURL(posterFile)}:{})});
+      media.push({kind,name:file.name,src:URL.createObjectURL(file),local:true,file,originalSize:original.size,...(kind==="image"?{cropSource:original}:{}),...(posterFile?{posterFile,poster:URL.createObjectURL(posterFile)}:{})});
       added++;before+=original.size;after+=bytes;
     }
     renderMedia(prefix);status.textContent=added?added+"件追加："+formatBytes(before)+" → "+formatBytes(after):"";
@@ -99,7 +100,7 @@ async function pasteFromButton(prefix){
   }finally{lock(false);}
 }
 document.addEventListener("paste",e=>{
-  if($("preview-dialog").open||$("pdf-dialog").open)return;
+  if($("preview-dialog").open||$("pdf-dialog").open||$("crop-dialog").open)return;
   const prefix=!$("admin-works").hidden?"work":!$("admin-notes").hidden?"note":null;
   if(!prefix)return;
   const blobs=imageFilesFromPaste(e.clipboardData);
@@ -200,7 +201,7 @@ $("pdf-attach").onclick=()=>{
   const {maxCount,maxBytes}=pdfBudget(pdfPrefix),bytes=pdfOutputs.reduce((sum,x)=>sum+x.file.size,0);
   if(pdfOutputs.length>maxCount||bytes>maxBytes||pdfOutputs.some(x=>!x.file.size||x.file.size>MAX_UPLOAD_FILE)){pdfInfo("添付の上限（1点8 MiB・合計20 MiB・新規12点）を超えています。",true);return;}
   const list=mediaArray(pdfPrefix);
-  for(const item of pdfOutputs)list.push({kind:item.kind,name:item.file.name,src:URL.createObjectURL(item.file),local:true,file:item.file,originalSize:item.file.size});
+  for(const item of pdfOutputs)list.push({kind:item.kind,name:item.file.name,src:URL.createObjectURL(item.file),local:true,file:item.file,originalSize:item.file.size,...(item.kind==="image"?{documentImage:true,cropSource:item.file}:{})});
   renderMedia(pdfPrefix);$(mediaId(pdfPrefix,"upload-status")).textContent=pdfOutputs.length+"点追加："+formatBytes(bytes)+"（PDFから変換）";
   setMessage(pdfPrefix+"-message","添付を追加しました。公開するまでは未公開です。");
   $("pdf-dialog").close();
@@ -209,6 +210,102 @@ function closePDF(){if(pdfRunning){pdfRunning.abort();pdfInfo("変換を中止�
 $("pdf-close").onclick=closePDF;
 $("pdf-dialog").addEventListener("cancel",e=>{if(pdfRunning){e.preventDefault();closePDF();}});
 $("pdf-dialog").addEventListener("close",()=>{clearPDFOutputs();pdfSources=[];renderPDFSources();$("pdf-files").value="";});
+// Crop newly attached static images from their uncompressed local source.
+let cropSession=null;
+const cropSides=["left","top","right","bottom"];
+function cropMessage(message,error=false){$("crop-status").textContent=message;$("crop-status").classList.toggle("error",error);}
+function cropControls(ready,running=false){
+  $("crop-close").disabled=running;
+  for(const id of ["crop-reset","crop-zoom","crop-apply",...cropSides.map(s=>"crop-"+s)])$(id).disabled=!ready||running;
+}
+function layoutCrop(){
+  const s=cropSession;if(!s?.ready)return;
+  const viewport=$("crop-viewport"),stage=$("crop-stage"),w=Math.max(1,viewport.clientWidth-16),h=Math.max(1,Math.min(440,window.innerHeight*.45)-16);
+  const scale=Math.min(1,w/s.width,s.zoom?Infinity:h/s.height);
+  stage.style.width=Math.max(1,s.width*scale)+"px";stage.style.height=Math.max(1,s.height*scale)+"px";
+  stage.classList.toggle("wide",s.zoom);
+}
+function showCrop(){
+  const s=cropSession;if(!s?.ready)return;
+  const r=s.rect,box=$("crop-box"),pct=(v,total)=>v/total*100+"%";
+  box.style.left=pct(r.x,s.width);box.style.top=pct(r.y,s.height);box.style.width=pct(r.width,s.width);box.style.height=pct(r.height,s.height);
+  const margins=cropMargins(r,s.width,s.height);
+  for(const side of cropSides){const el=$("crop-"+side);el.value=margins[side];el.max=(side==="left"||side==="right"?s.width:s.height)-1;}
+  $("crop-dimensions").textContent=r.width+" × "+r.height+" px";
+}
+async function openCrop(prefix,item){
+  if(busy||cropSession||!item.file||item.kind!=="image")return;
+  const source=item.cropSource||item.file;
+  const s={prefix,item,source,base:item.cropBaseFile||item.file,ready:false,running:false,zoom:false,url:null};
+  cropSession=s;$("crop-stage").hidden=true;$("crop-viewport").scrollTop=0;$("crop-dimensions").textContent="";
+  $("crop-zoom").textContent="幅に合わせる";$("crop-zoom").setAttribute("aria-pressed","false");
+  cropControls(false);cropMessage("画像を読み込み中…");$("crop-dialog").showModal();
+  try{
+    if(await isAnimatedRaster(source))throw Error("アニメーション画像は動きを残すため、トリミングできません。");
+    if(cropSession!==s)return;
+    s.url=URL.createObjectURL(source);
+    const img=$("crop-image");
+    await new Promise((resolve,reject)=>{img.onload=resolve;img.onerror=()=>reject(Error("画像を読み込めません。"));img.src=s.url;});
+    if(cropSession!==s)return;
+    s.width=img.naturalWidth;s.height=img.naturalHeight;
+    s.rect=item.cropRect?normalizeCrop(item.cropRect,s.width,s.height):fullCrop(s.width,s.height);
+    s.ready=true;$("crop-stage").hidden=false;layoutCrop();showCrop();cropControls(true);cropMessage("切り抜く範囲を選んでください。");
+  }catch(error){if(cropSession===s){cropMessage(error.message||"画像を読み込めませんでした。",true);cropControls(false);}}
+}
+$("crop-close").onclick=()=>{if(!cropSession?.running)$("crop-dialog").close();};
+$("crop-dialog").addEventListener("cancel",e=>{if(cropSession?.running)e.preventDefault();});
+$("crop-dialog").addEventListener("close",()=>{
+  const s=cropSession;cropSession=null;
+  const img=$("crop-image");img.onload=null;img.onerror=null;img.removeAttribute("src");if(s?.url)URL.revokeObjectURL(s.url);
+  $("crop-stage").hidden=true;
+});
+$("crop-reset").onclick=()=>{const s=cropSession;if(s?.ready&&!s.running){s.rect=fullCrop(s.width,s.height);showCrop();cropMessage("元の範囲に戻しました。");}};
+$("crop-zoom").onclick=()=>{const s=cropSession;if(!s?.ready||s.running)return;s.zoom=!s.zoom;$("crop-zoom").textContent=s.zoom?"全体を表示":"幅に合わせる";$("crop-zoom").setAttribute("aria-pressed",String(s.zoom));layoutCrop();$("crop-viewport").scrollTop=0;};
+window.addEventListener("resize",layoutCrop);
+for(const side of cropSides)$("crop-"+side).addEventListener("change",()=>{
+  const s=cropSession;if(!s?.ready||s.running)return;
+  const m=cropMargins(s.rect,s.width,s.height),opposite={left:"right",right:"left",top:"bottom",bottom:"top"}[side],total=side==="left"||side==="right"?s.width:s.height;
+  m[side]=Math.max(0,Math.min(total-m[opposite]-1,Math.round(Number($("crop-"+side).value)||0)));s.rect=cropFromMargins(m,s.width,s.height);showCrop();
+});
+const cropStage=$("crop-stage");
+function stagePoint(e,s){const b=cropStage.getBoundingClientRect();return {x:Math.max(0,Math.min(s.width,(e.clientX-b.left)/b.width*s.width)),y:Math.max(0,Math.min(s.height,(e.clientY-b.top)/b.height*s.height))};}
+cropStage.addEventListener("pointerdown",e=>{
+  const s=cropSession;if(!s?.ready||s.running||s.drag||e.button!==0)return;
+  const handle=e.target.closest("[data-handle]")?.dataset.handle;
+  // Wide preview can be swiped to scroll; handles still resize via touch.
+  if(s.zoom&&e.pointerType==="touch"&&!handle)return;
+  e.preventDefault();const start=stagePoint(e,s),action=handle||(e.target.closest("#crop-box")?"move":"select");
+  s.drag={id:e.pointerId,start,action,old:{...s.rect},changed:false};
+  cropStage.setPointerCapture(e.pointerId);
+});
+cropStage.addEventListener("pointermove",e=>{
+  const s=cropSession,d=s?.drag;if(!d||d.id!==e.pointerId)return;
+  const point=stagePoint(e,s),dx=point.x-d.start.x,dy=point.y-d.start.y;
+  if(Math.abs(dx)+Math.abs(dy)<1&&!d.changed)return;
+  d.changed=true;s.rect=d.action==="select"?cropFromPoints(d.start,point,s.width,s.height):dragCrop(d.old,d.action,dx,dy,s.width,s.height);showCrop();
+});
+function endCropDrag(e,cancel=false){const s=cropSession,d=s?.drag;if(!d||d.id!==e.pointerId)return;if(cancel){s.rect=d.old;showCrop();}s.drag=null;if(cropStage.hasPointerCapture(e.pointerId))cropStage.releasePointerCapture(e.pointerId);}
+cropStage.addEventListener("pointerup",e=>endCropDrag(e));
+cropStage.addEventListener("pointercancel",e=>endCropDrag(e,true));
+cropStage.addEventListener("lostpointercapture",e=>endCropDrag(e));
+$("crop-apply").onclick=async()=>{
+  const s=cropSession;if(!s?.ready||s.running||busy)return;
+  const list=mediaArray(s.prefix);if(!list.includes(s.item))return;
+  const r=normalizeCrop(s.rect,s.width,s.height),full=r.x===0&&r.y===0&&r.width===s.width&&r.height===s.height;
+  const bytes=list.reduce((sum,m)=>sum+(m===s.item?0:m.file?.size||0)+(m.posterFile?.size||0),0),budget=Math.min(MAX_UPLOAD_FILE,MAX_UPLOAD_TOTAL-bytes);
+  s.running=true;cropControls(true,true);cropMessage("画像を作成中…");
+  try{
+    const result=full?{file:s.base}:await renderCrop($("crop-image"),r,s.source,{budget,documentImage:!!s.item.documentImage});
+    if(result.file.size>budget)throw Error("添付の容量上限を超えています。他の添付を減らしてください。");
+    if(cropSession!==s||!list.includes(s.item))return;
+    const next=URL.createObjectURL(result.file);URL.revokeObjectURL(s.item.src);
+    Object.assign(s.item,{src:next,file:result.file,name:result.file.name,cropSource:s.source,cropBaseFile:s.base});
+    if(full)delete s.item.cropRect;else s.item.cropRect=r;
+    renderMedia(s.prefix);setMessage(s.prefix+"-message",full?"元の画像に戻しました。":"画像を切り抜きました。公開するまでは未公開です。");
+    $("crop-dialog").close();
+  }catch(error){cropMessage(error.message||"切り抜きに失敗しました。",true);}
+  finally{s.running=false;if(cropSession===s)cropControls(true);}
+};
 $("work-form").onsubmit=e=>{e.preventDefault();if(!checkWorkDate())return;const w=collectWork();if(w.title&&confirm("この作品と添付ファイルを公開しますか？"))send("works","upsert",w);};
 $("delete-work").onclick=()=>{if(editingWork&&confirm("作品を公開サイトから削除しますか？ 過去のGitHub履歴は残ります。"))send("works","delete",{id:editingWork});};
 function listNotes(){const q=$("note-search").value.toLowerCase();const rows=state.notes.filter(n=>(n.year+" "+n.date+" "+n.title+" "+n.text+" "+n.tags.join(" ")).toLowerCase().includes(q));$("note-list").replaceChildren();$("note-count").textContent=rows.length+"件";for(const n of rows){const b=make("button","list-btn"+(editingNote===n.id?" selected":""));b.type="button";if(n.media?.length)b.append(thumbnail(cover(n.media)));const c=make("div","list-copy");c.append(make("p","list-title",n.title||n.text.slice(0,32)||"添付メディア"),make("p","list-meta",n.year+"のかべ　"+n.date));b.append(c);b.onclick=()=>selectNote(n.id);$("note-list").append(b)}if(!rows.length)$("note-list").append(make("p","empty","まだ、ふせんはありません。"))}
@@ -285,6 +382,7 @@ $("work-draft").onclick=()=>{if(checkWorkDate())draft("works",true)};$("work-res
 $("note-draft").onclick=()=>draft("notes",true);$("note-restore").onclick=()=>draft("notes",false);
 selectWork(null);selectNote(null);selectProfile();load();
 })();
+
 
 
 

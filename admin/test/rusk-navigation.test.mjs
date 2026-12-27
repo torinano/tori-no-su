@@ -36,6 +36,40 @@ test("the footer uses exactly the saved sequence and loops from its first entry"
   assert.deepEqual(await greetings({ruskLines:[]},4),[...defaults,defaults[0]]);
 });
 
+test("Rusk's two tail marks animate independently without changing the body or white details",()=>{
+  const start=html.indexOf("  function splitWagMarks(frame,contexts)"),end=html.indexOf("  const ready=(async()=>{",start);
+  assert(start>=0&&end>start);
+  const ctx=vm.createContext({});
+  vm.runInContext(html.slice(start,end),ctx);
+  const w=640,h=310;
+  const frame={width:w,height:h,data:new Uint8ClampedArray(w*h*4)};
+  const first=[12,50],second=[26,60],tail=[42,82],eye=[549,72],ear=[480,172];
+  const pixels=[first,second,tail,eye,ear];
+  const at=([x,y])=>(y*w+x)*4;
+  const ink=[39,37,31,255],paper=[250,248,242,255];
+  pixels.forEach((p,i)=>frame.data.set(i<3?ink:paper,at(p)));
+  const initial=frame.data.slice();
+  const layers=[];
+  const contexts=Array.from({length:2},(_,i)=>({
+    createImageData:()=>({width:w,height:h,data:new Uint8ClampedArray(w*h*4)}),
+    putImageData:layer=>layers[i]=layer
+  }));
+  assert.equal(ctx.splitWagMarks(frame,[contexts[0],null]),false);
+  assert.deepEqual(frame.data,initial);
+  assert.equal(ctx.splitWagMarks(frame,contexts),true);
+  for(let i=0;i<2;i++){
+    assert.equal(frame.data[at(pixels[i])+3],0);
+    assert.deepEqual([...layers[i].data.slice(at(pixels[i]),at(pixels[i])+4)],ink);
+    assert.equal(layers[1-i].data[at(pixels[i])+3],0);
+  }
+  for(const p of [tail,eye,ear]){
+    assert.deepEqual([...frame.data.slice(at(p),at(p)+4)],[...initial.slice(at(p),at(p)+4)]);
+    assert.equal(layers[0].data[at(p)+3]+layers[1].data[at(p)+3],0);
+  }
+  assert.match(html,/\.footer-wag-mark-second\{animation-delay:-\.36s\}/);
+  assert.match(html,/@media\(prefers-reduced-motion:reduce\)\{\.footer-speech,\.footer-wag-mark\{animation:none\}/);
+});
+
 function navigation(initialHash=""){
   const source=html.slice(html.indexOf("  function setupNavigation(){"),html.indexOf("  const years=",html.indexOf("  function setupNavigation(){")));
   assert(source.includes("function setupNavigation"));

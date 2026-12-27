@@ -234,6 +234,9 @@ html,body{max-width:100%;overflow-x:hidden}
 .footer-visitor{position:absolute;z-index:3;left:0;bottom:var(--ground);width:var(--dog-w);height:0;pointer-events:none;transform:translate3d(calc(-100% - 8px),0,0)}
 .footer-dog{position:absolute;display:block;left:0;bottom:0;width:var(--dog-w);height:auto}
 .footer-dog-source{mix-blend-mode:darken}
+.footer-wag-mark{animation:footer-wag-mark .72s ease-in-out infinite;will-change:opacity,transform}
+.footer-wag-mark-second{animation-delay:-.36s}
+@keyframes footer-wag-mark{0%,100%{opacity:1;transform:translate(0,0)}50%{opacity:0;transform:translate(-.6px,.5px)}}
 /* A small, illustrated treat box on the ground, with a handwritten warning. */
 .footer-treat{position:absolute;z-index:2;left:50%;bottom:calc(var(--ground) - 2px);transform:translateX(-50%);display:block;width:var(--treat-w);padding:0;border:0;background:none;cursor:pointer;transition:filter .2s}
 .footer-treat img{display:block;width:100%;height:auto;pointer-events:none}
@@ -243,7 +246,7 @@ html,body{max-width:100%;overflow-x:hidden}
 .footer-speech::after{content:"";position:absolute;left:clamp(14px,calc(50% - var(--treat-w) / 2 - 22px),calc(100% - 22px));bottom:-9px;border-left:7px solid transparent;border-right:7px solid transparent;border-top:10px solid #fff;transform:rotate(8deg)}
 @keyframes footer-speech-in{from{opacity:0;transform:translate(-50%,4px)}to{opacity:1;transform:translate(-50%,0)}}
 .footer-sr-only{position:absolute;width:1px;height:1px;padding:0;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;clip-path:inset(50%);border:0}
-@media(prefers-reduced-motion:reduce){.footer-speech{animation:none}.footer-treat{transition:none}}
+@media(prefers-reduced-motion:reduce){.footer-speech,.footer-wag-mark{animation:none}.footer-treat{transition:none}}
 .footer-hill::before{content:"";position:absolute;z-index:1;inset:0 0 auto;height:30px;background:linear-gradient(to bottom,var(--paper),rgba(250,248,242,0));pointer-events:none}
 .footer-hill::after{content:"";position:absolute;z-index:1;inset:auto 0 0;height:15px;background:linear-gradient(to bottom,transparent,var(--footer-ink));pointer-events:none}
 .footer-credits{position:relative;margin-top:-48px;background:var(--footer-ink);color:#faf8f2;text-align:center;padding:16px 24px 36px;font-size:11.5px;line-height:1.82;font-weight:400;letter-spacing:.046em}
@@ -617,6 +620,8 @@ button.media-cover{padding:0;border:0;cursor:pointer;text-align:center;color:inh
     <div class="footer-visitor" aria-hidden="true" hidden>
       <img class="footer-dog footer-dog-source" src="/assets/rusk-a-wag.webp" width="640" height="310" alt="" decoding="async">
       <canvas class="footer-dog footer-dog-cutout" width="640" height="310" hidden></canvas>
+      <canvas class="footer-dog footer-wag-mark footer-wag-mark-first" width="640" height="310" hidden></canvas>
+      <canvas class="footer-dog footer-wag-mark footer-wag-mark-second" width="640" height="310" hidden></canvas>
     </div>
     <div class="footer-speech" aria-hidden="true" hidden></div>
     <p class="footer-sr-only" role="status" aria-live="polite" aria-atomic="true"></p>
@@ -1098,6 +1103,7 @@ const toriContentReady=(async()=>{try{const r=await fetch("/content.json",{cache
   const status=hill?.querySelector("[role=status]");
   const dog=hill?.querySelector(".footer-dog-source");
   const dogCutout=hill?.querySelector(".footer-dog-cutout");
+  const wagCanvases=[hill?.querySelector(".footer-wag-mark-first"),hill?.querySelector(".footer-wag-mark-second")];
   if(!hill||!button||!visitor||!speech||!status||!dog||!dogCutout)return;
   const defaultLines=["必要のないものこそ必要。このボタンみたいな。","寄り道こそ、散歩の本体かも。","どうも、ラスクです。"];
   const linesReady=toriContentReady.then(data=>{
@@ -1127,6 +1133,22 @@ const toriContentReady=(async()=>{try{const r=await fetch("/content.json",{cache
       {duration:ms,easing:"linear",fill:"both"}
     );
     try{await motion.finished;}finally{place(to);motion.cancel();}
+  }
+  function splitWagMarks(frame,contexts){
+    const w=frame.width,h=frame.height;
+    if(w!==640||h!==310||contexts.length!==2||contexts.some(ctx=>!ctx))return false;
+    const layers=contexts.map(ctx=>ctx.createImageData(w,h));
+    // This corner of rusk-a-wag.webp contains only the two detached motion marks.
+    // Their ink is separated by the diagonal x+y=77; preserve the original pixels.
+    for(let y=0;y<78;y++)for(let x=0;x<40;x++){
+      const i=(y*w+x)*4;
+      if(!frame.data[i+3])continue;
+      const layer=layers[x+y<77?0:1].data;
+      layer.set(frame.data.subarray(i,i+4),i);
+      frame.data[i+3]=0;
+    }
+    layers.forEach((layer,i)=>contexts[i].putImageData(layer,0,0));
+    return true;
   }
   const ready=(async()=>{
     try{
@@ -1164,8 +1186,10 @@ const toriContentReady=(async()=>{try{const r=await fetch("/content.json",{cache
       }
       restorePaperMark(549,72,535,58,565,88); // eye
       restorePaperMark(480,172,445,77,535,185); // ear
+      const hasWagMarks=splitWagMarks(frame,wagCanvases.map(canvas=>canvas?.getContext("2d")));
       dogCtx.putImageData(frame,0,0);
       dog.hidden=true;dogCutout.hidden=false;
+      if(hasWagMarks)wagCanvases.forEach(canvas=>canvas.hidden=false);
     }
 
     }catch(err){

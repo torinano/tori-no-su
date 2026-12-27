@@ -19,6 +19,23 @@
   ],
   "works": [
     {
+      "id": "ae5bd23c-6e30-43c1-bb31-6ff79971fe30",
+      "title": "Coffee map",
+      "text": "",
+      "tags": [
+        "ポスター",
+        "お絵かき"
+      ],
+      "date": "2020-05",
+      "media": [
+        {
+          "kind": "image",
+          "name": "IMG_1160.jpg",
+          "src": "/media/3a54ba89-1b63-4660-add2-9a098ea2baf2.jpg"
+        }
+      ]
+    },
+    {
       "id": "ba26e1c7-5d4a-4044-8204-f86a0fe81a61",
       "title": "第0歌集をつくったよ！",
       "text": "",

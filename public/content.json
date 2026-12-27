@@ -1,6 +1,25 @@
 {
   "works": [
     {
+      "id": "504718c4-52eb-40ed-b224-1e597026b7c8",
+      "title": "Be the voiceさんポスター",
+      "text": "お世話になってるカフェでのポスターをつくったよ",
+      "tags": [
+        "パワポオタクの産物",
+        "ポスター",
+        "音楽"
+      ],
+      "subtitle": "一花五葉10周年ライブ",
+      "date": "2024-09",
+      "media": [
+        {
+          "kind": "image",
+          "name": "一花五葉10周年ライブチラシ-p01.webp",
+          "src": "/media/059a7cc6-a4f8-4fac-9f0a-52ed34ead4f8.webp"
+        }
+      ]
+    },
+    {
       "id": "83bb6dc7-241a-481a-ac55-63bd3ba825d4",
       "title": "Spring Farewell Acoustic Concert",
       "text": "アメリカを去る前に、教会でお別れライブをさせてもらうことに！\nこの写真、AIじゃないんですよ\n\n４年前に野外ライブした時に撮っていただいた写真\nこんなところで活きるとは\n\nSongs from Japan, Written under the same sky\n同じ空の下で書かれた日本の歌\n\n日本の美しい詩を知ってもらえたらいいな",

@@ -508,6 +508,12 @@
           "kind": "image",
           "name": "pasted-image-my5rkpal-1.webp",
           "src": "/media/ed0255c3-46d2-49f8-affb-7820ea095a2f.webp"
+        },
+        {
+          "kind": "video",
+          "name": "video-output-525AF00C-67C1-42C2-A8A2-F1B07DEDB343-1.mp4",
+          "src": "https://media.nanoha.me/file/202ead3e-c208-4a89-a7da-06b62d431cdd.mp4",
+          "poster": "https://media.nanoha.me/file/26e9a398-5240-4df5-851e-ea36255711c3.jpg"
         }
       ]
     },

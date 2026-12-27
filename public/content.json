@@ -19,6 +19,24 @@
   ],
   "works": [
     {
+      "id": "176e7563-d55b-4b0e-9d89-5ed1ca07b635",
+      "title": "冷凍保存2",
+      "text": "大学時代に作った曲でアルバムを作ろうかなと\n\ndemo音源からまだ進んでないー\n今年こそ形にするー",
+      "tags": [
+        "音楽",
+        "じこまん出版"
+      ],
+      "subtitle": "アルバム",
+      "date": "2025-03",
+      "media": [
+        {
+          "kind": "image",
+          "name": "IMG_9952-crop.jpg",
+          "src": "/media/63e0ba89-466c-46aa-abf4-867401807007.jpg"
+        }
+      ]
+    },
+    {
       "id": "fad4a7e3-7b32-467d-84ec-8cdc123c9e11",
       "title": "マグカップ",
       "text": "For my host mother & father\nmade with their kids\n\n\n「I see your love living in them」\n2人の中で生きているあなたの愛を私は見ていました",

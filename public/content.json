@@ -19,6 +19,33 @@
   ],
   "works": [
     {
+      "id": "1b04c06b-a10a-423c-b7ab-cbb7a10c5fa7",
+      "title": "留学行く前のDVD",
+      "text": "留学行く前にクラスメイトへのメッセージをちょっとふざけたいと思い、これを撮影・編集。",
+      "tags": [
+        "動画制作"
+      ],
+      "subtitle": "プロフェッショナル留学の流儀",
+      "date": "2017-12",
+      "media": [
+        {
+          "kind": "image",
+          "name": "pasted-image-my5uqtzl-1.webp",
+          "src": "/media/d8ff3560-0f58-4c16-a0b9-d4d92b4dc8b8.webp"
+        },
+        {
+          "kind": "image",
+          "name": "pasted-image-my5urmwr-1.webp",
+          "src": "/media/7de8267a-91b7-4838-852e-f4083d7a016f.webp"
+        },
+        {
+          "kind": "image",
+          "name": "pasted-image-my5uq6ff-1.webp",
+          "src": "/media/54f398a8-5138-4c82-86e6-1d4e62055c28.webp"
+        }
+      ]
+    },
+    {
       "id": "d24274b8-5fa6-4e64-ad2d-3988fd71cea4",
       "title": "よく言われる異文化理解と私が思う異文化理解",
       "text": "",

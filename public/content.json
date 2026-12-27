@@ -19,6 +19,59 @@
   ],
   "works": [
     {
+      "id": "9beb135b-733e-4341-87c6-6f7bef24f21c",
+      "title": "中学生宿泊行事の記録",
+      "text": "",
+      "tags": [
+        "パワポオタクの産物",
+        "教材"
+      ],
+      "subtitle": "海士町教育委員会",
+      "date": "2022-10",
+      "media": [
+        {
+          "kind": "image",
+          "name": "普段の生活学校6日間の実録-p01.png",
+          "src": "/media/7b70d53c-09dc-48f8-8646-d111f18f7c60.png"
+        },
+        {
+          "kind": "image",
+          "name": "普段の生活学校6日間の実録-p02.webp",
+          "src": "/media/a4b46020-059c-4e87-8830-00b4ac9edb26.webp"
+        },
+        {
+          "kind": "image",
+          "name": "普段の生活学校6日間の実録-p03.webp",
+          "src": "/media/2f30d366-162d-48c5-85c0-b32d2e5b2e08.webp"
+        },
+        {
+          "kind": "image",
+          "name": "普段の生活学校6日間の実録-p04.png",
+          "src": "/media/aeab58d5-0bfc-4b70-bd0a-ebe0a6bed8c5.png"
+        },
+        {
+          "kind": "image",
+          "name": "普段の生活学校6日間の実録-p05.png",
+          "src": "/media/424daba0-2b06-4180-ad03-20a23733bfed.png"
+        },
+        {
+          "kind": "image",
+          "name": "普段の生活学校6日間の実録-p06.png",
+          "src": "/media/784949fb-db4b-4509-bd8c-a8d37241aea7.png"
+        },
+        {
+          "kind": "image",
+          "name": "普段の生活学校6日間の実録-p07.png",
+          "src": "/media/81740a60-e6ec-42a8-bac0-2b4aa3fb0d1f.png"
+        },
+        {
+          "kind": "image",
+          "name": "普段の生活学校6日間の実録-p08.png",
+          "src": "/media/d4cddb80-89d4-4a5f-b7c6-50113555c8c1.png"
+        }
+      ]
+    },
+    {
       "id": "3ea5aa60-b58b-4e50-a82d-d8c64780e45b",
       "title": "留学報告書",
       "text": "",

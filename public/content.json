@@ -19,6 +19,28 @@
   ],
   "works": [
     {
+      "id": "33326b7c-958c-46f0-b535-f44a31a38e5d",
+      "title": "はじめてのDVD制作",
+      "text": "離任した中２の担任を泣かせたくて\nみんなで動画を作った\n\nBGMも自分らでレコーディング\n楽しいかったなあ",
+      "tags": [
+        "動画制作"
+      ],
+      "subtitle": "中3の思い出",
+      "date": "2016-04",
+      "media": [
+        {
+          "kind": "image",
+          "name": "pasted-image-my5u6cf9-1.webp",
+          "src": "/media/a947c8cb-5cda-4329-931e-b0aa4dd12327.webp"
+        },
+        {
+          "kind": "image",
+          "name": "pasted-image-my5u5bma-1.webp",
+          "src": "/media/241ea110-1d41-4328-9a4a-ae33438f3bf6.webp"
+        }
+      ]
+    },
+    {
       "id": "c8afa577-27e3-41f5-9283-96e36b152137",
       "title": "けやきのアーチ",
       "text": "中学の生徒会新聞から私のwordやパワポ好きが深くなっていったのかも",

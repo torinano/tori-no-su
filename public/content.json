@@ -19,6 +19,24 @@
   ],
   "works": [
     {
+      "id": "972742a2-2ba2-4667-901f-3cbb6f278687",
+      "title": "しおり",
+      "text": "「はっくつ」という学級テーマのクラス",
+      "tags": [
+        "お絵かき",
+        "パワポオタクの産物",
+        "教材"
+      ],
+      "date": "2023-08",
+      "media": [
+        {
+          "kind": "image",
+          "name": "IMG_6384.jpg",
+          "src": "/media/2d4b3af2-8b91-4132-be9d-71f5062585d6.jpg"
+        }
+      ]
+    },
+    {
       "id": "ae5bd23c-6e30-43c1-bb31-6ff79971fe30",
       "title": "Coffee map",
       "text": "",

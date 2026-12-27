@@ -19,6 +19,38 @@
   ],
   "works": [
     {
+      "id": "3ea5aa60-b58b-4e50-a82d-d8c64780e45b",
+      "title": "留学報告書",
+      "text": "",
+      "tags": [
+        "パワポオタクの産物",
+        "じこまん出版"
+      ],
+      "date": "2019-03",
+      "media": [
+        {
+          "kind": "image",
+          "name": "留学報告書取口七晴-p01.png",
+          "src": "/media/c361ce83-2bf3-45d3-8e9b-097cf71cd458.png"
+        },
+        {
+          "kind": "image",
+          "name": "留学報告書取口七晴-p02.png",
+          "src": "/media/fe867a2a-f1a6-4413-890f-bc2d03c7fbf8.png"
+        },
+        {
+          "kind": "image",
+          "name": "留学報告書取口七晴-p03.png",
+          "src": "/media/b81e47b4-f6bc-496b-bf3a-02ae084138c6.png"
+        },
+        {
+          "kind": "pdf",
+          "name": "留学報告書取口七晴.pdf",
+          "src": "/media/c2c0cba4-8a43-45ee-89c9-07143818da74.pdf"
+        }
+      ]
+    },
+    {
       "id": "9761f48f-c3c7-45f4-b854-c759db66e78e",
       "title": "校外プログラム大全　サイトデザイン",
       "text": "今はもう全く別団体がやってるけど\nこの団体立ち上げの時にシステムデザイン担当として\nWebページをカチャカチャしていた。\n\nこの時にWordPressを毎日いじくりまわして\nいろんな知識がついたと思う。\n\n今の校プロも応援してる。\nhttps://kininarukotomatome.com/",

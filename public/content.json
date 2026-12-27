@@ -19,6 +19,24 @@
   ],
   "works": [
     {
+      "id": "abf256ed-0f14-45e8-bef3-d0de4dd788d4",
+      "title": "AO入試プレゼン",
+      "text": "高3の私の想い\n懐かしい",
+      "tags": [
+        "パワポオタクの産物",
+        "教材"
+      ],
+      "subtitle": "学校の価値を取り戻したい",
+      "date": "2019-10",
+      "media": [
+        {
+          "kind": "image",
+          "name": "AO入試プレゼン資料-p01.webp",
+          "src": "/media/f3577093-f1e9-4c5f-aa07-cf14eb11478f.webp"
+        }
+      ]
+    },
+    {
       "id": "9689646a-074b-4f3b-97aa-9808de4d16dc",
       "title": "あまやどり",
       "text": "",

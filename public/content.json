@@ -19,6 +19,48 @@
   ],
   "works": [
     {
+      "id": "15865bcf-43b0-406a-a395-156821240e69",
+      "title": "富士山登山のお守り",
+      "text": "こいつのおかげで\n5合目〜7合目まで雨と霧だったけど\n8合目から晴れ空！\n\n深夜2時からの山頂アタックも\n満天の星空で\nご来光もばっちり！\n\nありがとうてるてる！",
+      "tags": [
+        "ものづくり"
+      ],
+      "subtitle": "ミニてるてる坊主",
+      "date": "2026-09",
+      "media": [
+        {
+          "kind": "image",
+          "name": "5DA9DD50-325F-407D-8D2B-01EEC04A04FC.jpg",
+          "src": "/media/2bfb9723-dc0c-4c29-b15c-c0fa0ae4236c.jpg"
+        },
+        {
+          "kind": "image",
+          "name": "IMG_5582.jpg",
+          "src": "/media/2a134edf-964f-49f7-afd4-55d4c7146855.jpg"
+        },
+        {
+          "kind": "image",
+          "name": "IMG_5539.jpg",
+          "src": "/media/76cadcca-dec0-4d67-87b9-b36ddb13a8a9.jpg"
+        },
+        {
+          "kind": "image",
+          "name": "pasted-image-my60grsw-1.png",
+          "src": "/media/01113103-144e-44e1-ac66-38e5072a402d.png"
+        },
+        {
+          "kind": "image",
+          "name": "IMG_5933.jpg",
+          "src": "/media/1a2dec42-c832-48f5-a9b4-a8c127bcef1a.jpg"
+        },
+        {
+          "kind": "image",
+          "name": "IMG_5751-crop.jpg",
+          "src": "/media/3d4979d9-6280-47c9-98a3-41c9d7438fbf.jpg"
+        }
+      ]
+    },
+    {
       "id": "ce7648a9-dc93-4bec-b16e-3f51a294d2a9",
       "title": "燻製",
       "text": "煙さえも調味料にしてしまう人類のたくましさ",

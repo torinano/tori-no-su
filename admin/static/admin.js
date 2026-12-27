@@ -380,11 +380,24 @@ function previewMedia(m,root){if(m.kind==="image"){const im=make("img");im.src=d
 function openPreview(item,isNote){const root=$("preview-body");root.replaceChildren();const card=make("div",isNote?"preview-card preview-note":"preview-card");if(isNote)card.append(make("p","hint",item.year+"のかべ　"+item.date));if(item.title)card.append(make("h1","",item.title));if(!isNote&&item.subtitle)card.append(make("p","preview-subtitle",item.subtitle));if(!isNote&&item.date)card.append(make("p","hint",formatWorkDate(item.date)));if(item.media?.length){const m=make("div","preview-media");item.media.forEach(x=>previewMedia(x,m));card.append(m)}if(item.text)card.append(make("p","",item.text));const t=make("div","tagcloud");item.tags.forEach(x=>t.append(make("span","tag","#"+x)));card.append(t);root.append(card);$("preview-dialog").showModal()}
 $("work-preview").onclick=()=>{if(checkWorkDate())openPreview(collectWork(),false)};$("note-preview").onclick=()=>openPreview(collectNote(),true);$("close-preview").onclick=()=>$("preview-dialog").close();
 $("preview-dialog").addEventListener("close",()=>$("preview-body").replaceChildren());
+const defaultProfileHashtags=["離島・へき地教育","異年齢教育","世界の小さな学校"];
 const profileDefault={name:"取口七晴",email:"nanoha@toriguchi.com",headline:"ことばと音と、教育と。",bio:"離島教育と小さな学校の可能性を探しています。\n同時に、音楽と短歌もつくっています。\nジャンルが違えど、人の光を扱いたい。",stays:[]};
 let stays=[];
+function readProfileHashtags(value){
+  return [...new Set(value.split(/\r?\n/).map(t=>t.trim().replace(/^[#＃]+\s*/u,"").trim()).filter(Boolean))];
+}
+function checkProfileHashtags(){
+  const input=$("profile-hashtags"),values=readProfileHashtags(input.value);
+  const valid=values.length<=30&&values.every(t=>t.length<=60&&!/[\u0000-\u001f\u007f]/u.test(t));
+  input.setCustomValidity(valid?"":"ハッシュタグは30件まで、1件60文字以内で入力してください。");
+  return valid;
+}
+$("profile-hashtags").addEventListener("input",checkProfileHashtags);
 function selectProfile(){
   const p=state.profile||profileDefault;
   for(const key of ["name","email","headline","bio"])$("profile-"+key).value=p[key]||"";
+  $("profile-hashtags").value=(Array.isArray(p.hashtags)?p.hashtags:defaultProfileHashtags).join("\n");
+  checkProfileHashtags();
   stays=(p.stays||[]).map(x=>({...x}));renderStays();setMessage("profile-message","");
 }
 function renderStays(){
@@ -414,15 +427,16 @@ function addStay(current){
   const stay={date:current?new Date().toLocaleDateString("sv-SE",{timeZone:"Asia/Tokyo"}).slice(0,7):"",place:"",activity:""};
   if(current)stays.unshift(stay);else stays.push(stay);renderStays();$("stay-"+(current?0:stays.length-1)+"-place").focus();
 }
-function collectProfile(){return {id:"profile",name:$("profile-name").value.trim(),email:$("profile-email").value.trim(),headline:$("profile-headline").value.trim(),bio:$("profile-bio").value.trim(),stays:stays.map(s=>({date:s.date.trim(),place:s.place.trim(),activity:s.activity.trim()}))};}
+function collectProfile(){return {id:"profile",name:$("profile-name").value.trim(),email:$("profile-email").value.trim(),headline:$("profile-headline").value.trim(),bio:$("profile-bio").value.trim(),hashtags:readProfileHashtags($("profile-hashtags").value),stays:stays.map(s=>({date:s.date.trim(),place:s.place.trim(),activity:s.activity.trim()}))};}
 $("new-current").onclick=()=>addStay(true);$("new-stay").onclick=()=>addStay(false);
 $("profile-reset").onclick=()=>{if(confirm("未公開の編集内容を破棄しますか？"))selectProfile();};
-$("profile-form").onsubmit=e=>{e.preventDefault();if(confirm("プロフィールと滞在履歴を公開しますか？"))send("profile","upsert",collectProfile());};
+$("profile-form").onsubmit=e=>{e.preventDefault();if(!checkProfileHashtags()||!$("profile-form").reportValidity()){$("profile-form").reportValidity();return;}if(confirm("プロフィールと滞在履歴を公開しますか？"))send("profile","upsert",collectProfile());};
 $("profile-preview").onclick=()=>{
-  if(!$("profile-form").reportValidity())return;
-  const p=collectProfile(),root=$("preview-body"),card=make("div","profile-preview");
-  card.append(make("h2","",p.name));if(p.email)card.append(make("p","",p.email));
-  card.append(make("h3","",p.headline),make("p","",p.bio));
+  if(!checkProfileHashtags()||!$("profile-form").reportValidity()){$("profile-form").reportValidity();return;}
+  const p=collectProfile(),root=$("preview-body"),card=make("div","profile-preview"),heading=make("div","preview-profile-heading");
+  heading.append(make("h2","",p.name));if(p.email)heading.append(make("p","preview-profile-email",p.email));card.append(heading);
+  if(p.hashtags.length){const tags=make("div","preview-profile-tags");for(const tag of p.hashtags)tags.append(make("span","","#"+tag));card.append(tags);}
+  card.append(make("h3","preview-profile-core",p.headline),make("p","preview-profile-bio",p.bio));
   if(p.stays.length){card.append(make("strong","","Now I’m in…"));const current=make("div","preview-stay");current.append(make("small","",p.stays[0].date.replace("-","/")+" -"),make("p","",p.stays[0].place),make("p","",p.stays[0].activity));card.append(current);if(p.stays.length>1){const d=make("details"),summary=make("summary","","これまでの滞在地");d.append(summary);for(const stay of p.stays.slice(1)){const r=make("div","preview-stay");r.append(make("small","",stay.date.replace("-","/")+" -"),make("p","",stay.place),make("p","",stay.activity));d.append(r);}card.append(d);}}
   root.replaceChildren(card);$("preview-dialog").showModal();
 };

@@ -101,6 +101,15 @@ function validateItem(type,item){
   if(type==="notes"&&!out.text&&!out.media.length)fail(400,"本文または添付を追加してください。");
   return out;
 }
+function validateProfileHashtags(value){
+  if(!Array.isArray(value)||value.length>30)fail(400,"ハッシュタグは30件までです。");
+  return [...new Set(value.map(raw=>{
+    if(typeof raw!=="string")fail(400,"ハッシュタグを確認してください。");
+    const tag=raw.trim().replace(/^[#＃]+\s*/u,"").trim();
+    if(!tag||tag.length>60||/[\u0000-\u001f\u007f]/u.test(tag))fail(400,"ハッシュタグは1件60文字以内で入力してください。");
+    return tag;
+  }))];
+}
 function validateProfile(item){
   if(!item||typeof item!=="object"||Array.isArray(item))fail(400,"プロフィールを確認してください。");
   const email=str(item.email,254);
@@ -112,7 +121,7 @@ function validateProfile(item){
     if(!/^\d{4}-(0[1-9]|1[0-2])$/.test(date)||Number(date.slice(0,4))<1900||Number(date.slice(0,4))>2200)fail(400,"滞在開始年月を確認してください。");
     return {date,place:str(stay.place,120,true),activity:str(stay.activity,250)};
   });
-  return {name:str(item.name,100,true),email,headline:str(item.headline,250),bio:str(item.bio,5000),stays};
+  return {name:str(item.name,100,true),email,headline:str(item.headline,250),bio:str(item.bio,5000),...(item.hashtags!==undefined?{hashtags:validateProfileHashtags(item.hashtags)}:{}),stays};
 }
 function validateRuskLines(item){
   const lines=item?.lines;
@@ -144,7 +153,10 @@ async function publish(request,env){
     if([...form.keys()].some(key=>key!=="payload"))fail(400,"ラスクのセリフに添付は不要です。");
     snap.data.ruskLines=validateRuskLines(payload.item);
   }else if(payload.type==="profile"){
-    snap.data.profile=validateProfile(payload.item);
+    const profile=validateProfile(payload.item);
+    // A legacy admin tab may not submit the optional hashtags field.
+    if(payload.item.hashtags===undefined&&Array.isArray(snap.data.profile?.hashtags))profile.hashtags=snap.data.profile.hashtags;
+    snap.data.profile=profile;
   }else{
   const arr=snap.data[payload.type],index=arr.findIndex(x=>x.id===payload.id);
   if(payload.action==="delete"){

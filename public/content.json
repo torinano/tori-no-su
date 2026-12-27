@@ -19,6 +19,44 @@
   ],
   "works": [
     {
+      "id": "5ceb53d4-2bb3-40ef-8e89-5ed3d9e523a3",
+      "title": "マリオの世界をつくる",
+      "text": "Happy Halloween\n\n子どもたちが学校に行っている間にタイムアタック工作\n\nパズルも作ったよ！",
+      "tags": [
+        "ものづくり",
+        "お絵かき"
+      ],
+      "subtitle": "ハロウィン2025",
+      "date": "2025-10-31",
+      "media": [
+        {
+          "kind": "image",
+          "name": "IMG_7996.jpg",
+          "src": "/media/7cc0ca73-b48f-4fb6-a39a-fa2d59581fa6.jpg"
+        },
+        {
+          "kind": "image",
+          "name": "IMG_7808.jpg",
+          "src": "/media/ea143202-aa16-4512-bcac-f993f4023629.jpg"
+        },
+        {
+          "kind": "image",
+          "name": "IMG_7809.jpg",
+          "src": "/media/8a8d1ec3-69d1-4c8d-a4b5-e30583379f19.jpg"
+        },
+        {
+          "kind": "image",
+          "name": "IMG_0010.jpg",
+          "src": "/media/3fdb7336-6fdc-4e49-b5e7-c7448e82c869.jpg"
+        },
+        {
+          "kind": "image",
+          "name": "IMG_9491.jpg",
+          "src": "/media/17220148-f2bc-4caf-a4e2-d7d8fd1211bc.jpg"
+        }
+      ]
+    },
+    {
       "id": "176e7563-d55b-4b0e-9d89-5ed1ca07b635",
       "title": "冷凍保存2",
       "text": "大学時代に作った曲でアルバムを作ろうかなと\n\ndemo音源からまだ進んでないー\n今年こそ形にするー",

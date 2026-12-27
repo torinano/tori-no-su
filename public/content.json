@@ -16,6 +16,38 @@
   ],
   "works": [
     {
+      "id": "e8ba482b-aa0f-4029-9072-afe5d1270ad0",
+      "title": "STUDY ABROAD MONTHLY REPORT",
+      "text": "Jan - Nov",
+      "tags": [
+        "じこまん出版"
+      ],
+      "subtitle": "長期留学生月間レポート",
+      "date": "2017-01",
+      "media": [
+        {
+          "kind": "image",
+          "name": "2018_MONTHLY REPORT-p01.png",
+          "src": "/media/1ba82c3d-ed8d-4a35-a6fc-d9a83628f567.png"
+        },
+        {
+          "kind": "image",
+          "name": "2018_MONTHLY REPORT-p02.png",
+          "src": "/media/ec031730-5d2c-4dec-9f57-ebc9bdf4b9fb.png"
+        },
+        {
+          "kind": "image",
+          "name": "2018_MONTHLY REPORT-p03.png",
+          "src": "/media/8febe473-f35a-4423-a9f4-86935232bf63.png"
+        },
+        {
+          "kind": "pdf",
+          "name": "2018_MONTHLY REPORT.pdf",
+          "src": "/media/a90de3dc-15ce-48e0-8441-0d1b2519190f.pdf"
+        }
+      ]
+    },
+    {
       "id": "f0ed5a0e-1b6e-4123-bbd7-077425ce6e9b",
       "title": "給食センター調理員募集チラシ",
       "text": "",

@@ -1,6 +1,26 @@
 {
   "works": [
     {
+      "id": "83bb6dc7-241a-481a-ac55-63bd3ba825d4",
+      "title": "Spring Farewell Acoustic Concert",
+      "text": "アメリカを去る前に、教会でお別れライブをさせてもらうことに！\nこの写真、AIじゃないんですよ\n\n４年前に野外ライブした時に撮っていただいた写真\nこんなところで活きるとは\n\nSongs from Japan, Written under the same sky\n同じ空の下で書かれた日本の歌\n\n日本の美しい詩を知ってもらえたらいいな",
+      "tags": [
+        "音楽",
+        "パワポオタクの産物",
+        "ポスター",
+        "作曲"
+      ],
+      "subtitle": "Songs from Japan, Written under the same sky",
+      "date": "2026-04",
+      "media": [
+        {
+          "kind": "image",
+          "name": "260405_flyer_spring_concert-p01-crop.png",
+          "src": "/media/48c4ff48-c236-4a57-bdee-de261db3c3e0.png"
+        }
+      ]
+    },
+    {
       "id": "d190fb30-c4a5-4a68-921f-542e723474ff",
       "title": "おはなさるくマップ",
       "text": "",

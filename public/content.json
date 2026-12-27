@@ -19,6 +19,40 @@
   ],
   "works": [
     {
+      "id": "710752ce-e869-4152-a33b-9f497bfb433f",
+      "title": "私のトリセツ",
+      "text": "",
+      "tags": [
+        "パワポオタクの産物",
+        "教材",
+        "ポスター"
+      ],
+      "subtitle": "自己紹介シート作成",
+      "date": "2022-09",
+      "media": [
+        {
+          "kind": "image",
+          "name": "pasted-image-my5vncd3-1.webp",
+          "src": "/media/014ac7a7-7c2a-4a7d-adbf-fc38e3cf601b.webp"
+        },
+        {
+          "kind": "image",
+          "name": "pasted-image-my5voqg9-1.webp",
+          "src": "/media/3a6ef2f9-afe7-4179-8c29-3185074e60a4.webp"
+        },
+        {
+          "kind": "image",
+          "name": "pasted-image-my5vmiwg-1.webp",
+          "src": "/media/0239240f-ade9-4bd6-902c-446ce172c71c.webp"
+        },
+        {
+          "kind": "pdf",
+          "name": "トリセツ最終版.pdf",
+          "src": "/media/50adbc17-f3c8-4bdb-89f7-ad7e4ec5bafc.pdf"
+        }
+      ]
+    },
+    {
       "id": "9beb135b-733e-4341-87c6-6f7bef24f21c",
       "title": "中学生宿泊行事の記録",
       "text": "",

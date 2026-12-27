@@ -19,6 +19,22 @@
   ],
   "works": [
     {
+      "id": "4db02945-af1c-48cf-a7ef-12e0f4fbd456",
+      "title": "ピアススタンド",
+      "text": "",
+      "tags": [
+        "ものづくり"
+      ],
+      "date": "2023-09",
+      "media": [
+        {
+          "kind": "image",
+          "name": "IMG_1555-crop.jpg",
+          "src": "/media/604485c0-6a9c-41ae-9c6b-1f89ea4a6024.jpg"
+        }
+      ]
+    },
+    {
       "id": "63e6484a-2fa3-4c6b-b5bf-5c2195c8cade",
       "title": "落書き",
       "text": "いいにおいの雨(あつい)",

@@ -11,6 +11,21 @@
   },
   "build": {
     "command": "node scripts/prepare-pdfjs.mjs"
-  }
+  },
+  "keep_vars": true,
+  "r2_buckets": [
+    {
+      "binding": "MEDIA"
+    }
+  ],
+  "routes": [
+    {
+      "pattern": "admin.nanoha.me",
+      "custom_domain": true
+    },
+    {
+      "pattern": "media.nanoha.me",
+      "custom_domain": true
+    }
+  ]
 }
-

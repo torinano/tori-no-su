@@ -8,7 +8,7 @@
 - 一時下書きはIndexedDB（この端末のブラウザーのみ、作品・ふせん各1件）。GitHubには公開データだけを記録する。
 - WORKS・ふせんの編集画面では、コピーした画像を ⌘V / Ctrl+V または「コピーした画像を貼り付け」ボタンで添付できます。PNG・JPEG・WebP・GIF対応。貼り付け画像も通常のファイル選択と同じローカル圧縮・容量制限・プレビューの対象で、公開操作まで送信しません。ボタンはブラウザーのクリップボード許可が必要な場合があります。
 - 写真は選択時にブラウザー内で自動圧縮します。長辺最大1200px（必要に応じてさらに縮小）、WebP優先、150KB程度を目標にし、元より大きくなる場合は元画像を保持します。透過・縦横比を維持し、GIFやアニメーション画像は変換しません。保存前に圧縮前後の容量を表示します。元画像は最大40 MiB。
-- PDF、PPT/PPTX、音声、動画、URLで追加したメディアは圧縮しません。保存時の添付制限は1ファイル8 MiB、合計20 MiB、1回12点です。大容量ファイルはHTTPSリンクで追加。R2連携は次の段階。
+- PDF、PPT/PPTX、音声、URLで追加したメディアは圧縮しません。動画はブラウザー内で自動圧縮し、動画・音声・動画用サムネイルはR2に保存します。添付制限は1ファイル8 MiB、合計20 MiB、1回12点です。
 - 公開リポジトリなので、削除しても以前のコミットや既存のメディアは残り得る。機密情報や公開許可がない写真・教材は追加しない。PowerPointはファイルリンクとして表示（直接スライド閲覧する機能は未実装）。
 
 ## Cloudflare初期設定（管理者）
@@ -71,10 +71,11 @@ media.kind: image, youtube, pdf, ppt, audio, video, external。公開サイト�
 
 
 ## 動画・音声（Cloudflare R2）
-CloudflareのアカウントでR2を有効化し、Standardの非公開バケット `tori-no-su-media` を作成する。R2の公開開発URL・バケットの公開カスタムドメイン・S3公開資格情報は有効化しない。WorkerはFreeプランのままにする。
-バケット作成後に `admin/wrangler.jsonc` の既存設定へ次の項目を追加し、管理Workerへデプロイする。管理室の既存ドメインとCloudflare Access設定・秘密変数は維持すること。
+CloudflareのアカウントでR2を有効化済みの場合、`admin/wrangler.jsonc` の `MEDIA` バインディングを使ってWranglerの自動プロビジョニングで専用Standardの非公開バケットを作成・接続する。既存バケットを明示的に使う場合は実際のバケット名を `bucket_name` に指定する。公開開発URL・バケットの公開カスタムドメイン・S3公開資格情報は有効化しない。WorkerはFreeプランのままにする。
+管理室の既存ドメインとCloudflare Access設定・秘密変数を維持し、以下の配信ドメインを同じWorkerに追加する。
 ```json
-"r2_buckets": [{"binding":"MEDIA","bucket_name":"tori-no-su-media"}],
+"keep_vars": true,
+"r2_buckets": [{"binding":"MEDIA"}],
 "routes": [
   {"pattern":"admin.nanoha.me","custom_domain":true},
   {"pattern":"media.nanoha.me","custom_domain":true}

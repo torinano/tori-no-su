@@ -204,9 +204,10 @@ html,body{max-width:100%;overflow-x:hidden}
 .fusen{padding-top:var(--section-gap);padding-bottom:clamp(56px,12vw,82px);text-align:center}
 .work-area.work-repeat{padding:0 0 clamp(36px,8vw,64px)}
 .back-to-top{display:flex;justify-content:center}
-.back-to-top-button{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:44px;padding:7px 20px;border:1px solid var(--line);border-radius:999px;background:transparent;color:var(--muted);font-size:13px;font-weight:650;cursor:pointer;line-height:1.4}
-.back-to-top-button span{font-size:17px;line-height:1}
-@media(hover:hover){.back-to-top-button:hover{border-color:var(--ink);color:var(--ink)}}
+#work .back-to-top{margin-top:clamp(36px,8vw,56px)}
+.back-to-top-button{display:inline-flex;flex-direction:column;align-items:center;justify-content:center;gap:7px;min-height:44px;padding:8px 20px;border:0;background:none;color:var(--ink);font-size:15px;font-weight:800;letter-spacing:.025em;cursor:pointer;line-height:1.35}
+.back-to-top-chevron{display:block;width:9px;height:9px;border-top:2.5px solid currentColor;border-left:2.5px solid currentColor;transform:rotate(45deg);margin-top:4px}
+@media(hover:hover){.back-to-top-button:hover{opacity:.65}}
 .fusen h2{font-size:clamp(25px,6.6vw,31px);letter-spacing:.06em;font-weight:800;line-height:1.4;margin:0 0 26px}
 .fusen .lead{font-weight:750;font-size:15px;line-height:1.9;margin:0 0 15px}
 .fusen .intro{font-size:14px;font-weight:600;line-height:2.05;letter-spacing:.018em;margin:0}
@@ -593,7 +594,7 @@ button.media-cover{padding:0;border:0;cursor:pointer;text-align:center;color:inh
       </a>
     </section>
     <div class="back-to-top">
-      <button class="back-to-top-button" type="button"><span aria-hidden="true">↑</span> TOPへ戻る</button>
+      <button class="back-to-top-button" type="button"><span class="back-to-top-chevron" aria-hidden="true"></span>TOPへ戻る</button>
     </div>
   </div>
   <section id="work" class="subpage" data-view hidden>
@@ -611,6 +612,9 @@ button.media-cover{padding:0;border:0;cursor:pointer;text-align:center;color:inh
       </div>
     </div>
     <div id="works" class="works-gallery" aria-label="作品ギャラリー"></div>
+    <div class="back-to-top">
+      <button class="back-to-top-button" type="button"><span class="back-to-top-chevron" aria-hidden="true"></span>TOPへ戻る</button>
+    </div>
   </section>
   <section id="wall-2025" class="subpage" data-view hidden>
     <a class="back" href="#home">← 巣にもどる</a>
@@ -1046,10 +1050,12 @@ const toriContentReady=(async()=>{try{const r=await fetch("/content.json",{cache
     const initial=storedEntry(route())||entryFor(route());
     history.replaceState({...history.state,toriView:initial},"",location.href);
     show(initial);
-    document.querySelector(".back-to-top-button")?.addEventListener("click",()=>{
-      const heading=document.querySelector("#home .brand h1");
-      if(heading){heading.setAttribute("tabindex","-1");heading.focus({preventScroll:true});}
-      window.scrollTo({left:0,top:0,behavior:"instant"});
+    document.querySelectorAll(".back-to-top-button").forEach(button=>{
+      button.addEventListener("click",()=>{
+        const heading=button.closest("[data-view]")?.querySelector("h1");
+        if(heading){heading.setAttribute("tabindex","-1");heading.focus({preventScroll:true});}
+        window.scrollTo({left:0,top:0,behavior:"instant"});
+      });
     });
     document.addEventListener("click",event=>{
       if(event.defaultPrevented||event.button!==0||event.metaKey||event.ctrlKey||event.shiftKey||event.altKey)return;

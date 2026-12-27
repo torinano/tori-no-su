@@ -235,7 +235,7 @@ html,body{max-width:100%;overflow-x:hidden}
 @media(min-width:640px){.hero{padding-top:64px}.work-description{font-size:15px}.work-last{font-size:18px}}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*,*::before,*::after{transition:none!important}}
 
-/* Works: chronological row-major grid; only this view expands on larger screens. */
+/* Works: chronological masonry, with a responsive grid fallback. */
 #work{padding-top:38px}
 #work .back{margin-bottom:42px}
 #work h1{font-family:Arial,"Helvetica Neue",sans-serif;font-size:clamp(40px,11vw,58px);font-weight:900;letter-spacing:-.045em;line-height:1.1;margin-bottom:12px}
@@ -248,8 +248,10 @@ html,body{max-width:100%;overflow-x:hidden}
 .work-filter-status{font-size:11px;color:var(--muted);margin:0;line-height:1.5;font-weight:500}
 .work-sort{font-family:inherit;line-height:1.5;font-size:12px;font-weight:650;color:var(--ink);background:transparent;border:1px solid #c4bfb4;border-radius:6px;padding:7px 10px;min-height:36px;max-width:100%;cursor:pointer}
 .work-sort:focus-visible{outline:2px solid #255db9;outline-offset:2px}
-.works-gallery{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));grid-auto-flow:row;align-items:start;gap:29px 16px;min-width:0}
+.works-gallery{--work-columns:2;display:grid;grid-template-columns:repeat(var(--work-columns),minmax(0,1fr));grid-auto-flow:row;align-items:start;gap:29px 16px;min-width:0}
 .works-gallery .work-entry{display:block;width:100%;min-width:0;margin:0;padding:0;border:0;border-radius:0}
+.works-gallery.is-packed{position:relative;display:block}
+.works-gallery.is-packed>.work-entry{position:absolute;top:0;left:0;width:var(--work-card-width);transform:translate(var(--work-x,0px),var(--work-y,0px))}
 .works-gallery .work-main{display:block}
 .works-gallery .work-main:hover .work-image{opacity:.85}
 .works-gallery .work-image{position:relative;display:block;width:100%;background:#eae5da;border-radius:5px;overflow:hidden;transition:opacity .18s}
@@ -265,14 +267,14 @@ html,body{max-width:100%;overflow-x:hidden}
 .works-gallery:has(.empty){grid-template-columns:minmax(0,1fr)}
 .works-gallery .empty{width:100%;margin-top:12px}
 @media(max-width:355px){.works-gallery{column-gap:12px}.work-filter{padding:6px 10px;font-size:11px}.works-gallery .entry-title{font-size:13px}}
-@media(max-width:290px){.works-gallery{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:290px){.works-gallery{--work-columns:1}}
 @media(min-width:720px){
   .site:has(>#work:not([hidden])){width:100%;padding-inline:clamp(32px,4vw,72px)}
-  .works-gallery{grid-template-columns:repeat(3,minmax(0,1fr));column-gap:22px}
+  .works-gallery{--work-columns:3;column-gap:22px}
 }
-@media(min-width:1024px){.works-gallery{grid-template-columns:repeat(4,minmax(0,1fr))}}
-@media(min-width:1400px){.works-gallery{grid-template-columns:repeat(5,minmax(0,1fr));column-gap:26px}}
-@media(min-width:1800px){.works-gallery{grid-template-columns:repeat(6,minmax(0,1fr))}}
+@media(min-width:1024px){.works-gallery{--work-columns:4}}
+@media(min-width:1400px){.works-gallery{--work-columns:5;column-gap:26px}}
+@media(min-width:1800px){.works-gallery{--work-columns:6}}
 
 
 /* Work details: a quiet, image-led exhibition inside the existing dialog. */
@@ -727,8 +729,57 @@ button.media-cover{padding:0;border:0;cursor:pointer;text-align:center;color:inh
     const rect=workDialog.getBoundingClientRect();
     if(event.clientX<rect.left||event.clientX>rect.right||event.clientY<rect.top||event.clientY>rect.bottom)workDialog.close();
   });
+  // Keep the DOM in date order. Every next card goes into the highest available
+  // column (ties go left first), so visual reading order stays chronological.
+  function createWorksPacking(container){
+    if(typeof ResizeObserver!=="function")return ()=>{};
+    let cards=[],scheduled=0;
+    function schedule(){
+      if(!scheduled)scheduled=requestAnimationFrame(layout);
+    }
+    const observer=new ResizeObserver(schedule);
+    function layout(){
+      scheduled=0;
+      if(!cards.length||!container.clientWidth)return;
+      const styles=getComputedStyle(container);
+      const columns=Math.max(1,Number(styles.getPropertyValue("--work-columns"))||1);
+      const columnGap=parseFloat(styles.columnGap)||0;
+      const rowGap=parseFloat(styles.rowGap)||0;
+      const width=(container.getBoundingClientRect().width-(columns-1)*columnGap)/columns;
+      if(width<=0)return;
+      container.style.setProperty("--work-card-width",width+"px");
+      container.classList.add("is-packed");
+      const bottoms=Array(columns).fill(0);
+      const positions=cards.map(card=>{
+        let col=0;
+        for(let i=1;i<columns;i++)if(bottoms[i]<bottoms[col])col=i;
+        const x=col*(width+columnGap),y=bottoms[col];
+        bottoms[col]=y+card.getBoundingClientRect().height+rowGap;
+        return {x,y};
+      });
+      cards.forEach((card,i)=>{
+        card.style.setProperty("--work-x",positions[i].x+"px");
+        card.style.setProperty("--work-y",positions[i].y+"px");
+      });
+      container.style.height=Math.max(0,Math.max(...bottoms)-rowGap)+"px";
+    }
+    // Recalculate when images load, captions wrap, or the viewport changes.
+    window.addEventListener("resize",schedule,{passive:true});
+    return ()=>{
+      observer.disconnect();
+      container.classList.remove("is-packed");
+      container.style.removeProperty("--work-card-width");
+      container.style.removeProperty("height");
+      cards=Array.from(container.querySelectorAll(".work-entry"));
+      if(!cards.length)return;
+      observer.observe(container);
+      cards.forEach(card=>observer.observe(card));
+      schedule();
+    };
+  }
   function renderWorks(){
     const container=document.getElementById("works");
+    const repack=createWorksPacking(container);
     const filters=document.getElementById("work-filters");
     const status=document.getElementById("work-filter-status");
     const sort=document.getElementById("work-sort");
@@ -759,10 +810,11 @@ button.media-cover{padding:0;border:0;cursor:pointer;text-align:center;color:inh
       for(const [tag,button] of buttons)button.setAttribute("aria-pressed",String(selected.has(tag)));
       const results=works.filter(work=>matchesWork(work,selected)).sort((a,b)=>compareWorks(a,b,sort.value));
       status.textContent=loadFailed?"作品データを読み込めませんでした。":results.length+"件"+(selected.size?" / 全"+works.length+"件":"");
-      // The grid follows the sorted DOM order from left to right, then down.
+      // Maintain the sorted DOM order for both keyboard navigation and packing.
       container.replaceChildren();
       if(!results.length){
         empty(container,works.length?"該当する作品はありません。タグを選び直してみてください。":"作品は、少しずつ置いていきます。");
+        repack();
         return;
       }
       for(const work of results){
@@ -794,6 +846,7 @@ button.media-cover{padding:0;border:0;cursor:pointer;text-align:center;color:inh
         }
         container.append(card);
       }
+      repack();
     }
     update();
   }

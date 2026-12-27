@@ -107,6 +107,7 @@ html,body{max-width:100%;overflow-x:hidden}
 .platform-sub{font-size:12px;color:#777067;font-weight:500;letter-spacing:.02em;white-space:nowrap}
 .section-copy{margin:9px 0 16px}
 .section-copy .intro{font-size:14px;line-height:1.52;font-weight:500;letter-spacing:.01em;margin:0}
+.section-copy .intro strong{font-weight:750}
 .section-copy .aside{font-size:11.5px;line-height:1.48;font-weight:400;letter-spacing:.01em;color:#80796e;margin:3px 0 0}
 .section-copy+.carousel{margin-top:0}
 @media(max-width:550px){.external{gap:7px}.platform-name{font-size:24px}.platform-sub{font-size:11px}}
@@ -187,7 +188,8 @@ html,body{max-width:100%;overflow-x:hidden}
 @media(max-width:360px){.about{--location-inset:0px;--about-pad:22px}.location-toggle{grid-template-columns:21px minmax(0,1fr) auto;gap:8px;padding-inline:12px}.location-chevron{width:10px;height:10px;margin-right:1px}}
 @media(prefers-reduced-motion:reduce){.profile-history-wrap,.location-chevron{transition:none}}
 .location-list:focus-visible{outline:2px solid var(--blue);outline-offset:-3px}
-.fusen{padding-top:var(--section-gap);padding-bottom:var(--section-gap);text-align:center}
+.fusen{padding-top:var(--section-gap);padding-bottom:clamp(56px,12vw,82px);text-align:center}
+.work-area.work-repeat{padding:0 0 clamp(70px,14vw,108px)}
 .fusen h2{font-size:clamp(25px,6.6vw,31px);letter-spacing:.06em;font-weight:800;line-height:1.4;margin:0 0 26px}
 .fusen .lead{font-weight:750;font-size:15px;line-height:1.9;margin:0 0 15px}
 .fusen .intro{font-size:14px;font-weight:600;line-height:2.05;letter-spacing:.018em;margin:0}
@@ -206,11 +208,22 @@ html,body{max-width:100%;overflow-x:hidden}
 .wall-construction{grid-column:1/-1;display:flex;flex-direction:column;align-items:center;gap:14px;margin:42px auto 0;text-align:center}
 .wall-construction .door-icon{transform:scale(1.25)}
 .wall-construction p{font-size:22px;font-weight:750;letter-spacing:.08em;margin:0}
-/* Full-bleed nanohana hill. Keep Rusk and the flowers together on mobile. */
+/* The original hand-drawn footer art is reused as three independent scene layers. */
 .footer{--footer-ink:#22211e;width:100%;margin:0;padding:0;container-type:inline-size}
-.footer-hill{position:relative;height:max(175px,20.5vw);background-image:url("/assets/nanohana-footer-landscape.webp");background-repeat:no-repeat;background-size:max(100%,780px) auto;background-position:center bottom;overflow:hidden}
-.footer-hill::before{content:"";position:absolute;inset:0 0 auto;height:30px;background:linear-gradient(to bottom,var(--paper),rgba(250,248,242,0));pointer-events:none}
-.footer-hill::after{content:"";position:absolute;inset:auto 0 0;height:15px;background:linear-gradient(to bottom,transparent,var(--footer-ink));pointer-events:none}
+.footer-hill{--scene-width:max(780px,100vw);--u:calc(var(--scene-width) / 2172);--ground:calc(var(--u) * 145);position:relative;height:max(175px,20.5vw);overflow:hidden;isolation:isolate;background:var(--paper)}
+/* Only the empty right-hand stretch of the original hill is shown behind the sprites. */
+.footer-terrain{position:absolute;inset:0;background:url("/assets/nanohana-footer-landscape.webp") no-repeat right bottom;background-size:300% calc(var(--scene-width) / 3)}
+.footer-sprite{position:absolute;bottom:var(--ground);background-image:url("/assets/nanohana-footer-landscape.webp");background-repeat:no-repeat;background-size:var(--scene-width) calc(var(--scene-width) / 3);mix-blend-mode:darken;pointer-events:none}
+.footer-flower-small{width:calc(var(--u) * 145);height:calc(var(--u) * 132);background-position:calc(var(--u) * -775) calc(var(--u) * -438);clip-path:polygon(0 0,100% 0,100% 88%,64% 95%,60% 100%,50% 100%,47% 95%,0 89%);left:calc(50% - var(--u) * 100)}
+.footer-flower-tall{width:calc(var(--u) * 195);height:calc(var(--u) * 206);background-position:calc(var(--u) * -950) calc(var(--u) * -356);clip-path:polygon(0 0,100% 0,100% 39%,85% 48%,85% 90%,54% 98%,51% 100%,46% 100%,39% 95%,0 88%);left:calc(50% + var(--u) * 53)}
+.footer-flower-third{left:calc(50% + var(--u) * 255);transform:scaleX(-.87) scaleY(.87);transform-origin:bottom center}
+.footer-dog{--end:calc(50% - var(--u) * 440);left:var(--end);width:calc(var(--u) * 307);height:calc(var(--u) * 150);background-position:calc(var(--u) * -1120) calc(var(--u) * -419);clip-path:polygon(21% 0,100% 0,100% 91%,91% 96%,89% 100%,79% 100%,78% 96%,46% 96%,46% 100%,34% 100%,33% 96%,0 70%,0 17%,6% 17%,14% 11%);transform:scaleX(-1)}
+.footer-hill.is-awaiting .footer-dog{left:calc(var(--u) * -310)}
+.footer-hill.is-arriving .footer-dog{animation:footer-dog-enter 3.2s cubic-bezier(.22,.65,.35,1) both}
+@keyframes footer-dog-enter{from{left:calc(var(--u) * -310)}to{left:var(--end)}}
+.footer-hill::before{content:"";position:absolute;z-index:1;inset:0 0 auto;height:30px;background:linear-gradient(to bottom,var(--paper),rgba(250,248,242,0));pointer-events:none}
+.footer-hill::after{content:"";position:absolute;z-index:1;inset:auto 0 0;height:15px;background:linear-gradient(to bottom,transparent,var(--footer-ink));pointer-events:none}
+@media(prefers-reduced-motion:reduce){.footer-hill.is-awaiting .footer-dog,.footer-hill.is-arriving .footer-dog{left:var(--end);animation:none}}
 .footer-credits{position:relative;margin-top:-48px;background:var(--footer-ink);color:#faf8f2;text-align:center;padding:16px 24px 36px;font-size:11.5px;line-height:1.82;font-weight:400;letter-spacing:.046em}
 .footer-credits p{margin:0}
 .footer-credits p:first-child{font-weight:500}
@@ -366,7 +379,7 @@ button.media-cover{padding:0;border:0;cursor:pointer;text-align:center;color:inh
       <section class="media-section" aria-label="App Store">
         <a class="external" href="https://apps.apple.com/jp/developer/nanoha-toriguchi/id1879213344" target="_blank" rel="noopener noreferrer"><span class="app-logo" aria-hidden="true"><i></i><i></i><i></i></span><span class="platform-name">App Store</span><span class="platform-sub">iOSアプリ開発</span><span class="link-arrow" aria-hidden="true">↗</span></a>
         <div class="section-copy">
-          <p class="intro">遊びがてら、自分がほしいアプリを作っています。</p>
+          <p class="intro"><strong>遊びがてら、自分がほしいアプリを作っています。</strong></p>
           <p class="aside">まだ作りたいアプリが７個くらいある。ぼちぼち。</p>
         </div>
         <div class="carousel" data-carousel>
@@ -396,7 +409,7 @@ button.media-cover{padding:0;border:0;cursor:pointer;text-align:center;color:inh
       <section class="media-section" aria-label="YouTube">
         <a class="external" href="https://www.youtube.com/@hikigataru_" target="_blank" rel="noopener noreferrer"><span class="yt-logo" aria-hidden="true"></span><span class="platform-name">YouTube</span><span class="platform-sub">「好きなうた弾き語る」</span><span class="link-arrow" aria-hidden="true">↗</span></a>
         <div class="section-copy">
-          <p class="intro">音楽の本棚のような場所をつくりたくてはじめました。</p>
+          <p class="intro"><strong>音楽の本棚のような場所をつくりたくてはじめました。</strong></p>
           <p class="aside">好きな詩カバーしてます。２番のAメロが好き。</p>
         </div>
         <div class="carousel" data-carousel>
@@ -524,6 +537,17 @@ button.media-cover{padding:0;border:0;cursor:pointer;text-align:center;color:inh
         <a class="door-link" href="#wall-2026"><span class="door-icon door-2026" aria-hidden="true"></span><span class="door-label">2026のかべ</span></a>
       </nav>
     </section>
+    <section class="work-area work-repeat" aria-label="WORKSへのリンク">
+      <a class="work-link" href="#work" aria-label="WORKS – つくったものを見る">
+        <span class="work-illustration" aria-hidden="true"></span>
+        <div class="work-content">
+          <div class="work-heading"><span class="work-title">WORKS</span><span class="link-arrow" aria-hidden="true">→</span></div>
+          <p class="work-description"><span>ものづくり、お絵描き、作曲、</span><br>
+            <span>アプリ開発、ウェブ制作、</span><br>
+            <span>パワポオタクの産物など</span></p>
+        </div>
+      </a>
+    </section>
   </div>
   <section id="work" class="subpage" data-view hidden>
     <a class="back" href="#home">← 巣にもどる</a>
@@ -559,7 +583,13 @@ button.media-cover{padding:0;border:0;cursor:pointer;text-align:center;color:inh
   <article id="work-detail"></article>
 </dialog>
 <footer class="footer">
-  <div class="footer-hill" role="img" aria-label="菜の花を嗅ぐ黒いダックスフンドのラスクが丘に立っている"></div>
+  <div class="footer-hill" role="img" aria-label="3株の菜の花が咲く丘に、黒いダックスフンドのラスクが登場する">
+    <div class="footer-terrain" aria-hidden="true"></div>
+    <div class="footer-sprite footer-flower-small" aria-hidden="true"></div>
+    <div class="footer-sprite footer-flower-tall" aria-hidden="true"></div>
+    <div class="footer-sprite footer-flower-small footer-flower-third" aria-hidden="true"></div>
+    <div class="footer-sprite footer-dog" aria-hidden="true"></div>
+  </div>
   <div class="footer-credits">
     <p>© 2025 Nanoha Toriguchi</p>
     <p>Created by Jikoman</p>
@@ -940,6 +970,20 @@ button.media-cover{padding:0;border:0;cursor:pointer;text-align:center;color:inh
     update();
   });
 
+})();
+</script>
+<script>
+(() => {
+  const hill=document.querySelector(".footer-hill");
+  if(!hill||!("IntersectionObserver" in window)||matchMedia("(prefers-reduced-motion: reduce)").matches)return;
+  hill.classList.add("is-awaiting");
+  const observer=new IntersectionObserver(entries=>{
+    if(!entries.some(entry=>entry.isIntersecting))return;
+    hill.classList.remove("is-awaiting");
+    hill.classList.add("is-arriving");
+    observer.disconnect();
+  },{threshold:.15});
+  observer.observe(hill);
 })();
 </script>
 <!-- Illustration assets are kept in public/assets. -->

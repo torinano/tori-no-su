@@ -19,6 +19,48 @@
   ],
   "works": [
     {
+      "id": "ba26e1c7-5d4a-4044-8204-f86a0fe81a61",
+      "title": "第0歌集をつくったよ！",
+      "text": "",
+      "tags": [
+        "じこまん出版"
+      ],
+      "subtitle": "冬春夏秋1(とうしゅんかしゅうわん)",
+      "date": "2026-12",
+      "media": [
+        {
+          "kind": "image",
+          "name": "冬春夏秋１　表紙.png",
+          "src": "/media/ca2bb46e-9c53-4746-ad83-7c65c022116e.png"
+        },
+        {
+          "kind": "image",
+          "name": "IMG_0276.jpg",
+          "src": "/media/f62c612f-65cc-4f36-8c2d-502ad8751f6e.jpg"
+        },
+        {
+          "kind": "image",
+          "name": "IMG_0279.jpg",
+          "src": "/media/2549f116-3b03-40ac-8fc9-bd631b8cd44d.jpg"
+        },
+        {
+          "kind": "image",
+          "name": "IMG_0280.jpg",
+          "src": "/media/21be2ba4-f22f-498a-adb8-85c55c524820.jpg"
+        },
+        {
+          "kind": "image",
+          "name": "IMG_0282.jpg",
+          "src": "/media/cab02fe2-7ad9-4292-b4b7-339f5138a89c.jpg"
+        },
+        {
+          "kind": "image",
+          "name": "IMG_0284.jpg",
+          "src": "/media/0fb8d4e3-6458-4eaf-a176-e64ecec454f6.jpg"
+        }
+      ]
+    },
+    {
       "id": "0a20277f-4387-4c81-9426-e0ae1134dc44",
       "title": "木曜日のソツギョウシキ",
       "text": "卒業記念DVD",

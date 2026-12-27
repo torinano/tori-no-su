@@ -2,7 +2,14 @@
 export const MAX_VIDEO_SOURCE=150*1024*1024;
 export const VIDEO_QUALITY={light:{height:480,rate:650000},standard:{height:720,rate:1300000},high:{height:1080,rate:2600000}};
 const MAX_FILE=8*1024*1024;
-const mimeChoices=["video/mp4;codecs=avc1.42001f,mp4a.40.2","video/mp4","video/webm;codecs=vp8,opus","video/webm"];
+const AUDIO_RATE=96000;
+export function videoBitrate(duration,quality="standard",retry=false){
+  const requested=(VIDEO_QUALITY[quality]||VIDEO_QUALITY.standard).rate;
+  // Leave headroom for variable-rate encoders, audio and the container.
+  const bytes=(retry?4.5:6)*1024*1024;
+  return Math.max(100000,Math.min(requested,Math.floor(bytes*8/duration)-AUDIO_RATE));
+}
+const mimeChoices=["video/mp4","video/mp4;codecs=avc1.42001f,mp4a.40.2","video/webm;codecs=vp8,opus","video/webm"];
 export function videoDimensions(w,h,quality="standard"){
   const q=VIDEO_QUALITY[quality]||VIDEO_QUALITY.standard;
   const scale=Math.min(1,q.height/Math.min(w,h),q.height*16/9/Math.max(w,h));
@@ -32,51 +39,76 @@ export async function compressVideo(original,quality="standard",context,onProgre
   const ext=original.name.split(".").pop().toLowerCase();
   const canKeep=["mp4","webm"].includes(ext)&&original.size<=MAX_FILE;
   const video=document.createElement("video");video.preload="auto";video.playsInline=true;
-  const url=URL.createObjectURL(original);let source,stream,raf,recorder,timer;
-  const fallback=(poster,reason)=>{if(!canKeep)throw Error(reason+" MP4に変換するか短くしてから追加してください。");return {file:original,poster,warning:reason+" 元の動画を使用します。"};};
+  const url=URL.createObjectURL(original);let source,dest;
+  const fallback=(poster,reason)=>{if(!canKeep)throw Error(reason+" 8 MiB以内のMP4/WebMに圧縮して「圧縮済み（そのまま）」を選ぶか、短い動画でお試しください。");return {file:original,poster,warning:reason+" 元の動画を使用します。"};};
   try{
     const loaded=wait(video,"loadeddata");video.src=url;await loaded;
     if(!video.videoWidth||!video.videoHeight||!Number.isFinite(video.duration)||video.duration<=0)throw Error("動画の長さを取得できません。");
     const thumb=document.createElement("canvas");Object.assign(thumb,videoDimensions(video.videoWidth,video.videoHeight,"standard"));
     await seek(video,Math.min(0.2,video.duration/3));thumb.getContext("2d").drawImage(video,0,0,thumb.width,thumb.height);
-    const poster=await jpeg(thumb),mime=videoMime();
+    const poster=await jpeg(thumb);
+    if(quality==="original"){
+      if(!canKeep)throw Error("圧縮済みの動画は8 MiB以内のMP4またはWebMを選んでください。自動圧縮でも追加できます。");
+      return {file:original,poster};
+    }
+    const mime=videoMime();
     if(video.duration>60)return fallback(poster,"60秒を超える動画は自動圧縮の対象外です。");
     if(!mime||!context||context.state!=="running"||document.hidden)return fallback(poster,"このブラウザでは音声付き動画を自動圧縮できません。");
-    const canvas=document.createElement("canvas");Object.assign(canvas,videoDimensions(video.videoWidth,video.videoHeight,quality));
-    const draw=canvas.getContext("2d");
-    if(typeof canvas.captureStream!=="function")return fallback(poster,"動画の圧縮に対応していないブラウザです。");
+    async function record(passQuality,retry,passMime=mime){
+      const canvas=document.createElement("canvas");Object.assign(canvas,videoDimensions(video.videoWidth,video.videoHeight,passQuality));
+      const draw=canvas.getContext("2d");let stream,recorder,raf,timer;
+      try{
+        if(typeof canvas.captureStream!=="function")throw Error("動画の圧縮に対応していないブラウザです。");
+        await seek(video,0);draw.drawImage(video,0,0,canvas.width,canvas.height);
+        stream=canvas.captureStream(30);for(const track of dest.stream.getAudioTracks())stream.addTrack(track);
+        recorder=new MediaRecorder(stream,{mimeType:passMime,videoBitsPerSecond:videoBitrate(video.duration,passQuality,retry),audioBitsPerSecond:AUDIO_RATE});
+        const chunks=[];
+        const result=new Promise((resolve,reject)=>{
+          const finish=()=>{if(recorder.state!=="inactive")recorder.stop();};
+          recorder.ondataavailable=e=>{if(e.data.size)chunks.push(e.data);};
+          recorder.onstop=()=>resolve(new Blob(chunks,{type:recorder.mimeType||passMime}));
+          recorder.onerror=()=>reject(Error("録画エラー"));
+          video.onended=finish;
+          timer=setTimeout(()=>reject(Error("圧縮タイムアウト")),(video.duration+20)*1000);
+          recorder.start(500);
+        });
+        result.catch(()=>{});
+        await video.play();
+        const frame=()=>{if(document.hidden){if(recorder.state!=="inactive")recorder.stop();return;}draw.drawImage(video,0,0,canvas.width,canvas.height);onProgress(Math.min(99,Math.round(video.currentTime/video.duration*100)),retry);if(!video.ended)raf=requestAnimationFrame(frame);};
+        frame();const blob=await result;
+        if(!video.ended||!blob.size)throw Error("動画の圧縮を完了できませんでした。この画面を開いたままお試しください。");
+        return blob;
+      }finally{
+        clearTimeout(timer);if(raf)cancelAnimationFrame(raf);video.pause();video.onended=null;
+        if(recorder?.state&&recorder.state!=="inactive")recorder.stop();
+        stream?.getVideoTracks().forEach(t=>t.stop());
+      }
+    }
     try{
-      await seek(video,0);draw.drawImage(video,0,0,canvas.width,canvas.height);
-      source=context.createMediaElementSource(video);const dest=context.createMediaStreamDestination();source.connect(dest);
-      stream=canvas.captureStream(30);for(const track of dest.stream.getAudioTracks())stream.addTrack(track);
-      recorder=new MediaRecorder(stream,{mimeType:mime,videoBitsPerSecond:(VIDEO_QUALITY[quality]||VIDEO_QUALITY.standard).rate,audioBitsPerSecond:96000});
-      const chunks=[];
-      const result=new Promise((resolve,reject)=>{
-        const finish=()=>{if(recorder.state!=="inactive")recorder.stop();};
-        recorder.ondataavailable=e=>{if(e.data.size)chunks.push(e.data);};
-        recorder.onstop=()=>resolve(new Blob(chunks,{type:recorder.mimeType||mime}));
-        recorder.onerror=()=>reject(Error("録画エラー"));
-        video.onended=finish;
-        timer=setTimeout(()=>reject(Error("圧縮タイムアウト")),(video.duration+20)*1000);
-        recorder.start(500);
-      });
-      // Prevent an unhandled rejection if play() fails before result is awaited.
-      result.catch(()=>{});
-      await video.play();
-      const frame=()=>{if(document.hidden){if(recorder.state!=="inactive")recorder.stop();return;}draw.drawImage(video,0,0,canvas.width,canvas.height);onProgress(Math.min(99,Math.round(video.currentTime/video.duration*100)));if(!video.ended)raf=requestAnimationFrame(frame);};
-      frame();const blob=await result;
-      if(!video.ended||!blob.size||blob.size>MAX_FILE)return fallback(poster,"動画の圧縮を完了できませんでした。");
-      if(canKeep&&blob.size>=original.size)return {file:original,poster};
-      const outExt=blob.type.startsWith("video/mp4")?"mp4":"webm";
-      const file=new File([blob],original.name.replace(/\.[^.]+$/,"")+"."+outExt,{type:outExt==="mp4"?"video/mp4":"video/webm"});
-      // Verify the resulting container can actually be opened before accepting it.
-      const check=document.createElement("video"),checkURL=URL.createObjectURL(file);
-      try{check.preload="metadata";const ready=wait(check,"loadedmetadata",10000);check.src=checkURL;await ready;if(!check.videoWidth)throw Error("圧縮結果を再生できません。");}
-      finally{check.removeAttribute("src");check.load();URL.revokeObjectURL(checkURL);}
-      return {file,poster};
-    }catch{return fallback(poster,"動画を自動圧縮できませんでした。");}
+      source=context.createMediaElementSource(video);dest=context.createMediaStreamDestination();source.connect(dest);
+      async function convert(passQuality,retry,passMime){
+        const blob=await record(passQuality,retry,passMime);
+        if(blob.size>MAX_FILE)throw Error("圧縮後の動画が8 MiBを超えています。");
+        if(canKeep&&blob.size>=original.size)return original;
+        const outExt=blob.type.startsWith("video/mp4")?"mp4":"webm";
+        const file=new File([blob],original.name.replace(/\.[^.]+$/,"")+"."+outExt,{type:outExt==="mp4"?"video/mp4":"video/webm"});
+        // Verify the resulting container can actually be opened before accepting it.
+        const check=document.createElement("video"),checkURL=URL.createObjectURL(file);
+        try{check.preload="metadata";const ready=wait(check,"loadedmetadata",10000);check.src=checkURL;await ready;if(!check.videoWidth)throw Error("圧縮結果を再生できません。");}
+        finally{check.removeAttribute("src");check.load();URL.revokeObjectURL(checkURL);}
+        return file;
+      }
+      try{return {file:await convert(quality,false,mime),poster};}
+      catch(error){
+        if(canKeep||document.hidden)throw error;
+        // Retry at lower resolution/rate. If encoding itself failed, try a different supported format.
+        const alternative=mimeChoices.find(m=>m.split(";")[0]!==mime.split(";")[0]&&globalThis.MediaRecorder?.isTypeSupported?.(m))
+          ||mimeChoices.find(m=>m!==mime&&globalThis.MediaRecorder?.isTypeSupported?.(m))||mime;
+        const retryMime=error?.message?.includes("8 MiB")?mime:alternative;
+        return {file:await convert("light",true,retryMime),poster};
+      }
+    }catch(error){return fallback(poster,error?.message||"動画を自動圧縮できませんでした。");}
   }finally{
-    clearTimeout(timer);if(raf)cancelAnimationFrame(raf);if(recorder?.state&&recorder.state!=="inactive")recorder.stop();
-    video.pause();source?.disconnect();stream?.getTracks().forEach(t=>t.stop());video.removeAttribute("src");video.load();URL.revokeObjectURL(url);
+    video.pause();source?.disconnect();dest?.stream.getTracks().forEach(t=>t.stop());video.removeAttribute("src");video.load();URL.revokeObjectURL(url);
   }
 }

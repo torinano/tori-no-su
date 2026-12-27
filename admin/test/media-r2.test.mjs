@@ -2,7 +2,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import {storage,withStorageLock,serveMedia,checkFile,LIMIT,WARNING,newObject,objectURL} from "../media-r2.mjs";
 import {validateItem,publish} from "../worker.mjs";
-import {videoDimensions,videoMime} from "../static/video-compression.js";
+import {videoDimensions,videoMime,videoBitrate,compressVideo} from "../static/video-compression.js";
 function bucket(used=0){
   const items=new Map(),calls=[];
   if(used)items.set("existing",{size:used});
@@ -72,4 +72,59 @@ test("file signatures and R2 upload only; media metadata preserved in Git commit
   const m=(await r.json()).data.notes[0].media[0];
   assert.match(m.src,/^https:\/\/media\.nanoha\.me\/file\/.+\.mp4$/);assert.match(m.poster,/\.jpg$/);assert.equal(b.items.size,2);assert.equal(tree.length,1);assert.equal(tree[0].path,"public/content.json");
  }finally{globalThis.fetch=orig;}
+});
+
+test("adaptive bitrate keeps requested quality within the upload size budget",()=>{
+  assert.equal(videoBitrate(10,"high"),2600000);
+  for(const seconds of [10,39,60])for(const quality of ["light","standard","high"]){
+    assert.ok((videoBitrate(seconds,quality)+96000)*seconds/8<=6*1024*1024);
+    assert.ok((videoBitrate(seconds,quality,true)+96000)*seconds/8<=4.5*1024*1024);
+  }
+  assert.ok(videoBitrate(39,"high")<2600000);
+  assert.ok(videoBitrate(39,"light",true)<=videoBitrate(39,"standard"));
+});
+
+// Simulate the browser interfaces to verify the retry and pre-compressed paths.
+test("39-second oversized encoding retries; already compressed files bypass MediaRecorder",async()=>{
+  const keys=["document","MediaRecorder","requestAnimationFrame","cancelAnimationFrame"];
+  const originals=Object.fromEntries(keys.map(k=>[k,globalThis[k]]));
+  const track=()=>({stop(){}});
+  class Video extends EventTarget{
+    duration=39;videoWidth=1920;videoHeight=1080;ended=false;time=0;
+    set src(value){queueMicrotask(()=>{this.dispatchEvent(new Event("loadeddata"));this.dispatchEvent(new Event("loadedmetadata"));});}
+    get currentTime(){return this.time;}
+    set currentTime(t){this.time=t;this.ended=false;queueMicrotask(()=>this.dispatchEvent(new Event("seeked")));}
+    async play(){setTimeout(()=>{this.time=this.duration;this.ended=true;this.onended?.();},2);}
+    pause(){} removeAttribute(){} load(){}
+  }
+  const attempts=[];
+  class Recorder{
+    static isTypeSupported(){return true;}
+    state="inactive";
+    constructor(stream,options){this.mimeType=options.mimeType;attempts.push(options.videoBitsPerSecond);}
+    start(){this.state="recording";}
+    stop(){this.state="inactive";this.ondataavailable?.({data:new Blob([new Uint8Array((attempts.length===1?9:4)*1024*1024)])});this.onstop?.();}
+  }
+  globalThis.document={hidden:false,createElement(tag){return tag==="video"?new Video():{
+    getContext(){return {drawImage(){}};},
+    toBlob(cb){cb(new Blob([new Uint8Array([255,216,255])],{type:"image/jpeg"}));},
+    captureStream(){return {addTrack(){},getVideoTracks(){return [track()];}};}
+  };}};
+  globalThis.MediaRecorder=Recorder;
+  globalThis.requestAnimationFrame=()=>0;
+  globalThis.cancelAnimationFrame=()=>{};
+  const audio={state:"running",createMediaElementSource(){return {connect(){},disconnect(){}};},createMediaStreamDestination(){return {stream:{getAudioTracks(){return [track()];},getTracks(){return [track()];}}};}};
+  try{
+    const big=new File([new Uint8Array(10*1024*1024)],"test.mp4",{type:"video/mp4"});
+    const result=await compressVideo(big,"high",audio);
+    assert.equal(attempts.length,2);
+    assert.ok(attempts[1]<attempts[0]);
+    assert.equal(result.file.size,4*1024*1024);
+    assert.ok(result.poster.size>0);
+    const small=new File(["already compressed"],"ready.mp4",{type:"video/mp4"});
+    const kept=await compressVideo(small,"original",null);
+    assert.equal(kept.file,small);
+    assert.equal(attempts.length,2);
+    await assert.rejects(compressVideo(big,"original",null),/8 MiB/);
+  }finally{for(const k of keys){if(originals[k]===undefined)delete globalThis[k];else globalThis[k]=originals[k];}}
 });

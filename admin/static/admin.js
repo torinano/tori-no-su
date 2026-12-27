@@ -104,7 +104,7 @@ const MAX_UPLOAD_FILE=8*1024*1024,MAX_UPLOAD_TOTAL=20*1024*1024,MAX_UPLOAD_COUNT
 async function processFiles(prefix,files,warnings=[]){
   const media=mediaArray(prefix),status=$(mediaId(prefix,"upload-status"));
   const quality=$(mediaId(prefix,"video-quality")).value;
-  const audio=files.some(f=>uploadTypes[f.name.split(".").at(-1).toLowerCase()]==="video")?beginAudio():null;
+  const audio=quality!=="original"&&files.some(f=>uploadTypes[f.name.split(".").at(-1).toLowerCase()]==="video")?beginAudio():null;
   setMessage(prefix+"-message","");let added=0,before=0,after=0;
   try{
     for(const [index,original] of files.entries()){
@@ -120,7 +120,7 @@ async function processFiles(prefix,files,warnings=[]){
           const compressed=await compressImage(original);file=compressed.file;if(compressed.reason==="failed")warnings.push(original.name+"：圧縮できないため元の写真を使用します。");
         }else if(kind==="video"){
           status.textContent=(index+1)+"/"+files.length+"件目の動画を圧縮中…";
-          const result=await compressVideo(original,quality,audio,p=>status.textContent=(index+1)+"/"+files.length+"件目の動画を圧縮中… "+p+"%");
+          const result=await compressVideo(original,quality,audio,(p,retry)=>status.textContent=(index+1)+"/"+files.length+"件目の動画を"+(retry?"再圧縮":"圧縮")+"中… "+p+"%");
           file=result.file;posterFile=result.poster;if(result.warning)warnings.push(original.name+"："+result.warning);
         }
       }catch(err){warnings.push(original.name+"："+err.message);continue;}

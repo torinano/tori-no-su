@@ -19,6 +19,23 @@
   ],
   "works": [
     {
+      "id": "a1ca43dd-1d19-4519-b026-5b7808a67b57",
+      "title": "実習中のノート",
+      "text": "好きなCDのジャケットを貼ることで\nテンション上げてく作戦\n\n販売しなきゃセーフだよねとおもって自作シール",
+      "tags": [
+        "音楽",
+        "ものづくり"
+      ],
+      "date": "2023-08",
+      "media": [
+        {
+          "kind": "image",
+          "name": "IMG_6589.jpg",
+          "src": "/media/5d480acb-7dbb-413b-9311-e705496cfb83.jpg"
+        }
+      ]
+    },
+    {
       "id": "4dfd0dcc-deff-41ae-aa5d-7a11bbfc5ce7",
       "title": "島の商店とお裾分け",
       "text": "",

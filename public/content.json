@@ -19,6 +19,27 @@
   ],
   "works": [
     {
+      "id": "12cf1bb4-e5aa-4d44-9381-12bcb4dcbdd5",
+      "title": "商工会ー写真集Website",
+      "text": "きんにゃもにゃ祭りの広報\n\n広報といっても、\n祭りの裏側にスポットライトを当てた広報がしたいと思い\n準備期間の写真集siteを作成\n\nその姿を見て、祭りに来たいと思うひとが増えたらいいな",
+      "tags": [
+        "ウェブデザイン"
+      ],
+      "subtitle": "しゃもじの支え人",
+      "media": [
+        {
+          "kind": "image",
+          "name": "pasted-image-my5vv1yo-1.webp",
+          "src": "/media/0f91943b-b550-43c8-87c4-085f9cd3e768.webp"
+        },
+        {
+          "kind": "image",
+          "name": "pasted-image-my5vwx3p-1.webp",
+          "src": "/media/3e721e72-7bbd-4e2b-b53b-e4d156727b9c.webp"
+        }
+      ]
+    },
+    {
       "id": "710752ce-e869-4152-a33b-9f497bfb433f",
       "title": "私のトリセツ",
       "text": "",

@@ -21,7 +21,7 @@
     {
       "id": "d3fe2d26-d367-4b13-a81d-99c47cab7e56",
       "title": "森の楽器研究所",
-      "text": "「明日雨だから、とりちゃんがしたいことしていいよ」\nと言われたのでみんなで音探しをした\n\n子どもはやっぱおもしろい\n雨音を使って音が鳴る楽器を作ったり\nバケツでドラムを作ったり\n気を削ってギコを作ったり\nタンバリンやカスタネットも",
+      "text": "「明日雨だから、とりちゃんがしたいことしていいよ」\nと言われたのでみんなで音探しをした\n\n子どもはやっぱおもしろい\n雨音を使って音が鳴る楽器を作ったり\nバケツでドラムを作ったり\n気を削ってギコを作ったり\nタンバリンやカスタネットも\nあと、マラカスはいろんなものを入れれば、\nいろんな音が作れて、\n音の違いを楽しめていいね",
       "tags": [
         "音楽",
         "ものづくり",
@@ -32,6 +32,11 @@
       "media": [
         {
           "kind": "image",
+          "name": "pasted-image-my5rkdpg-1.webp",
+          "src": "/media/b498b507-fc94-4fac-8e72-ca6780232bed.webp"
+        },
+        {
+          "kind": "image",
           "name": "pasted-image-my5rm8hl-1.webp",
           "src": "/media/6507005e-9e88-487f-b4e2-1164094f3c8e.webp"
         },
@@ -39,11 +44,6 @@
           "kind": "image",
           "name": "pasted-image-my5rkpal-1.webp",
           "src": "/media/ed0255c3-46d2-49f8-affb-7820ea095a2f.webp"
-        },
-        {
-          "kind": "image",
-          "name": "pasted-image-my5rkdpg-1.webp",
-          "src": "/media/b498b507-fc94-4fac-8e72-ca6780232bed.webp"
         }
       ]
     },

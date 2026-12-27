@@ -16,6 +16,45 @@
   ],
   "works": [
     {
+      "id": "e9072c55-454a-4352-b2f3-1a0058bb9f0a",
+      "title": "さんすうパーク",
+      "text": "教育委員会ではじめて、課題把握から企画の立ち上げ、実施、試行錯誤の一連の流れを体験した。\n意味や意図や教育的観点を誰かと話しながらこういうデザインをするのはとてもたのしい。",
+      "tags": [
+        "パワポオタクの産物",
+        "ポスター",
+        "教材"
+      ],
+      "subtitle": "放課後まなびの場づくり",
+      "date": "2022-10",
+      "media": [
+        {
+          "kind": "image",
+          "name": "flier_さんすうパーク_ver6-p01.png",
+          "src": "/media/4c4847c3-d56d-4d51-a166-e2d868d067de.png"
+        },
+        {
+          "kind": "image",
+          "name": "flier_さんすうパーク_ver6-p02.png",
+          "src": "/media/82f48b75-98f6-47e3-ad7c-b342fade08ec.png"
+        },
+        {
+          "kind": "image",
+          "name": "pasted-image-my5nepk2-1.webp",
+          "src": "/media/f9465c3c-de6c-42e2-bdcd-420dbe98a3ce.webp"
+        },
+        {
+          "kind": "image",
+          "name": "pasted-image-my5nfk1u-1.webp",
+          "src": "/media/b53bcc03-e38d-424e-a8c8-d1e924e7e9d7.webp"
+        },
+        {
+          "kind": "image",
+          "name": "pasted-image-my5ng8ht-1.webp",
+          "src": "/media/bbc1a5af-cfb1-4e45-b1d5-f1e48412b558.webp"
+        }
+      ]
+    },
+    {
       "id": "e8ba482b-aa0f-4029-9072-afe5d1270ad0",
       "title": "STUDY ABROAD MONTHLY REPORT",
       "text": "Jan - Nov",

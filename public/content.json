@@ -19,6 +19,33 @@
   ],
   "works": [
     {
+      "id": "13cddd01-9174-4a24-833a-f48f3853a3d7",
+      "title": "てづくりチャイ",
+      "text": "次は、クラフトコーラに挑戦したい。\nあと、クラフトジンジャーエールもしたい。",
+      "tags": [
+        "飯"
+      ],
+      "subtitle": "@風越",
+      "date": "2026-05",
+      "media": [
+        {
+          "kind": "image",
+          "name": "pasted-image-my5qv6lj-1-crop.webp",
+          "src": "/media/659f7a85-4f9d-441b-8588-1e3cfca80e22.webp"
+        },
+        {
+          "kind": "image",
+          "name": "pasted-image-my5qvfu0-1.webp",
+          "src": "/media/fc626f9e-f8e8-4f80-b382-76fa037ee992.webp"
+        },
+        {
+          "kind": "image",
+          "name": "pasted-image-my5qvzlo-1.webp",
+          "src": "/media/9b2f7fee-71e1-4f94-82fe-3dad06d4b590.webp"
+        }
+      ]
+    },
+    {
       "id": "fc32aeeb-4ce2-435c-a07c-53c24ed055d7",
       "title": "ポットキャストはじめました",
       "text": "今はもう更新してないです、、、(2025年)\n衝動的で継続が苦手なもので、、、、、\nでも楽しかったな\n\nちなみに、これらのデザインは全てパワポ",

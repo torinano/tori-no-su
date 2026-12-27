@@ -56,6 +56,11 @@
           "kind": "image",
           "name": "IMG_0246.jpg",
           "src": "/media/f46df58c-783e-42ea-aa15-922cd7705b95.jpg"
+        },
+        {
+          "kind": "youtube",
+          "name": "YouTube動画",
+          "src": "https://youtu.be/e2eSaBeYPg0?si=-lf42U8bkzwvsMsP"
         }
       ]
     },

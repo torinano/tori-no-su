@@ -19,6 +19,23 @@
   ],
   "works": [
     {
+      "id": "29566f42-5c4d-42d8-82f9-cc5658ba1e76",
+      "title": "Reserch Vision",
+      "text": "",
+      "tags": [
+        "教材"
+      ],
+      "subtitle": "離島へき地教育",
+      "date": "2024-04",
+      "media": [
+        {
+          "kind": "image",
+          "name": "pasted-image-my63tauj-1.webp",
+          "src": "/media/790f9903-323d-4dd1-9ed8-1c972a16da14.webp"
+        }
+      ]
+    },
+    {
       "id": "f44b37bd-e590-49fa-b7ac-bf8823a3ac3c",
       "title": "AIをラスクにした",
       "text": "muse AIが日本上陸\n楽しくて夜な夜なやってる日々です\n\nAIアバターが変えれるということでラスクにしてみた\n\n作業中にPC触ってるんですが、\n手が届いてなくてかわいい\n\n仕事できなそうで愛おしい",

@@ -19,6 +19,29 @@
   ],
   "works": [
     {
+      "id": "fe3296b9-0567-4d7d-88e9-d5e50b67da8e",
+      "title": "3D printing Design",
+      "text": "",
+      "tags": [
+        "パワポオタクの産物",
+        "動画制作"
+      ],
+      "subtitle": "ICT assignment",
+      "date": "2017-10",
+      "media": [
+        {
+          "kind": "image",
+          "name": "IMG_0247.jpg",
+          "src": "/media/bcd9427e-4c4e-466d-942a-6a3feb1e2505.jpg"
+        },
+        {
+          "kind": "youtube",
+          "name": "YouTube動画",
+          "src": "https://youtu.be/LvvT2KIw3yw?si=BltL8XWm6kZ2AnpV"
+        }
+      ]
+    },
+    {
       "id": "91d23bc4-7fba-48eb-a96e-dfa7f5a42b08",
       "title": "Ramesess II",
       "text": "",

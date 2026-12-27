@@ -19,6 +19,28 @@
   ],
   "works": [
     {
+      "id": "8ab3afa2-3664-425e-9f91-b6c2e8553136",
+      "title": "傘",
+      "text": "ガラス職人の方と傘のサンキャッチャーを作る。\n\n雨の日でも、太陽の光はあるね。",
+      "tags": [
+        "ものづくり"
+      ],
+      "subtitle": "傘のサンキャッチャー",
+      "date": "2026-09",
+      "media": [
+        {
+          "kind": "image",
+          "name": "pasted-image-my5rhc0f-1.webp",
+          "src": "/media/aeac50a0-7349-43cc-a49a-5f473b9751f3.webp"
+        },
+        {
+          "kind": "image",
+          "name": "pasted-image-my5rgzma-1.webp",
+          "src": "/media/485dfe6a-71d8-4849-8bf0-d1e5422922b5.webp"
+        }
+      ]
+    },
+    {
       "id": "13cddd01-9174-4a24-833a-f48f3853a3d7",
       "title": "てづくりチャイ",
       "text": "次は、クラフトコーラに挑戦したい。\nあと、クラフトジンジャーエールもしたい。",

@@ -1013,7 +1013,11 @@ button.media-cover{padding:0;border:0;cursor:pointer;text-align:center;color:inh
         const j=Math.floor(Math.random()*(i+1));
         [bag[i],bag[j]]=[bag[j],bag[i]];
       }
-      if(bag[bag.length-1]===last&&bag.length>1){
+      // The first visit introduces the purposefully unnecessary button.
+      if(last===""){
+        const first=bag.indexOf(lines[1]);
+        [bag[first],bag[bag.length-1]]=[bag[bag.length-1],bag[first]];
+      }else if(bag[bag.length-1]===last&&bag.length>1){
         [bag[0],bag[bag.length-1]]=[bag[bag.length-1],bag[0]];
       }
     }

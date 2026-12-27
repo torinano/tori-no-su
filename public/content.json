@@ -19,6 +19,38 @@
   ],
   "works": [
     {
+      "id": "50139e21-76d9-42ae-b666-9bd721733795",
+      "title": "サザエと熱燗",
+      "text": "サザエの残り汁に\n熱燗をいれてクイッ\n\nわりとがちで、23年間の人生で1番脳みそが「うわ〜〜〜うまみ〜〜〜〜♪」ってなった瞬間",
+      "tags": [
+        "飯"
+      ],
+      "subtitle": "人生最高の瞬間",
+      "date": "2023-12",
+      "media": [
+        {
+          "kind": "image",
+          "name": "IMG_0301.jpg",
+          "src": "/media/de46ddb4-7a3f-4d1e-a17a-c0db94d47fad.jpg"
+        },
+        {
+          "kind": "image",
+          "name": "IMG_0302.jpg",
+          "src": "/media/fbc81699-6fe7-4be3-9d39-33552678327d.jpg"
+        },
+        {
+          "kind": "image",
+          "name": "IMG_1088.jpg",
+          "src": "/media/daf799ad-0ef9-40d3-99a3-b2f097931599.jpg"
+        },
+        {
+          "kind": "image",
+          "name": "IMG_1118.jpg",
+          "src": "/media/bd8a4806-d766-4b7b-bb13-86f480e7374a.jpg"
+        }
+      ]
+    },
+    {
       "id": "5ceb53d4-2bb3-40ef-8e89-5ed3d9e523a3",
       "title": "マリオの世界をつくる",
       "text": "Happy Halloween\n\n子どもたちが学校に行っている間にタイムアタック工作\n\nパズルも作ったよ！",

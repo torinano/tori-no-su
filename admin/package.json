@@ -7,6 +7,7 @@
     "test": "node --test test/*.test.mjs"
   },
   "dependencies": {
-    "pdfjs-dist": "5.6.205"
+    "pdfjs-dist": "5.6.205",
+    "mediabunny": "1.66.8"
   }
 }

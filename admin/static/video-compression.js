@@ -43,13 +43,119 @@ async function seek(video,t){
   if(Math.abs(video.currentTime-t)<0.015)return;
   const ready=wait(video,"seeked");video.currentTime=t;await ready;
 }
-function jpeg(canvas){
-  return new Promise((resolve,reject)=>canvas.toBlob(b=>b&&b.size<=500000?resolve(new File([b],"poster.jpg",{type:"image/jpeg"})):reject(Error("サムネイルの作成に失敗しました。")),"image/jpeg",0.78));
+async function jpeg(canvas){
+  for(const quality of [0.78,0.6,0.42]){
+    const blob=typeof canvas.convertToBlob==="function"?await canvas.convertToBlob({type:"image/jpeg",quality}):await new Promise(resolve=>canvas.toBlob(resolve,"image/jpeg",quality));
+    if(blob?.size&&blob.size<=500000)return new File([blob],"poster.jpg",{type:"image/jpeg"});
+  }
+  throw Error("サムネイルの作成に失敗しました。");
 }
 export function beginAudio(){
   try{const AC=globalThis.AudioContext||globalThis.webkitAudioContext;if(!AC)return null;const context=new AC();context.resume().catch(()=>{});return context;}catch{return null;}
 }
+const libraryURL=new URL("./vendor/mediabunny/mediabunny.min.mjs",import.meta.url);
+function directAvailable(){
+  return typeof globalThis.VideoEncoder==="function"&&typeof globalThis.VideoDecoder==="function";
+}
+// Direct file decoding and encoding (WebCodecs), independent of video autoplay, canvas recording and AudioContext.
+export async function compressVideoDirect(original,quality="standard",onProgress=()=>{},loadLibrary=()=>import(libraryURL.href)){
+  if(original.size>MAX_VIDEO_SOURCE)throw Error("元動画は500 MiBまでです。");
+  globalThis[Symbol.for("mediabunny:workerUrl")]=new URL("./vendor/mediabunny/mediabunny.worker.js",import.meta.url);
+  const {Input,BlobSource,MP4,QTFF,WEBM,Output,Mp4OutputFormat,WebMOutputFormat,BufferTarget,Conversion,Quality,CanvasSink}=await loadLibrary();
+  const open=file=>new Input({formats:[MP4,QTFF,WEBM],source:new BlobSource(file,{useStreamReader:false,maxCacheSize:8*1024*1024})});
+  const input=open(original);
+  async function readInfo(source){
+    const video=await source.getPrimaryVideoTrack(),audio=await source.getPrimaryAudioTrack();
+    if(!video)throw Error("動画トラックが見つかりません。");
+    const tracks=audio?[video,audio]:[video];
+    const start=Math.max(0,await source.getFirstTimestamp(tracks));
+    const duration=await source.computeDuration(tracks)-start;
+    const width=await video.getDisplayWidth(),height=await video.getDisplayHeight();
+    if(!Number.isFinite(duration)||duration<=0||!width||!height)throw Error("動画の長さ・サイズを取得できません。");
+    return {video,audio,duration,width,height};
+  }
+  async function makePoster(info){
+    const thumb=videoDimensions(info.width,info.height,"standard",480);
+    const sink=new CanvasSink(info.video,{...thumb,fit:"contain"});
+    const first=await info.video.getFirstTimestamp();
+    const frame=await sink.getCanvas(first+Math.min(0.2,info.duration/3))||await sink.getCanvas(first);
+    if(!frame)throw Error("動画のサムネイルを作成できません。");
+    return jpeg(frame.canvas);
+  }
+  try{
+    const info=await readInfo(input);
+    const ext=original.name.split(".").pop().toLowerCase();
+    const keep=["mp4","webm"].includes(ext)&&original.size<=MAX_FILE;
+    if(quality==="original"||info.duration>MAX_VIDEO_DURATION){
+      if(!keep)throw Error(quality==="original"?"圧縮済みの動画は8 MiB以内のMP4またはWebMを選んでください。":"5分を超える動画は自動圧縮の対象外です。");
+      return {file:original,poster:await makePoster(info)};
+    }
+    // Choose the primary video and audio, drop private tags such as location metadata, and bake in rotation.
+    async function convert(passQuality,retry,webm){
+      const settings=videoEncodingSettings(info.duration,passQuality,retry);
+      const dims=videoDimensions(info.width,info.height,passQuality,settings.maxHeight);
+      const output=new Output({format:webm?new WebMOutputFormat():new Mp4OutputFormat({fastStart:"in-memory"}),target:new BufferTarget()});
+      const conversion=await Conversion.init({input,output,tracks:"primary",tags:{},showWarnings:false,
+        video:{...dims,fit:"contain",codec:webm?"vp8":"avc",quality:new Quality({bitrate:settings.videoBitsPerSecond}),frameRate:settings.frameRate,allowTransformationMetadata:false,forceTranscode:true},
+        audio:{codec:webm?"opus":"aac",quality:new Quality({bitrate:settings.audioBitsPerSecond}),numberOfChannels:info.audio?Math.min(2,await info.audio.getNumberOfChannels()):2,forceTranscode:true}
+      });
+      if(!conversion.isValid||!conversion.utilizedTracks.includes(info.video)||(info.audio&&!conversion.utilizedTracks.includes(info.audio))){
+        await conversion.cancel().catch(()=>{});
+        throw Error("音声または映像の形式をこの端末で変換できません。");
+      }
+      let timer,oversize=false;
+      const cancel=()=>conversion.cancel().catch(()=>{});
+      const stopListening=output.target.on("write",({end})=>{if(end>MAX_FILE){oversize=true;void cancel();}});
+      try{
+        onProgress(0,retry);
+        conversion.onProgress=progress=>onProgress(Math.min(99,Math.round(progress*100)),retry);
+        timer=setTimeout(()=>void cancel(),Math.max(120000,(info.duration*3+30)*1000));
+        await conversion.execute();
+      }catch(e){if(oversize)throw Error("圧縮後の動画が8 MiBを超えています。");throw e;}
+      finally{clearTimeout(timer);stopListening();if(conversion.state!=="done")await cancel();}
+      const buffer=output.target.buffer;
+      if(!buffer?.byteLength||buffer.byteLength>MAX_FILE)throw Error("圧縮後の動画が8 MiBを超えています。");
+      const file=new File([buffer],original.name.replace(/\.[^.]+$/,"")+(webm?".webm":".mp4"),{type:webm?"video/webm":"video/mp4"});
+      const check=open(file);
+      try{
+        const verified=await readInfo(check);
+        if(info.audio&&!verified.audio)throw Error("変換後の動画に音声がありません。");
+        if(Math.abs(verified.duration-info.duration)>Math.max(0.5,info.duration*0.025))throw Error("変換した動画の長さが元と一致しません。");
+        const poster=await makePoster(verified);
+        return {file,poster};
+      }finally{check.dispose();}
+    }
+    let result;
+    try{result=await convert(quality,false,false);}
+    catch(error){
+      // A size overshoot needs a lower rate; a codec problem may work with WebM.
+      result=await convert("light",true,!error?.message?.includes("8 MiB"));
+    }
+    if(keep&&result.file.size>=original.size){
+      const videoCodec=await info.video.getCodec(),audioCodec=await info.audio?.getCodec();
+      const compatible=ext==="mp4"?videoCodec==="avc"&&(!audioCodec||audioCodec==="aac"):["vp8","vp9"].includes(videoCodec)&&(!audioCodec||["opus","vorbis"].includes(audioCodec));
+      if(compatible)return {file:original,poster:result.poster};
+    }
+    return result;
+  }finally{input.dispose();}
+}
 export async function compressVideo(original,quality="standard",context,onProgress=()=>{}){
+  if(original.size>MAX_VIDEO_SOURCE)throw Error("元動画は500 MiBまでです。短くするか、解像度を下げてから追加してください。");
+  let directError;
+  if(quality!=="original"&&directAvailable()){
+    try{return await compressVideoDirect(original,quality,onProgress);}
+    catch(error){directError=error;}
+  }
+  try{return await compressVideoRealtime(original,quality,context,onProgress);}
+  catch(error){
+    if(quality==="original"&&directAvailable()){
+      try{return await compressVideoDirect(original,quality,onProgress);}catch(direct){directError=direct;}
+    }
+    if(directError)throw Error("直接変換と従来の圧縮の両方で失敗しました。直接変換："+(directError.message||"変換エラー")+" ／ 従来の圧縮："+(error.message||"変換エラー"));
+    throw error;
+  }
+}
+async function compressVideoRealtime(original,quality="standard",context,onProgress=()=>{}){
   if(original.size>MAX_VIDEO_SOURCE)throw Error("元動画は500 MiBまでです。短くするか、解像度を下げてから追加してください。");
   const ext=original.name.split(".").pop().toLowerCase();
   const canKeep=["mp4","webm"].includes(ext)&&original.size<=MAX_FILE;
@@ -68,6 +174,10 @@ export async function compressVideo(original,quality="standard",context,onProgre
     }
     const mime=videoMime();
     if(video.duration>MAX_VIDEO_DURATION)return fallback(poster,"5分を超える動画は自動圧縮の対象外です。");
+    if(context&&context.state!=="running"&&typeof context.resume==="function"){
+      let timer;
+      try{await Promise.race([context.resume(),new Promise(resolve=>{timer=setTimeout(resolve,1500);})]);}catch{}finally{clearTimeout(timer);}
+    }
     if(!mime||!context||context.state!=="running"||document.hidden)return fallback(poster,"このブラウザでは音声付き動画を自動圧縮できません。");
     async function record(passQuality,retry,passMime=mime){
       const settings=videoEncodingSettings(video.duration,passQuality,retry);

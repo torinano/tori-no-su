@@ -99,16 +99,17 @@ function renderMedia(prefix="work"){const media=mediaArray(prefix),list=$(mediaI
 function selectWork(id){const w=state.works.find(x=>x.id===id);editingWork=w?.id||null;$("work-heading").textContent=w?"作品を編集":"作品を追加";$("work-title").value=w?.title||"";$("work-subtitle").value=w?.subtitle||"";setWorkDate(w?.date);$("work-description").value=w?.text||"";$("work-tags").value=w?.tags.join("、")||"";media.forEach(release);media=w?(w.media||[]).map(x=>({...x})):[];$("delete-work").hidden=!w;$("media-url").value="";$("upload-status").textContent="";renderMedia();renderSuggestions();listWorks();setMessage("work-message","")}
 function collectWork(){return {id:editingWork||uid(),title:$("work-title").value.trim(),subtitle:$("work-subtitle").value.trim(),date:getWorkDate(),text:$("work-description").value.trim(),tags:tags($("work-tags").value),media:media.map(m=>({...m}))}}
 $("new-work").onclick=()=>selectWork(null);$("work-search").oninput=listWorks;
-const uploadTypes={jpg:"image",jpeg:"image",png:"image",webp:"image",gif:"image",pdf:"pdf",ppt:"ppt",pptx:"ppt",mp3:"audio",m4a:"audio",wav:"audio",ogg:"audio",mp4:"video",webm:"video",mov:"video"};
+const uploadTypes={jpg:"image",jpeg:"image",png:"image",webp:"image",gif:"image",pdf:"pdf",ppt:"ppt",pptx:"ppt",mp3:"audio",m4a:"audio",wav:"audio",ogg:"audio",mp4:"video",webm:"video",mov:"video",m4v:"video"};
+function uploadKind(file){return uploadTypes[file.name.split(".").at(-1).toLowerCase()]||(/^video\//i.test(file.type)?"video":null);}
 const MAX_UPLOAD_FILE=8*1024*1024,MAX_UPLOAD_TOTAL=20*1024*1024,MAX_UPLOAD_COUNT=12;
 async function processFiles(prefix,files,warnings=[]){
   const media=mediaArray(prefix),status=$(mediaId(prefix,"upload-status"));
   const quality=$(mediaId(prefix,"video-quality")).value;
-  const audio=quality!=="original"&&files.some(f=>uploadTypes[f.name.split(".").at(-1).toLowerCase()]==="video")?beginAudio():null;
+  const audio=quality!=="original"&&files.some(f=>uploadKind(f)==="video")?beginAudio():null;
   setMessage(prefix+"-message","");let added=0,before=0,after=0;
   try{
     for(const [index,original] of files.entries()){
-      const kind=uploadTypes[original.name.split(".").at(-1).toLowerCase()];
+      const kind=uploadKind(original);
       if(!kind||!original.size){warnings.push(original.name+"：対応していない形式です。");continue;}
       if(["audio","video"].includes(kind)&&!r2Ready){warnings.push(original.name+"：R2接続の設定後に追加できます。");continue;}
       if(media.filter(m=>m.file).length>=MAX_UPLOAD_COUNT){warnings.push("一度に追加できるファイルは12点までです。");break;}
@@ -123,7 +124,7 @@ async function processFiles(prefix,files,warnings=[]){
           const result=await compressVideo(original,quality,audio,(p,retry)=>status.textContent=(index+1)+"/"+files.length+"件目の動画を"+(retry?"再圧縮":"圧縮")+"中… "+p+"%");
           file=result.file;posterFile=result.poster;if(result.warning)warnings.push(original.name+"："+result.warning);
         }
-      }catch(err){warnings.push(original.name+"："+err.message);continue;}
+      }catch(err){warnings.push(original.name+"（"+formatBytes(original.size)+"）："+err.message);continue;}
       const bytes=file.size+(posterFile?.size||0);
       if(file.size>MAX_UPLOAD_FILE||media.reduce((sum,m)=>sum+(m.file?.size||0)+(m.posterFile?.size||0),0)+bytes>MAX_UPLOAD_TOTAL){warnings.push(original.name+"：容量上限（1点8 MiB・合計20 MiB）を超えています。");continue;}
       media.push({kind,name:file.name,src:URL.createObjectURL(file),local:true,file,originalSize:original.size,...(kind==="image"?{cropSource:original}:{}),...(posterFile?{posterFile,poster:URL.createObjectURL(posterFile)}:{})});

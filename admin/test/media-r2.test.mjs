@@ -2,7 +2,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import {storage,withStorageLock,serveMedia,checkFile,LIMIT,WARNING,newObject,objectURL} from "../media-r2.mjs";
 import {validateItem,publish} from "../worker.mjs";
-import {videoDimensions,videoMime,videoBitrate,videoAudioBitrate,videoEncodingSettings,MAX_VIDEO_DURATION,compressVideo} from "../static/video-compression.js";
+import {videoDimensions,videoMime,videoBitrate,videoAudioBitrate,videoEncodingSettings,MAX_VIDEO_DURATION,compressVideo,compressVideoDirect} from "../static/video-compression.js";
 function bucket(used=0){
   const items=new Map(),calls=[];
   if(used)items.set("existing",{size:used});
@@ -151,4 +151,37 @@ test("long video encoding reduces resolution, frame rate and bitrate without rai
   assert.ok(longest.videoBitsPerSecond<long.videoBitsPerSecond);
   assert.deepEqual(videoDimensions(1920,1080,"high",longest.maxHeight),{width:426,height:240});
   assert.deepEqual(videoDimensions(1080,1920,"high",longest.maxHeight),{width:240,height:426});
+});
+
+test("direct file conversion preserves the primary audio, rotation, duration, poster and file-size cap",async()=>{
+  const options=[],profiles=[];
+  let loseAudio=false,oversize=false;
+  class Input{
+    constructor(){this.v={getDisplayWidth:async()=>1080,getDisplayHeight:async()=>1920,getFirstTimestamp:async()=>0,getCodec:async()=>"hevc"};this.a={getNumberOfChannels:async()=>4,getCodec:async()=>"aac"};}
+    async getPrimaryVideoTrack(){return this.v;} async getPrimaryAudioTrack(){return this.a;}
+    async getFirstTimestamp(){return 0;} async computeDuration(){return 39;} dispose(){}
+  }
+  class BlobSource{}
+  class Target{on(){return ()=>{}}}
+  class Output{constructor({format,target}){this.format=format;this.target=target;}}
+  class MP4{} class WebM{} class Quality{constructor(options){this.options=options;}}
+  class Sink{async getCanvas(){return {canvas:{convertToBlob:async()=>new Blob([new Uint8Array([255,216,255])],{type:"image/jpeg"})}};}}
+  class Conversion{
+    static async init(opts){
+      options.push(opts);const state={isValid:true,utilizedTracks:loseAudio?[opts.input.v]:[opts.input.v,opts.input.a],state:"idle",async cancel(){this.state="canceled";},async execute(){opts.output.target.buffer=new ArrayBuffer((oversize?9:2)*1024*1024);this.state="done";this.onProgress?.(1);}};
+      return state;
+    }
+  }
+  const library=async()=>({Input,BlobSource,MP4:{},QTFF:{},WEBM:{},Output,Mp4OutputFormat:MP4,WebMOutputFormat:WebM,BufferTarget:Target,Conversion,Quality,CanvasSink:Sink});
+  const file=new File([new Uint8Array(10*1024*1024)],"IMG_1234.MOV",{type:"video/quicktime"});
+  const result=await compressVideoDirect(file,"standard",(p,retry)=>profiles.push([p,retry]),library);
+  assert.equal(result.file.type,"video/mp4");
+  assert.equal(result.file.size,2*1024*1024);
+  assert.equal(result.poster.type,"image/jpeg");
+  assert.equal(options[0].video.allowTransformationMetadata,false);
+  assert.deepEqual(options[0].tags,{});assert.equal(options[0].tracks,"primary");
+  assert.equal(options[0].video.width,720);assert.equal(options[0].video.height,1280);
+  assert.equal(options[0].audio.numberOfChannels,2);
+  loseAudio=true;await assert.rejects(compressVideoDirect(file,"standard",()=>{},library),/音声または映像/);
+  loseAudio=false;oversize=true;await assert.rejects(compressVideoDirect(file,"standard",()=>{},library),/8 MiB/);
 });

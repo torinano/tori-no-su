@@ -188,8 +188,17 @@ html,body{max-width:100%;overflow-x:hidden}
 .location-list::-webkit-scrollbar{width:5px}.location-list::-webkit-scrollbar-thumb{border-radius:6px;background:#d0ccc6}
 .location-list li{padding:clamp(15px,4.5vw,21px) 0;overflow-wrap:anywhere}
 .location-list li+li{border-top:1px dashed #d3d1cd}
-@media(max-width:360px){.about{--location-inset:0px;--about-pad:22px}.location-toggle{grid-template-columns:21px minmax(0,1fr) auto;gap:8px;padding-inline:12px}.location-chevron{width:10px;height:10px;margin-right:1px}}
-@media(max-width:340px){.about{--about-pad:20px}.profile-heading{gap:7px 8px}.profile-tags{gap:4px 7px}}
+/* More room for Japanese text on phones without shrinking the name or body. */
+@media(max-width:480px){
+  .about{--about-pad:clamp(17px,4.6vw,23px)}
+  .profile-heading{gap:6px 10px}
+  .contact{font-size:clamp(11px,3vw,13px)}
+  .profile-tags{font-size:clamp(11px,2.8vw,12.5px);column-gap:8px;row-gap:5px}
+  .profile-copy{margin-inline:0}
+  #profile-bio{font-size:clamp(12.5px,3.45vw,14px);line-height:1.95}
+}
+@media(max-width:360px){.about{--location-inset:0px}.location-toggle{grid-template-columns:21px minmax(0,1fr) auto;gap:8px;padding-inline:12px}.location-chevron{width:10px;height:10px;margin-right:1px}}
+@media(max-width:340px){.profile-heading{flex-direction:column;align-items:flex-start;gap:5px}.profile-tags{gap:4px 7px}}
 @media(prefers-reduced-motion:reduce){.profile-history-wrap,.location-chevron{transition:none}}
 .location-list:focus-visible{outline:2px solid var(--blue);outline-offset:-3px}
 .fusen{padding-top:var(--section-gap);padding-bottom:clamp(56px,12vw,82px);text-align:center}

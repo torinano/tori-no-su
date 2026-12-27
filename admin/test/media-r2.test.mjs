@@ -2,7 +2,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import {storage,withStorageLock,serveMedia,checkFile,LIMIT,WARNING,newObject,objectURL} from "../media-r2.mjs";
 import {validateItem,publish} from "../worker.mjs";
-import {videoDimensions,videoMime,videoBitrate,compressVideo} from "../static/video-compression.js";
+import {videoDimensions,videoMime,videoBitrate,videoAudioBitrate,videoEncodingSettings,MAX_VIDEO_DURATION,compressVideo} from "../static/video-compression.js";
 function bucket(used=0){
   const items=new Map(),calls=[];
   if(used)items.set("existing",{size:used});
@@ -76,21 +76,22 @@ test("file signatures and R2 upload only; media metadata preserved in Git commit
 
 test("adaptive bitrate keeps requested quality within the upload size budget",()=>{
   assert.equal(videoBitrate(10,"high"),2600000);
-  for(const seconds of [10,39,60])for(const quality of ["light","standard","high"]){
-    assert.ok((videoBitrate(seconds,quality)+96000)*seconds/8<=6*1024*1024);
-    assert.ok((videoBitrate(seconds,quality,true)+96000)*seconds/8<=4.5*1024*1024);
+  for(const seconds of [10,39,60,61,90,120,180,240,300])for(const quality of ["light","standard","high"]){
+    assert.ok((videoBitrate(seconds,quality)+videoAudioBitrate(seconds))*seconds/8<=6*1024*1024);
+    assert.ok((videoBitrate(seconds,quality,true)+videoAudioBitrate(seconds,true))*seconds/8<=4.5*1024*1024);
   }
   assert.ok(videoBitrate(39,"high")<2600000);
   assert.ok(videoBitrate(39,"light",true)<=videoBitrate(39,"standard"));
 });
 
 // Simulate the browser interfaces to verify the retry and pre-compressed paths.
-test("39-second oversized encoding retries; already compressed files bypass MediaRecorder",async()=>{
+test("oversized encoding retries; videos up to five minutes compress, pre-compressed files bypass MediaRecorder",async()=>{
   const keys=["document","MediaRecorder","requestAnimationFrame","cancelAnimationFrame"];
   const originals=Object.fromEntries(keys.map(k=>[k,globalThis[k]]));
   const track=()=>({stop(){}});
+  let duration=39;
   class Video extends EventTarget{
-    duration=39;videoWidth=1920;videoHeight=1080;ended=false;time=0;
+    duration=duration;videoWidth=1920;videoHeight=1080;ended=false;time=0;
     set src(value){queueMicrotask(()=>{this.dispatchEvent(new Event("loadeddata"));this.dispatchEvent(new Event("loadedmetadata"));});}
     get currentTime(){return this.time;}
     set currentTime(t){this.time=t;this.ended=false;queueMicrotask(()=>this.dispatchEvent(new Event("seeked")));}
@@ -126,5 +127,28 @@ test("39-second oversized encoding retries; already compressed files bypass Medi
     assert.equal(kept.file,small);
     assert.equal(attempts.length,2);
     await assert.rejects(compressVideo(big,"original",null),/8 MiB/);
+    for(duration of [61,90,180,300]){
+      const long=await compressVideo(big,"high",audio);
+      assert.equal(long.file.size,4*1024*1024);
+      assert.ok(long.poster.size>0);
+    }
+    assert.equal(attempts.length,6);
+    duration=301;
+    await assert.rejects(compressVideo(big,"standard",audio),/5分/);
+    assert.equal((await compressVideo(small,"original",null)).file,small);
+    assert.equal(attempts.length,6);
   }finally{for(const k of keys){if(originals[k]===undefined)delete globalThis[k];else globalThis[k]=originals[k];}}
+});
+
+test("long video encoding reduces resolution, frame rate and bitrate without raising the cap",()=>{
+  assert.equal(MAX_VIDEO_DURATION,300);
+  const short=videoEncodingSettings(39,"high");
+  const long=videoEncodingSettings(180,"high");
+  const longest=videoEncodingSettings(300,"high");
+  assert.equal(short.frameRate,30);
+  assert.ok(long.maxHeight<=480&&long.frameRate<short.frameRate);
+  assert.ok(longest.maxHeight<=360&&longest.frameRate<=long.frameRate);
+  assert.ok(longest.videoBitsPerSecond<long.videoBitsPerSecond);
+  assert.deepEqual(videoDimensions(1920,1080,"high",longest.maxHeight),{width:426,height:240});
+  assert.deepEqual(videoDimensions(1080,1920,"high",longest.maxHeight),{width:240,height:426});
 });

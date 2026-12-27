@@ -1,18 +1,33 @@
 // Local, browser-only compression: no cloud transcoding bill, no original sent.
-export const MAX_VIDEO_SOURCE=150*1024*1024;
+export const MAX_VIDEO_SOURCE=500*1024*1024;
+export const MAX_VIDEO_DURATION=300;
 export const VIDEO_QUALITY={light:{height:480,rate:650000},standard:{height:720,rate:1300000},high:{height:1080,rate:2600000}};
 const MAX_FILE=8*1024*1024;
-const AUDIO_RATE=96000;
+export function videoAudioBitrate(duration,retry=false){
+  if(duration<=60)return 96000;
+  if(duration<=120)return 80000;
+  if(duration>180&&retry)return 48000;
+  return 64000;
+}
 export function videoBitrate(duration,quality="standard",retry=false){
   const requested=(VIDEO_QUALITY[quality]||VIDEO_QUALITY.standard).rate;
   // Leave headroom for variable-rate encoders, audio and the container.
   const bytes=(retry?4.5:6)*1024*1024;
-  return Math.max(100000,Math.min(requested,Math.floor(bytes*8/duration)-AUDIO_RATE));
+  return Math.max(60000,Math.min(requested,Math.floor(bytes*8/duration)-videoAudioBitrate(duration,retry)));
+}
+export function videoEncodingSettings(duration,quality="standard",retry=false){
+  const videoBitsPerSecond=videoBitrate(duration,quality,retry);
+  const audioBitsPerSecond=videoAudioBitrate(duration,retry);
+  // Use fewer pixels and frames when the bitrate is spread over longer videos.
+  const maxHeight=duration<=60?Infinity:videoBitsPerSecond>=650000?720:videoBitsPerSecond>=400000?480:videoBitsPerSecond>=180000?360:240;
+  const frameRate=duration<=60?30:videoBitsPerSecond>=400000?24:videoBitsPerSecond>=180000?20:15;
+  return {videoBitsPerSecond,audioBitsPerSecond,maxHeight,frameRate};
 }
 const mimeChoices=["video/mp4","video/mp4;codecs=avc1.42001f,mp4a.40.2","video/webm;codecs=vp8,opus","video/webm"];
-export function videoDimensions(w,h,quality="standard"){
+export function videoDimensions(w,h,quality="standard",maxHeight=Infinity){
   const q=VIDEO_QUALITY[quality]||VIDEO_QUALITY.standard;
-  const scale=Math.min(1,q.height/Math.min(w,h),q.height*16/9/Math.max(w,h));
+  const height=Math.min(q.height,maxHeight);
+  const scale=Math.min(1,height/Math.min(w,h),height*16/9/Math.max(w,h));
   return {width:Math.max(2,Math.floor(w*scale/2)*2),height:Math.max(2,Math.floor(h*scale/2)*2)};
 }
 export function videoMime(Recorder=globalThis.MediaRecorder){return mimeChoices.find(m=>Recorder?.isTypeSupported?.(m))||"";}
@@ -35,7 +50,7 @@ export function beginAudio(){
   try{const AC=globalThis.AudioContext||globalThis.webkitAudioContext;if(!AC)return null;const context=new AC();context.resume().catch(()=>{});return context;}catch{return null;}
 }
 export async function compressVideo(original,quality="standard",context,onProgress=()=>{}){
-  if(original.size>MAX_VIDEO_SOURCE)throw Error("元動画は150 MiBまでです。短く切ってから追加してください。");
+  if(original.size>MAX_VIDEO_SOURCE)throw Error("元動画は500 MiBまでです。短くするか、解像度を下げてから追加してください。");
   const ext=original.name.split(".").pop().toLowerCase();
   const canKeep=["mp4","webm"].includes(ext)&&original.size<=MAX_FILE;
   const video=document.createElement("video");video.preload="auto";video.playsInline=true;
@@ -52,16 +67,17 @@ export async function compressVideo(original,quality="standard",context,onProgre
       return {file:original,poster};
     }
     const mime=videoMime();
-    if(video.duration>60)return fallback(poster,"60秒を超える動画は自動圧縮の対象外です。");
+    if(video.duration>MAX_VIDEO_DURATION)return fallback(poster,"5分を超える動画は自動圧縮の対象外です。");
     if(!mime||!context||context.state!=="running"||document.hidden)return fallback(poster,"このブラウザでは音声付き動画を自動圧縮できません。");
     async function record(passQuality,retry,passMime=mime){
-      const canvas=document.createElement("canvas");Object.assign(canvas,videoDimensions(video.videoWidth,video.videoHeight,passQuality));
+      const settings=videoEncodingSettings(video.duration,passQuality,retry);
+      const canvas=document.createElement("canvas");Object.assign(canvas,videoDimensions(video.videoWidth,video.videoHeight,passQuality,settings.maxHeight));
       const draw=canvas.getContext("2d");let stream,recorder,raf,timer;
       try{
         if(typeof canvas.captureStream!=="function")throw Error("動画の圧縮に対応していないブラウザです。");
         await seek(video,0);draw.drawImage(video,0,0,canvas.width,canvas.height);
-        stream=canvas.captureStream(30);for(const track of dest.stream.getAudioTracks())stream.addTrack(track);
-        recorder=new MediaRecorder(stream,{mimeType:passMime,videoBitsPerSecond:videoBitrate(video.duration,passQuality,retry),audioBitsPerSecond:AUDIO_RATE});
+        stream=canvas.captureStream(settings.frameRate);for(const track of dest.stream.getAudioTracks())stream.addTrack(track);
+        recorder=new MediaRecorder(stream,{mimeType:passMime,videoBitsPerSecond:settings.videoBitsPerSecond,audioBitsPerSecond:settings.audioBitsPerSecond});
         const chunks=[];
         const result=new Promise((resolve,reject)=>{
           const finish=()=>{if(recorder.state!=="inactive")recorder.stop();};

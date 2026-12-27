@@ -16,6 +16,34 @@
   ],
   "works": [
     {
+      "id": "b7edc259-0fda-499b-8196-3554d1e79703",
+      "title": "「活動あって学びなし」を抜け出すヒント",
+      "text": "",
+      "tags": [
+        "パワポオタクの産物",
+        "教材"
+      ],
+      "subtitle": "サンディエゴHTH視察報告プレゼン",
+      "date": "2025-10",
+      "media": [
+        {
+          "kind": "image",
+          "name": "250928_GTP事後報告_取口七晴-p01.png",
+          "src": "/media/ec598a91-7966-4350-a02a-dd49cb7bdc7b.png"
+        },
+        {
+          "kind": "image",
+          "name": "250928_GTP事後報告_取口七晴-一覧.png",
+          "src": "/media/7b6184f9-ade9-44e1-a575-0716d196bcbe.png"
+        },
+        {
+          "kind": "pdf",
+          "name": "250928_GTP事後報告_取口七晴.pdf",
+          "src": "/media/df7abfff-74e6-4a3e-a9cf-fedae3696bb6.pdf"
+        }
+      ]
+    },
+    {
       "id": "e90bd2f2-f6c3-4350-bb30-878a67348856",
       "title": "中国派遣報告スライド",
       "text": "",

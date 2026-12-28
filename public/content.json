@@ -19,6 +19,44 @@
   ],
   "works": [
     {
+      "id": "3db0a002-02ee-46cd-b394-60cad6cad187",
+      "title": "邦楽の英訳から英語を学ぶ",
+      "text": "",
+      "tags": [
+        "パワポオタクの産物",
+        "教材"
+      ],
+      "subtitle": "風越学園中学英語",
+      "date": "2026-11",
+      "media": [
+        {
+          "kind": "image",
+          "name": "12-18-26 午後10.22の画像.jpg",
+          "src": "/media/9ca2e2fa-8446-4280-a43b-f4befbb9c689.jpg"
+        },
+        {
+          "kind": "image",
+          "name": "IMG_0327.jpg",
+          "src": "/media/ec6b991d-36ef-4302-a5bc-c682ff6a3c5e.jpg"
+        },
+        {
+          "kind": "image",
+          "name": "IMG_0328.jpg",
+          "src": "/media/ccd0eadc-9da4-4322-a0dd-82590fe19cc3.jpg"
+        },
+        {
+          "kind": "image",
+          "name": "IMG_0149.jpg",
+          "src": "/media/330c0678-100b-4a39-8fb6-da2749721250.jpg"
+        },
+        {
+          "kind": "image",
+          "name": "IMG_0148.jpg",
+          "src": "/media/2c77f858-2fe9-44ca-b45b-320be7561f58.jpg"
+        }
+      ]
+    },
+    {
       "id": "8d0a0dc1-19a3-4ed6-bc97-7150fe62e17b",
       "title": "卒論スライド",
       "text": "",

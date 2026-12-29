@@ -19,6 +19,33 @@
   ],
   "works": [
     {
+      "id": "a29c33c0-2880-40cc-a91e-a298e5ac00ff",
+      "title": "てるてるさん",
+      "text": "",
+      "tags": [
+        "ものづくり"
+      ],
+      "date": "2024-07",
+      "media": [
+        {
+          "kind": "video",
+          "name": "IMG_6213.mp4",
+          "src": "https://media.nanoha.me/file/4697b4c6-d19c-4f2c-88ea-c88cef34f88e.mp4",
+          "poster": "https://media.nanoha.me/file/f3f9c93f-713f-4c9d-892d-d4de55abfbba.jpg"
+        },
+        {
+          "kind": "image",
+          "name": "IMG_6102.jpg",
+          "src": "/media/8e75984f-2620-4975-be09-9e877f69fb61.jpg"
+        },
+        {
+          "kind": "image",
+          "name": "IMG_6104.jpg",
+          "src": "/media/93095439-5c31-4395-827b-91699de84d17.jpg"
+        }
+      ]
+    },
+    {
       "id": "5e02e8de-9c01-4771-ba17-96a405289e82",
       "title": "おおそうじビンゴ",
       "text": "日本の文化である「大そうじ」を体験してもらいたい\n+\nどうにかこれを楽しめないか\n\nとビンゴを実施\n\n自分から今日はこことここやる！！！！\nはやく！！！と言ってくれてよかった",

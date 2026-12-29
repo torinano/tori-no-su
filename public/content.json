@@ -568,8 +568,8 @@
       "media": [
         {
           "kind": "image",
-          "name": "IMG_7996.jpg",
-          "src": "/media/7cc0ca73-b48f-4fb6-a39a-fa2d59581fa6.jpg"
+          "name": "IMG_7994.jpg",
+          "src": "/media/cb3797d1-b4c5-4c1b-a05d-f1979c5842a9.jpg"
         },
         {
           "kind": "image",
@@ -578,8 +578,14 @@
         },
         {
           "kind": "image",
-          "name": "IMG_7809.jpg",
-          "src": "/media/8a8d1ec3-69d1-4c8d-a4b5-e30583379f19.jpg"
+          "name": "IMG_7845.jpg",
+          "src": "/media/02a683f0-4532-4186-8ae7-78bd08747a7c.jpg"
+        },
+        {
+          "kind": "video",
+          "name": "IMG_7833.mp4",
+          "src": "https://media.nanoha.me/file/3c37b398-22ca-4fb8-9931-bf7b3be22d5d.mp4",
+          "poster": "https://media.nanoha.me/file/f2d3dc1e-be9e-4caf-83d3-5f436a797791.jpg"
         },
         {
           "kind": "image",

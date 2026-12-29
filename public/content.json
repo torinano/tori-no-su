@@ -19,6 +19,24 @@
   ],
   "works": [
     {
+      "id": "784197b5-4856-4f5a-9a64-59d2f18e0391",
+      "title": "おにぎり茶漬け",
+      "text": "キャンプの朝はもう毎回これ！\n\nコンビニのおにぎり+お茶漬け\n\n毎回、どの具を買おうか迷うのが楽しい",
+      "tags": [
+        "飯"
+      ],
+      "subtitle": "キャンプの朝はこれに決まり",
+      "date": "2024-07",
+      "media": [
+        {
+          "kind": "video",
+          "name": "IMG_0365.mp4",
+          "src": "https://media.nanoha.me/file/97992b2e-91eb-4690-a96f-edd82e4d9415.mp4",
+          "poster": "https://media.nanoha.me/file/518852b1-1bbc-4fc1-9798-41049ba5fb02.jpg"
+        }
+      ]
+    },
+    {
       "id": "20730c48-6fa9-4764-862e-fbee648444ca",
       "title": "私を夢中にさせる3つのこと",
       "text": "ノリで作ったけど\nなんかAIっぽくなって\n没",

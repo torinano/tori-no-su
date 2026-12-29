@@ -36,16 +36,6 @@
         },
         {
           "kind": "image",
-          "name": "IMG_0327.jpg",
-          "src": "/media/ec6b991d-36ef-4302-a5bc-c682ff6a3c5e.jpg"
-        },
-        {
-          "kind": "image",
-          "name": "IMG_0328.jpg",
-          "src": "/media/ccd0eadc-9da4-4322-a0dd-82590fe19cc3.jpg"
-        },
-        {
-          "kind": "image",
           "name": "IMG_0149.jpg",
           "src": "/media/330c0678-100b-4a39-8fb6-da2749721250.jpg"
         },
@@ -53,6 +43,11 @@
           "kind": "image",
           "name": "IMG_0148.jpg",
           "src": "/media/2c77f858-2fe9-44ca-b45b-320be7561f58.jpg"
+        },
+        {
+          "kind": "image",
+          "name": "IMG_0328.jpg",
+          "src": "/media/ccd0eadc-9da4-4322-a0dd-82590fe19cc3.jpg"
         }
       ]
     },

@@ -1413,9 +1413,10 @@
       "date": "2026-09",
       "media": [
         {
-          "kind": "image",
-          "name": "pasted-image-my5s7vb9-1.webp",
-          "src": "/media/e53961e6-ee16-45b8-8817-dd59be3b204b.webp"
+          "kind": "video",
+          "name": "IMG_7934.mp4",
+          "src": "https://media.nanoha.me/file/ef08a3c6-1336-498d-8ee4-41242840c53d.mp4",
+          "poster": "https://media.nanoha.me/file/b746f3b6-9cde-46ca-ab66-4ba1aff13ad7.jpg"
         },
         {
           "kind": "image",

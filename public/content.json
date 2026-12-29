@@ -830,13 +830,23 @@
         },
         {
           "kind": "image",
-          "name": "IMG_0488.jpg",
-          "src": "/media/dfea4b35-b0bf-43a3-87f6-89ef7f6737b3.jpg"
+          "name": "IMG_1048.jpg",
+          "src": "/media/5823d4ad-8f05-4648-a488-0c34f8c031f5.jpg"
         },
         {
           "kind": "image",
-          "name": "IMG_1206.jpg",
-          "src": "/media/e526ef91-a863-4b42-b672-3ca35697715a.jpg"
+          "name": "IMG_1056.jpg",
+          "src": "/media/0deae6a4-e6b2-4c58-82fe-63bba03d0dac.jpg"
+        },
+        {
+          "kind": "image",
+          "name": "IMG_1057.jpg",
+          "src": "/media/4fe57dca-607e-44f5-b02c-2c1f423426e4.jpg"
+        },
+        {
+          "kind": "image",
+          "name": "IMG_1058.jpg",
+          "src": "/media/7d9169d1-fd05-45d5-b740-8d586a1adf3d.jpg"
         }
       ]
     },

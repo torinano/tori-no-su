@@ -19,6 +19,30 @@
   ],
   "works": [
     {
+      "id": "20730c48-6fa9-4764-862e-fbee648444ca",
+      "title": "私を夢中にさせる3つのこと",
+      "text": "ノリで作ったけど\n写真がなんかAIっぽくなって\nそしたら全体もAIっぽくなって\n没",
+      "tags": [
+        "ポスター",
+        "パワポオタクの産物"
+      ],
+      "subtitle": "withラスク",
+      "date": "2026-05",
+      "media": [
+        {
+          "kind": "video",
+          "name": "746CCD96-98BC-4652-9181-BA54A49010C6.mp4",
+          "src": "https://media.nanoha.me/file/cf2d45dc-79f3-45ca-b895-e9fdae564fa2.mp4",
+          "poster": "https://media.nanoha.me/file/c216705a-fdcb-4d8e-9b98-bb0596f4e7a6.jpg"
+        },
+        {
+          "kind": "image",
+          "name": "スクリーンショット 2026-06-30 午後6.25.19.png",
+          "src": "/media/6fe5f1ed-257d-4d44-8e25-6ebe5da47ef9.png"
+        }
+      ]
+    },
+    {
       "id": "a29c33c0-2880-40cc-a91e-a298e5ac00ff",
       "title": "てるてるさん",
       "text": "",

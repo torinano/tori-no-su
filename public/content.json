@@ -260,6 +260,11 @@
       "media": [
         {
           "kind": "image",
+          "name": "IMG_1940.jpg",
+          "src": "/media/47b03ff4-ad15-409d-9d25-e42515ccb413.jpg"
+        },
+        {
+          "kind": "image",
           "name": "IMG_0309.jpg",
           "src": "/media/f43dbd58-421c-46b1-b3f2-cd49d65e5937.jpg"
         },
@@ -272,11 +277,6 @@
           "kind": "image",
           "name": "IMG_0311.jpg",
           "src": "/media/469c8b70-0994-46b5-bf17-71076e25fa40.jpg"
-        },
-        {
-          "kind": "image",
-          "name": "IMG_1940.jpg",
-          "src": "/media/2fa14afe-fc81-4202-be4e-e27170a048d9.jpg"
         },
         {
           "kind": "image",

@@ -375,9 +375,10 @@
       "date": "2026-10",
       "media": [
         {
-          "kind": "image",
-          "name": "IMG_0308.jpg",
-          "src": "/media/96dce919-4578-4e10-97d8-df4645aa0d6d.jpg"
+          "kind": "video",
+          "name": "IMG_0045.mp4",
+          "src": "https://media.nanoha.me/file/70eed542-228e-4793-8668-4234c8c2c185.mp4",
+          "poster": "https://media.nanoha.me/file/c0a5a232-210c-40b8-8093-3c2fa846e552.jpg"
         },
         {
           "kind": "image",

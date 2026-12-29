@@ -19,6 +19,32 @@
   ],
   "works": [
     {
+      "id": "0ecec913-c1d0-4133-aecb-cf687c268bf0",
+      "title": "一花五葉10周年！",
+      "text": "",
+      "tags": [
+        "お絵かき"
+      ],
+      "date": "2023-10",
+      "media": [
+        {
+          "kind": "image",
+          "name": "IMG_6545-crop.jpg",
+          "src": "/media/c2916d1b-1534-4497-9991-479346e4bb7c.jpg"
+        },
+        {
+          "kind": "image",
+          "name": "名称未設定のアートワーク.jpg",
+          "src": "/media/5b194365-6001-4578-94c9-fb46909a5b86.jpg"
+        },
+        {
+          "kind": "image",
+          "name": "IMG_6546.jpg",
+          "src": "/media/d66559f6-05c5-4a79-b1de-ffcf14f50e81.jpg"
+        }
+      ]
+    },
+    {
       "id": "784197b5-4856-4f5a-9a64-59d2f18e0391",
       "title": "おにぎり茶漬け",
       "text": "キャンプの朝はもう毎回これ！\n\nコンビニのおにぎり+お茶漬け\n\n毎回、どの具を買おうか迷うのが楽しい",

@@ -19,6 +19,28 @@
   ],
   "works": [
     {
+      "id": "c1c74b60-e07a-497e-b4d9-f4b2b916292f",
+      "title": "お父さんの誕生日",
+      "text": "",
+      "tags": [
+        "お絵かき"
+      ],
+      "subtitle": "with kids",
+      "date": "2025-04",
+      "media": [
+        {
+          "kind": "image",
+          "name": "IMG_3777-crop.jpg",
+          "src": "/media/3c581870-222d-4273-b3ee-06b969218597.jpg"
+        },
+        {
+          "kind": "image",
+          "name": "C8A6A6BD-C991-4D01-A98C-15686E7FF897.jpg",
+          "src": "/media/adda96ce-920b-49d8-8759-657fe443b453.jpg"
+        }
+      ]
+    },
+    {
       "id": "0ecec913-c1d0-4133-aecb-cf687c268bf0",
       "title": "一花五葉10周年！",
       "text": "",

@@ -19,6 +19,34 @@
   ],
   "works": [
     {
+      "id": "8ddbeee6-40f0-478b-a227-b48a2ef9836f",
+      "title": "心に刺さるQuotesから英語を学ぶ",
+      "text": "",
+      "tags": [
+        "パワポオタクの産物",
+        "教材"
+      ],
+      "subtitle": "風越学園中学英語",
+      "date": "2026-11",
+      "media": [
+        {
+          "kind": "image",
+          "name": "261207_KZ_Mission_Worksheet-p01.png",
+          "src": "/media/53119c7b-486a-4fe8-829a-77adbd0678bf.png"
+        },
+        {
+          "kind": "image",
+          "name": "IMG_0147.jpg",
+          "src": "/media/b3237b27-7307-46a5-ace4-ce6f7d720b39.jpg"
+        },
+        {
+          "kind": "image",
+          "name": "261207_KZ_Mission_Worksheet-p02.png",
+          "src": "/media/1177f3c0-7e7b-4c60-8125-587e295a5514.png"
+        }
+      ]
+    },
+    {
       "id": "c1c74b60-e07a-497e-b4d9-f4b2b916292f",
       "title": "お父さんの誕生日",
       "text": "",
